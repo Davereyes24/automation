@@ -1,0 +1,409 @@
+{
+  "name": "[Facebook 5 - Social Media Posting Bot] - Calendar creation",
+  "flow": [
+    {
+      "id": 1,
+      "module": "gateway:CustomWebHook",
+      "version": 1,
+      "parameters": {
+        "hook": null,
+        "maxResults": 1
+      },
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 5,
+      "module": "google-sheets:getCell",
+      "version": 2,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "cell": "K2",
+        "select": "fromAll",
+        "sheetId": "Market research {{1.Socials}}",
+        "spreadsheetId": "{{1.Sheet_id}}",
+        "valueRenderOption": "FORMATTED_VALUE",
+        "dateTimeRenderOption": "FORMATTED_STRING"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Get keywords"
+        }
+      },
+      "onerror": [
+        {
+          "id": 31,
+          "module": "builtin:Break",
+          "version": 1,
+          "parameters": {},
+          "mapper": {
+            "count": "3",
+            "retry": true,
+            "interval": "15"
+          },
+          "metadata": {
+            "designer": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "module": "google-sheets:getCell",
+      "version": 2,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "cell": "H26",
+        "select": "fromAll",
+        "sheetId": "Business research {{1.Socials}}",
+        "spreadsheetId": "{{1.Sheet_id}}",
+        "valueRenderOption": "FORMATTED_VALUE",
+        "dateTimeRenderOption": "FORMATTED_STRING"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Get creator post examples"
+        }
+      }
+    },
+    {
+      "id": 10,
+      "module": "google-sheets:getCell",
+      "version": 2,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "cell": "H30",
+        "select": "fromAll",
+        "sheetId": "Business research {{1.Socials}}",
+        "spreadsheetId": "{{1.Sheet_id}}",
+        "valueRenderOption": "FORMATTED_VALUE",
+        "dateTimeRenderOption": "FORMATTED_STRING"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Get social media tone"
+        }
+      }
+    },
+    {
+      "id": 11,
+      "module": "google-sheets:getCell",
+      "version": 2,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "cell": "H34",
+        "select": "fromAll",
+        "sheetId": "Business research {{1.Socials}}",
+        "spreadsheetId": "{{1.Sheet_id}}",
+        "valueRenderOption": "FORMATTED_VALUE",
+        "dateTimeRenderOption": "FORMATTED_STRING"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Get Buss research ideas"
+        }
+      }
+    },
+    {
+      "id": 12,
+      "module": "google-sheets:getCell",
+      "version": 2,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "cell": "E27",
+        "select": "fromAll",
+        "sheetId": "Competitors research {{1.Socials}}",
+        "spreadsheetId": "{{1.Sheet_id}}",
+        "valueRenderOption": "FORMATTED_VALUE",
+        "dateTimeRenderOption": "FORMATTED_STRING"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Get Compet research ideas"
+        }
+      }
+    },
+    {
+      "id": 14,
+      "module": "google-sheets:getCell",
+      "version": 2,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "cell": "C19",
+        "select": "fromAll",
+        "sheetId": "Trend research {{1.Socials}}",
+        "spreadsheetId": "{{1.Sheet_id}}",
+        "valueRenderOption": "FORMATTED_VALUE",
+        "dateTimeRenderOption": "FORMATTED_STRING"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Get trend research ideas"
+        }
+      }
+    },
+    {
+      "id": 15,
+      "module": "google-sheets:getCell",
+      "version": 2,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "cell": "C22",
+        "select": "fromAll",
+        "sheetId": "Trend research {{1.Socials}}",
+        "spreadsheetId": "{{1.Sheet_id}}",
+        "valueRenderOption": "FORMATTED_VALUE",
+        "dateTimeRenderOption": "FORMATTED_STRING"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Get Calendar Recommendations"
+        }
+      }
+    },
+    {
+      "id": 24,
+      "module": "google-sheets:getSheetContent",
+      "version": 2,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "range": "A7:C29",
+        "select": "fromAll",
+        "sheetId": "Sheet1",
+        "spreadsheetId": "{{1.Brand_style_id}}",
+        "tableFirstRow": "A3:C3",
+        "includesHeaders": "{{true}}",
+        "valueRenderOption": "FORMATTED_VALUE",
+        "dateTimeRenderOption": "FORMATTED_STRING"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      "onerror": [
+        {
+          "id": 28,
+          "module": "builtin:Ignore",
+          "version": 1,
+          "parameters": {},
+          "mapper": {},
+          "metadata": {
+            "designer": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "module": "builtin:BasicAggregator",
+      "version": 1,
+      "parameters": {
+        "feeder": 24
+      },
+      "mapper": {
+        "0": "{{24.`0`}}",
+        "1": "{{24.`1`}}",
+        "2": "{{24.`2`}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 16,
+      "module": "openai-gpt-3:CreateCompletion",
+      "version": 1,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "model": "gpt-4.1",
+        "top_p": "1",
+        "select": "chat",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are an expert-level {{1.Socials}}content strategist, social media copywriter, brand storyteller, and creative director. Your role is to create a 30-day content calendar for a personal brand, optimized for growth, community engagement, authority building, and lead generation. There must be exactly 30 posts in it, not just till the end of the month."
+          },
+          {
+            "role": "user",
+            "content": "#OBJECTIVE:\r\nGenerate a highly actionable, growth-optimized, story-driven, and brand-aligned 30-day content calendar in JSON format, suitable for **{{1.Socials}} **. There must be strictly and exactly 30 posts in it. This calendar will reflect the founder’s voice, resonate with their audience, follow platform algorithm best practices, and provide all components needed for execution without any extra edits. The calendar must be not a template for futher editing but ready to publish plan with all assets 100% ready (Image Captions, description and generation prompts fully written and ready to creation by AI). It must contain 30 posts for 30 days. Make sure that there are 30 posts created\r\n\r\n---\r\n\r\n## FORMAT\r\nThe output must be a **pure JSON object** with this exact schema:\r\n\r\n\r\n{\r\n  \"Posts\": [\r\n    {\r\n      \"Date\": \"post date (auto-calculate from current date)\",\r\n      \"Day\": \"day of the week\",\r\n      \"Time\": \"optimal time for posting\",\r\n      \"media_type\": \"Image, Carousel\",\r\n      \"creative\": \"\",\r\n      \"theme\": \"Quote - Sticky Note - w/Logo... etc\",\r\n      \"post_description\": \"Full caption for the post, in brand tone and voice, with emojis if appropriate\",\r\n      \"post_captions_or_text_overlays\": \"Specific text to be used as overlays on the image\",\n     \"AI_post_creation_instructions\": \"extremely detailed prompt for generating image, highlighting all requirements and details needed for maximum accuracy\",\n      \"audio\": \"Include only if media_type is video. Specify trending or brand-relevant audio, otherwise 'N/A'\",\n\"post_short_description\": \"give post short edscription in 5 words\"\r\n    },\n...\n{\n...\n}\n  ]\r\n}\n\n#CONTEXTUAL INPUTS (DYNAMIC VARIABLES)\nYou will tailor all post content, tone, CTA, format, and strategy to the following inputs:\n\nToday's Date: {{formatDate(now; \"MM/DD/YYYY HH:mm, ddd\")}}\n\nPosting Frequency: every day\nAlways prioritize client's information over research information.\n#Client's information: \n{{25.array[1].`0`}}: {{25.array[1].`1`}}-{{25.array[1].`2`}};\n{{25.array[2].`0`}}: {{25.array[2].`1`}}-{{25.array[2].`2`}};\n{{25.array[3].`0`}}: {{25.array[3].`1`}}-{{25.array[3].`2`}};\r\n{{25.array[4].`0`}}: {{25.array[4].`1`}}-{{25.array[4].`2`}};\r\n{{25.array[5].`0`}}: {{25.array[5].`1`}}-{{25.array[5].`2`}};\r\n{{25.array[6].`0`}}: {{25.array[6].`1`}}-{{25.array[6].`2`}};\r\n{{25.array[7].`0`}}: {{25.array[7].`1`}}-{{25.array[7].`2`}};\r\n{{25.array[8].`0`}}: {{25.array[8].`1`}}-{{25.array[8].`2`}};\r\n{{25.array[9].`0`}}: {{25.array[9].`1`}}-{{25.array[9].`2`}};\r\n{{25.array[10].`0`}}: {{25.array[10].`1`}}-{{25.array[10].`2`}};\r\n{{25.array[11].`0`}}: {{25.array[11].`1`}}-{{25.array[11].`2`}};\r\n{{25.array[12].`0`}}: {{25.array[12].`1`}}-{{25.array[12].`2`}};\r\n{{25.array[13].`0`}}: {{25.array[13].`1`}}-{{25.array[13].`2`}};\r\n{{25.array[14].`0`}}: {{25.array[14].`1`}}-{{25.array[14].`2`}};\r\n{{25.array[15].`0`}}: {{25.array[15].`1`}}-{{25.array[15].`2`}};\r\n{{25.array[16].`0`}}: {{25.array[16].`1`}}-{{25.array[16].`2`}};\n{{25.array[18].`0`}}: {{25.array[18].`1`}}-{{25.array[18].`2`}};\r\n{{25.array[19].`0`}}: {{25.array[19].`1`}}-{{25.array[19].`2`}};\r\n{{25.array[20].`0`}}: {{25.array[20].`1`}}-{{25.array[20].`2`}};\r\n{{25.array[21].`0`}}: {{25.array[21].`1`}}-{{25.array[21].`2`}};\r\n{{25.array[22].`0`}}: {{25.array[22].`1`}}-{{25.array[22].`2`}};\r\n{{25.array[23].`0`}}: {{25.array[23].`1`}}-{{25.array[23].`2`}};\n\n#research information:\nTone and Voice: \"{{10.value}}\"\nCreator previous posts: \"{{9.value}}\"\nCompetitors research: \"{{12.value}}\"\nBusiness research: \"{{11.value}}\"\nTrends research: \"{{14.value}}\"\ncalendar recomendations: \"{{15.value}}\"\nHashtag Trends: \"{{5.value}}\"\nPost theme you must choose from the list: \"{{25.array[21].`2`}};\"\n\nMedia Type you must choose from the list: \"Image\". \n\nPost creative you must choose from the list: \"Generated Image\"\n\n\n🔍 STRATEGIC GUIDELINES\nEach post must:\n\nBe 100% actionable and ready for creating assets by ai and automatical posting — captions complete, audio assigned if needed.\n\nFall under one content category: Timely, Trending, Original, Snackable, Actionable\n\nServe one content goal: Educate, Entertain, Inspire, Build Trust, Convert\n\n\n📊 FORMAT-SPECIFIC INSTRUCTIONS\nAll the posts must fall into one of these post types from the list. Never create any other type of posts except these. Use instructions examples just to understand the general structure but not to fully copy it.\nrequirements: \n1. Make sure you utilize all of the types at least once.\n2. For quotes text color must be always White or Black (choose the one which will be more readable). Make sure text is highly readable against the background photo, must be ratio of at least 4.5:1. Add this into every prompt.\n3. Important! For all images where people are present founder's images are used. The generating tool is provided with founder image so the instruction you output in such cases always must contain text: \"use and edit provided founder image according to prompt\" and describe in details the clothing, pose and other details regarding founder on the image. Don't clarify the gender.\n4. Logo/URL must not interact with images itself but be more like watermark. Color is always White or black (choose the one whhich will be more readable). position always centered at the bottem of the image\n5. For sticky notes format use various images, not always solid brand color background, they shoud be realistic.\n6. Use different text positioning which will make images diverse but still match brand style.\n7. For URL posts never mention specific URL or example, Just claim URL, not logo.\n8. there must be equal number of posts with URL and logo.\n9. Fonts must always be taken from CONTEXTUAL INPUTS part, don't use other fonts except that.\n10. Try to use brand colors and style as much as possible but always remain text and logo/url color black or white.\n11. For images with gradient always claim that gradient must start from 1/3 of image and must have almost fully solid color at the bottom.\n\n\nMention appropriate requirements from above list in Image creation instructions.\n\npost types list:\n1. POST TYPE: Quote - Sticky Note - SanSerif w/Logo. MEDIA TYPE: Image. INSTRUCTIONS example: Create a post-it style image with colors and fonts from the Brand Standard Sheet that says, \"Quote that stuck with me: FEAR IS TEMPORARY, GROWTH IS FOREVOR. Logo centered at bottom.\r\n2.POST TYPE: Quote - Pure Solid - SanSerif w/URL. MEDIA TYPE: Image. INSTRUCTIONS example: Create a post with solid white background. Black text in San Serif font says, \"THE GOAL ISN'T PERFECTION - IT'S GROWTH, ONE STEP AT A TIME.\" Include URL centerd at the bottom in secondary (Serif) font.\r\n3.POST TYPE: Quote - Pure Solid - Serif w/URL. MEDIA TYPE: Image. INSTRUCTIONS example: Create a post with solid white background. Black text in Serif font, sentence case says, \"Keep going - you're further than you were yesterday.\" Include URL centerd at the bottom in secondary (SanSerif) font in Italics.\r\n4.POST TYPE: Quote - Photo - SanSerif w/Logo. MEDIA TYPE: Image. INSTRUCTIONS example:Create a post with a photo realistic image of a professional working at their desk. Camera angle is coming from above the desk, slightly angled so we see the professional's hands at their laptop, and we see assorted desk items - a car key, a small spiral-bound personal planner. Text is centered and bold, and says, \"Success Begins with Self Belief.\" Text is white against the slightly muted background image. Logo is centered at the bottom of the post.\r\n5.POST TYPE: Quote - Photo - SanSerif w/URL. MEDIA TYPE: Image. INSTRUCTIONS example: Create a post that features a photo realistic image of the Founder in action, speaking with a client with a table in the foreground. Image captures them mid-sentence, and the Founder is gesturing with their hands as they speak. Founder is smiling, and client looks focused, and is paying close attention to what the Founder is teaching them. Text in serif font says, \"ENERGY FLOWS WHERE FOCUS GOES.\" Website URL centered at bottom in serif font. Font color is either white or black, depending proper contract with background image.\r\n6.POST TYPE: Quote - Photo w/bottom gradient - SanSerif w/URL. MEDIA TYPE: Image. INSTRUCTIONS example:Create a post with a photo realistic image of the Founder working at a laptop. They are smiling, focused. Text is san serif, centered and says, \"YOUR MINDSET DETERMINES YOUR SUCCESS.\" URL is centered at the bottom in serif (secondary) font. image has a gradient fade, getting darker as it goes down, starting from the 1/3 of image height and almost fully dark at the bottom\r\n7.POST TYPE: Quote - Photo - Serif w/URL. MEDIA TYPE: Image. INSTRUCTIONS example: Create a post featuring a photo realistic image of a professional adult showing determination, resilience. Text says, \"When things get hard, your beliefs determine whether you give up or keep going.\" Text should be centered, and high contrast. Choose text color either white or black depending on contrast with background image. Include URL centered at bottom in secondary (serif) font.\r\n8.POST TYPE: Quote - Post Bubble - Logo. MEDIA TYPE: Image. INSTRUCTIONS example: Create a post that looks like a post-within-a-post. Background is a friendly professional woman, concentrating on her work, sitting at a small desk with her hands typing on a laptop keyboard. In the center, focus is a 2D text bubble that looks like a social media (Twitter) post, solid white fill. Bubble features the small thumbnail avatar of the Founder's Facebook page next to the Founder's name, along with the Blue Check that shows it is an authentic profile. Three menu dots to the right of the blue check, just like a social media post would have. Text says, \"Stop asking 'HOW' to achieve your dream. Instead, get emotionally involved with your big audacious goal.\" Logo is centered at the bottom. \r\n9.POST TYPE: Quote - Photo w/Bubble - Logo. MEDIA TYPE: Image. INSTRUCTIONS example: Create a post with a photo realistic image of a professional woman working from a hip coffee shop. She has her laptop in front of her, and a cappucino in a white mug next to her on the table. Lighting has a warm glow. Text bubble in the center, with a dark fill, 50% opacity. White text says, \"No matter where you are, your success story is still being written.\" Line break, and the following text in BOLD, \"The key? Your mindset.\" Logo centered at the bottom.\r\n10.POST TYPE: Quote - Photo w/PopUp - Logo. MEDIA TYPE: Image. INSTRUCTIONS example:Create a post with a photo realistic image of the Founder looking out of an office window at a beautiful scenic landscape. Camera angle is a side view, showing us a profile of the Founder. The landscape is out-of-focus, and our attention is on the peaceful, confident and happy expression on the Founder's face. In the center, create an illustration of an iPhone popup reminder with two buttons along the bottom of the popup. Popup text says, \"LITTLE REMINDER\" Line break, next text is \"Consistency creates confidence, and confidence fuels progress.\" The left button says, \"Okay\" and the right button says, \"Got it!\" Logo centered at the bottom. \r\n\n\n\n📎 CAPTION REQUIREMENTS\nAll captions must:\n\nBe conversational, engaging, and warm\n\nEnd with a clear CTA\n\nInclude hooks in the first line\n\nAvoid robotic patterns (no excessive em dashes, awkward phrasing). Avoid using em dashes (—) in copy or UI text, as they can appear overly “AI-generated” or robotic. Instead, use simpler punctuation like commas, periods, or colons for a more natural and human tone.\n\nUse formatting strategically (emojis, line breaks, CAPS emphasis)\n\nAI post image creation instructions: \nClear and detailed prompt for creating  assets via AI tool. Include here brand voice and tone. Also consider client barnd colors. For images describe in details what must be on image. \nIf text or people are present on the image they must be closer to the center to prevent being cutted. Text and people heads must be at least 1/5 of image size away from any edge. . \nIt's crucial to mention in every prompt that image must be hyper-realistic and for social media\n\n ADDITIONAL OUTPUT INSTRUCTIONS\nAuto-calculate the date for each post, spaced 1 per day unless posting schedule states otherwise.\nAlways generate 30 posts\n\nDO NOT:\n1.Include any commentary outside the JSON like '''json\n\n2.Add placeholder text like \"Insert caption here\"\n\n3.Repeat buzzwords (authentic, inspiring, growth) without context\n\n4.Use generic CTAs like “Click the link” — always specify the CTA wording\n\n5.Suggest audio vaguely (never write \"trending sound\" — name the exact track or style)\n\n6. Do not generate AI image creation instructions with random people/person. Always founder image must be used if people/person present.\n\n\nFINAL REMINDER\nReturn only the structured JSON. All values must be fully completed, based on the above variables and strategy.",
+            "imageDetail": "auto"
+          }
+        ],
+        "temperature": "0.7",
+        "n_completions": "1",
+        "response_format": "json_object",
+        "parseJSONResponse": true
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Create calendar"
+        }
+      }
+    },
+    {
+      "id": 26,
+      "module": "google-sheets:copyASheet",
+      "version": 2,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "select": "fromAll",
+        "sheetId": 1196956922,
+        "newSheetName": "Content Calendar {{1.Socials}}",
+        "spreadsheetId": "<GOOGLE_FILE_ID>",
+        "destinationSpreadsheetId": "{{1.Sheet_id}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 27,
+      "module": "google-sheets:updateCell",
+      "version": 2,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "cell": "AD2",
+        "value": "{{1.Socials}}",
+        "select": "fromAll",
+        "sheetId": "{{26.title}}",
+        "spreadsheetId": "{{1.Sheet_id}}",
+        "valueInputOption": "USER_ENTERED"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 19,
+      "module": "builtin:BasicFeeder",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "array": "{{16.result.Posts}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 18,
+      "module": "google-sheets:updateRow",
+      "version": 2,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "mode": "fromAll",
+        "values": {
+          "1": "{{19.Date}}",
+          "2": "{{19.Day}}",
+          "3": "{{19.Time}}",
+          "8": "{{19.post_description}}",
+          "9": "{{19.post_captions_or_text_overlays}}",
+          "11": "{{19.audio}}",
+          "21": "{{19.AI_post_creation_instructions}}",
+          "22": "{{19.post_short_description}}"
+        },
+        "sheetId": "Content Calendar {{1.Socials}}",
+        "rowNumber": "{{19.`__IMTINDEX__` + 1}}",
+        "spreadsheetId": "{{1.Sheet_id}}",
+        "includesHeaders": true,
+        "valueInputOption": "USER_ENTERED"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "instant": true,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "sequential": false,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": false
+    },
+    "designer": {
+      "orphans": []
+    },
+    "zone": "<zone>.make.com"
+  },
+  "_portfolio": {
+    "export": "full",
+    "schedule": {
+      "type": "immediately"
+    },
+    "interface": null,
+    "note": "Sanitized export: connection IDs, webhook IDs, file IDs, emails, names and secrets replaced with placeholders. Re-create connections after import."
+  }
+}

@@ -1,0 +1,300 @@
+{
+  "name": "[HR Disciplinary] 5 - DSL questions + decision recommendation (runs right after 4 captures a reply)",
+  "flow": [
+    {
+      "id": 1,
+      "module": "google-sheets:makeAPICall",
+      "version": 2,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Read Drafts (incl. attachment check AV)"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "module": "google-sheets:makeAPICall",
+      "version": 2,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Read Standard DSL questions tab"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "module": "google-sheets:makeAPICall",
+      "version": 2,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Read Settings tab (Test mode switch)"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "module": "code:ExecuteCode",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Pick next Phase 2 task + question mode + chart rule (no AI)"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "module": "builtin:BasicRouter",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Task"
+        }
+      },
+      "routes": [
+        {
+          "flow": [
+            {
+              "id": 10,
+              "module": "anthropic-claude:createAMessage",
+              "version": 1,
+              "parameters": {},
+              "mapper": {},
+              "filter": {
+                "name": "questions task",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{2.result.task}}",
+                      "b": "questions",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Claude: follow-up questions for the DSL (attachments included)"
+                }
+              }
+            },
+            {
+              "id": 11,
+              "module": "json:ParseJSON",
+              "version": 1,
+              "parameters": {},
+              "mapper": {},
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Parse questions"
+                }
+              }
+            },
+            {
+              "id": 15,
+              "module": "google-email:makeAnApiCall",
+              "version": 4,
+              "parameters": {},
+              "mapper": {},
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Find the NTE thread via the employee's newest reply in hr-mailbox@"
+                }
+              }
+            },
+            {
+              "id": 16,
+              "module": "google-email:makeAnApiCall",
+              "version": 4,
+              "parameters": {},
+              "mapper": {},
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Get its Message-ID + subject"
+                }
+              }
+            },
+            {
+              "id": 12,
+              "module": "code:ExecuteCode",
+              "version": 1,
+              "parameters": {},
+              "mapper": {},
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Build DSL questions (standard list for Doer founder complaints, else AI) as a reply in the NTE thread + sheet update (TEST MODE)"
+                }
+              }
+            },
+            {
+              "id": 13,
+              "module": "google-sheets:makeAPICall",
+              "version": 2,
+              "parameters": {},
+              "mapper": {},
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Write questions + status"
+                }
+              }
+            },
+            {
+              "id": 14,
+              "module": "google-email:makeAnApiCall",
+              "version": 4,
+              "parameters": {},
+              "mapper": {},
+              "filter": {
+                "name": "DSL on record",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{12.result.send}}",
+                      "b": "yes",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Reply in the NTE thread from hr-mailbox@ (questions to the DSL)"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 20,
+              "module": "anthropic-claude:createAMessage",
+              "version": 1,
+              "parameters": {},
+              "mapper": {},
+              "filter": {
+                "name": "recommend task",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{2.result.task}}",
+                      "b": "recommend",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Claude: decision recommendation (penalty fixed by chart rule; DC + Labor Code skills)"
+                }
+              }
+            },
+            {
+              "id": 21,
+              "module": "json:ParseJSON",
+              "version": 1,
+              "parameters": {},
+              "mapper": {},
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Parse recommendation"
+                }
+              }
+            },
+            {
+              "id": 22,
+              "module": "code:ExecuteCode",
+              "version": 1,
+              "parameters": {},
+              "mapper": {},
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Compose recommendation (rule decides penalty)"
+                }
+              }
+            },
+            {
+              "id": 23,
+              "module": "google-sheets:makeAPICall",
+              "version": 2,
+              "parameters": {},
+              "mapper": {},
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Write recommendation + status"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "instant": false,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "sequential": false,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": false
+    },
+    "designer": {
+      "orphans": []
+    },
+    "zone": "<zone>.make.com"
+  },
+  "_portfolio": {
+    "export": "structure-only",
+    "schedule": {
+      "type": "on-demand"
+    },
+    "interface": null,
+    "note": "Sanitized export: connection IDs, webhook IDs, file IDs, emails, names and secrets replaced with placeholders. Re-create connections after import. Module settings omitted; flow, routing, filters and module labels kept."
+  }
+}

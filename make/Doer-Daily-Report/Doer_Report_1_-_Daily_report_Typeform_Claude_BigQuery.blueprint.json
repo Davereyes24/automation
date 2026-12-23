@@ -1,0 +1,195 @@
+{
+  "name": "[Doer Report] 1 - Daily report: Typeform > Claude > BigQuery",
+  "flow": [
+    {
+      "id": 1,
+      "module": "gateway:CustomWebHook",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Typeform submission"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "module": "util:SetVariables",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Extract answers + hidden fields"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "module": "google-bigquery:writeQuery",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Load Doer, Founder, Blueprint, previous plan, blockers, workstreams + resolve date"
+        }
+      }
+    },
+    {
+      "id": 4,
+      "module": "builtin:BasicRouter",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      "routes": [
+        {
+          "flow": [
+            {
+              "id": 5,
+              "module": "google-bigquery:writeQuery",
+              "version": 1,
+              "parameters": {},
+              "mapper": {},
+              "filter": {
+                "name": "Unknown Doer",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{3.mappableRows[1].doer_found}}",
+                      "b": "true",
+                      "o": "text:notequal:ci"
+                    }
+                  ]
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Log unknown Doer"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 6,
+              "module": "anthropic-claude:createAMessage",
+              "version": 1,
+              "parameters": {},
+              "mapper": {},
+              "filter": {
+                "name": "Known Doer, not yet processed",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{3.mappableRows[1].doer_found}}",
+                      "b": "true",
+                      "o": "text:equal:ci"
+                    },
+                    {
+                      "a": "{{3.mappableRows[1].already_processed}}",
+                      "b": "0",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Claude: categorise report"
+                }
+              },
+              "onerror": [
+                {
+                  "id": 13,
+                  "module": "google-bigquery:writeQuery",
+                  "version": 1,
+                  "parameters": {},
+                  "mapper": {},
+                  "metadata": {
+                    "designer": {
+                      "x": 0,
+                      "y": 0,
+                      "name": "Log AI failure"
+                    }
+                  }
+                },
+                {
+                  "id": 12,
+                  "module": "builtin:Break",
+                  "version": 1,
+                  "parameters": {},
+                  "mapper": {},
+                  "metadata": {
+                    "designer": {
+                      "x": 0,
+                      "y": 0
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": 7,
+              "module": "google-bigquery:writeQuery",
+              "version": 1,
+              "parameters": {},
+              "mapper": {},
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Store report (replace same day) + resolve missed + DSL alert + workstreams"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "instant": true,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "sequential": false,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": false
+    },
+    "designer": {
+      "orphans": []
+    },
+    "zone": "<zone>.make.com"
+  },
+  "_portfolio": {
+    "export": "structure-only",
+    "schedule": {
+      "type": "immediately"
+    },
+    "interface": null,
+    "note": "Sanitized export: connection IDs, webhook IDs, file IDs, emails, names and secrets replaced with placeholders. Re-create connections after import. Module settings omitted; flow, routing, filters and module labels kept."
+  }
+}

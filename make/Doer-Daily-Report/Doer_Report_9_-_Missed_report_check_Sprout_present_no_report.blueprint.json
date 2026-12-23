@@ -1,0 +1,85 @@
+{
+  "name": "[Doer Report] 9 - Missed report check (Sprout present, no report)",
+  "flow": [
+    {
+      "id": 1,
+      "module": "google-bigquery:writeQuery",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Matched Doers with a Sprout ID"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "module": "google-bigquery:writeQuery",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "filter": {
+        "name": "Any Doers mapped to Sprout?",
+        "conditions": [
+          [
+            {
+              "a": "{{1.mappableRows[1].n}}",
+              "b": "0",
+              "o": "number:greater"
+            }
+          ]
+        ]
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Sprout: who was present"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "module": "google-bigquery:writeQuery",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Record missed reports"
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "instant": false,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "sequential": false,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": false
+    },
+    "designer": {
+      "orphans": []
+    },
+    "zone": "<zone>.make.com"
+  },
+  "_portfolio": {
+    "export": "structure-only",
+    "schedule": {
+      "type": "indefinitely",
+      "interval": 3600
+    },
+    "interface": null,
+    "note": "Sanitized export: connection IDs, webhook IDs, file IDs, emails, names and secrets replaced with placeholders. Re-create connections after import. Module settings omitted; flow, routing, filters and module labels kept."
+  }
+}

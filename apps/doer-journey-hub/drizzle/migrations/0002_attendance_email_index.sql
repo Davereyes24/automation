@@ -1,0 +1,2 @@
+CREATE INDEX IF NOT EXISTS sprout_attendance_days_email_day_idx ON public.sprout_attendance_days (email, day DESC, id);
+CREATE INDEX IF NOT EXISTS attendance_records_day_number_idx ON public.attendance_records (day_number, id);

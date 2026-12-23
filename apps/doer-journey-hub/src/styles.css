@@ -1,0 +1,92 @@
+@import "tailwindcss" source(none);
+@import "tw-animate-css";
+@import "./design-system/cozy-code-library-0dea18/styles.css";
+@source "../src";
+
+/* Compatibility aliases for existing screens. Shared values come from the library. */
+@theme inline {
+  --color-primary-soft: var(--secondary);
+  --color-primary-deep: var(--primary);
+  --color-accent-soft: var(--secondary);
+  --color-accomplishment-stage: var(--surface-primary);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-foreground: var(--danger-foreground);
+  --color-danger-soft: var(--danger-soft);
+  --shadow-panel: var(--shadow-sm);
+  --shadow-lift: var(--shadow-md);
+}
+
+/* Preserve functional red/amber/green reporting, separate from brand accents. */
+:root {
+  --success: oklch(0.6 0.15 150);
+  --success-foreground: oklch(1 0 0);
+  --success-soft: oklch(0.95 0.05 150);
+  --warning: oklch(0.75 0.15 75);
+  --warning-foreground: oklch(0.24 0.05 75);
+  --warning-soft: oklch(0.96 0.07 85);
+  --danger: oklch(0.56 0.2 25);
+  --danger-foreground: oklch(1 0 0);
+  --danger-soft: oklch(0.96 0.04 25);
+}
+.dark {
+  --success: oklch(0.68 0.14 150);
+  --success-foreground: oklch(0.16 0.02 281);
+  --success-soft: oklch(0.3 0.06 150);
+  --warning: oklch(0.79 0.14 80);
+  --warning-foreground: oklch(0.2 0.04 75);
+  --warning-soft: oklch(0.33 0.07 80);
+  --danger: oklch(0.65 0.19 25);
+  --danger-foreground: oklch(0.99 0 0);
+  --danger-soft: oklch(0.32 0.08 25);
+}
+
+@layer base {
+  body { -webkit-font-smoothing: antialiased; }
+  ::selection {
+    background-color: var(--color-accent);
+    color: var(--color-accent-foreground);
+  }
+  h1, h2, h3, h4, h5, h6 { letter-spacing: 0; }
+}
+
+@utility stat-label {
+  @apply text-xs font-semibold uppercase text-muted-foreground;
+}
+@utility panel {
+  @apply rounded-xl border border-border bg-card shadow-sm;
+}
+@utility input-base {
+  @apply w-full rounded-lg border border-input bg-background px-3 py-1 text-sm text-foreground shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-ring;
+}
+@utility card-soft {
+  @apply rounded-xl border border-border bg-card shadow-sm;
+}
+@utility card-brand {
+  @apply rounded-xl bg-primary text-primary-foreground shadow-sm;
+}
+@utility accomplishment-stage {
+  background-image: var(--surface-primary);
+}
+@utility mission-active {
+  @apply min-h-40 rounded-xl p-5 text-primary-foreground;
+  background-image: var(--surface-primary);
+}
+@utility btn-primary {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50;
+}
+@utility btn-ghost {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg border border-input bg-background px-4 py-2 text-sm font-medium text-foreground shadow-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50;
+}
+@utility xp-pill {
+  @apply inline-flex items-center gap-1 rounded-md bg-lime px-2 py-0.5 text-xs font-medium text-lime-foreground;
+}
+@utility pulse-in {
+  @apply animate-in fade-in zoom-in;
+}
+html { scrollbar-gutter: stable; }

@@ -1,0 +1,488 @@
+{
+  "name": "[Facebook 2 - Social Media Posting Bot] - Business research",
+  "flow": [
+    {
+      "id": 1,
+      "module": "gateway:CustomWebHook",
+      "version": 1,
+      "parameters": {
+        "hook": null,
+        "maxResults": 1
+      },
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 3,
+      "module": "apify:runActor",
+      "version": 1,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "actorId": "4Hv5RhChiaDk6iwad",
+        "runSync": true,
+        "inputBody": "{\r\n    \"startUrls\": [\r\n        {\r\n            \"url\": \"{{1.Socials_URL}}\",\r\n            \"method\": \"GET\"\r\n        }\r\n    ]\r\n}"
+      },
+      "filter": {
+        "name": "If URL exists",
+        "conditions": [
+          [
+            {
+              "a": "{{1.Socials_URL}}",
+              "o": "exist"
+            }
+          ]
+        ]
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Scrape page info"
+        }
+      }
+    },
+    {
+      "id": 4,
+      "module": "apify:fetchDatasetItems",
+      "version": 1,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "type": "clean",
+        "limit": "100",
+        "format": "json",
+        "datasetId": "{{3.defaultDatasetId}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Get page info"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "module": "apify:runActor",
+      "version": 1,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "actorId": "KoJrdxJCTtpon81KY",
+        "runSync": true,
+        "inputBody": "{\r\n    \"captionText\": false,\r\n    \"onlyPostsNewerThan\": \"{{formatDate(addMonths(now; -3); \"YYYY-MM-DD\")}}\",\r\n    \"resultsLimit\": 100,\r\n    \"startUrls\": [\r\n        {\r\n            \"url\": \"{{1.Socials_URL}}\",\r\n            \"method\": \"GET\"\r\n        }\r\n    ]\r\n}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Scrape posts info"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "module": "apify:fetchDatasetItems",
+      "version": 1,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "type": "clean",
+        "limit": "100",
+        "format": "json",
+        "datasetId": "{{5.defaultDatasetId}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Get posts info"
+        }
+      }
+    },
+    {
+      "id": 7,
+      "module": "builtin:BasicAggregator",
+      "version": 1,
+      "parameters": {
+        "feeder": 6
+      },
+      "mapper": {
+        "url": "{{6.url}}",
+        "text": "{{6.text}}",
+        "time": "{{6.time}}",
+        "likes": "{{6.likes}}",
+        "isVideo": "{{6.isVideo}}",
+        "comments": "{{6.comments}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 9,
+      "module": "json:TransformToJSON",
+      "version": 1,
+      "parameters": {
+        "space": ""
+      },
+      "mapper": {
+        "object": "{{7.array}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 10,
+      "module": "openai-gpt-3:CreateCompletion",
+      "version": 1,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "model": "gpt-4.1",
+        "top_p": "1",
+        "select": "chat",
+        "messages": [
+          {
+            "role": "system",
+            "content": "you are smart social media profiles analyses tool"
+          },
+          {
+            "role": "user",
+            "content": "your task in to analyze JSON body and provide next information:\n5 most successful posts within 3 months, their URLs, media type (if \"is video\" is null then output image), number of likes, number of coments (in not specified output 0),  time posted in format (MM/DD/YYYY);\nNumber of posts posted in last 30 days and in last 90 days from current date. Current date is {{now}}.\n\n\nAlso prepare list of 15 most valuable posts for analyses which later will be used to analyze creator brand voice/tone/style. Do not include timestamps and url here, only media type, text, and likes number. If post doesn't contain any text don't include it. It should be text format not array. Separate posts with new lines and number them\n\n\n\nYour outpust must be a JSON object in such format:\n\"1post_URL\": \"\",\n\"1post_type\": \"\",\n\"1post_likes\": \"\",\n\"1post_comments\": \"\",\n\"1post_date\": \"\",\n\"2post_URL\": \"\",\n\"2post_type\": \"\",\n\"2post_likes\": \"\",\n\"2post_comments\": \"\",\n\"2post_date\": \"\",\n\"3post_URL\": \"\",\n\"3post_type\": \"\",\n\"3post_likes\": \"\",\n\"3post_comments\": \"\",\n\"3post_date\": \"\",\n\"4post_URL\": \"\",\n\"4post_type\": \"\",\n\"4post_likes\": \"\",\n\"4post_comments\": \"\",\n\"4post_date\": \"\",\n\"5post_URL\": \"\",\n\"5post_type\": \"\",\n\"5post_likes\": \"\",\n\"5post_comments\": \"\",\n\"5post_date\": \"\",\n\"best5_posts\": \"Return in text format, not array, this 5 best posts with media type, text, and likes and comments number\",\n\"posts_30days\": \"\",\n\"posts_90days\": \"\",\n\"15posts\": \"Text, not array\"",
+            "imageDetail": "auto"
+          },
+          {
+            "role": "user",
+            "content": "JSON object to analyze:\n{{9.json}}",
+            "imageDetail": "auto"
+          }
+        ],
+        "max_tokens": "<SECRET>",
+        "temperature": "1",
+        "n_completions": "1",
+        "response_format": "json_object",
+        "parseJSONResponse": true
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Analyze posts"
+        }
+      }
+    },
+    {
+      "id": 19,
+      "module": "google-sheets:copyASheet",
+      "version": 2,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "select": "fromAll",
+        "sheetId": 731471861,
+        "newSheetName": "Business research Facebook",
+        "spreadsheetId": "<GOOGLE_FILE_ID>",
+        "destinationSpreadsheetId": "{{1.Sheet_id}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Create research sheet"
+        }
+      }
+    },
+    {
+      "id": 12,
+      "module": "google-sheets:updateMultipleRows",
+      "version": 2,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "rows": [
+          {},
+          {
+            "values": [
+              "",
+              "{{4.followers}}"
+            ]
+          },
+          {},
+          {},
+          {},
+          {
+            "values": [
+              "",
+              "{{10.result.`1post_URL`}}",
+              "Facebook",
+              "{{10.result.`1post_type`}}",
+              "{{10.result.`1post_likes`}}",
+              "{{10.result.`1post_comments`}}",
+              "{{10.result.`1post_date`}}"
+            ]
+          },
+          {
+            "values": [
+              "",
+              "{{10.result.`2post_URL`}}",
+              "Facebook",
+              "{{10.result.`2post_type`}}",
+              "{{10.result.`2post_likes`}}",
+              "{{10.result.`2post_comments`}}",
+              "{{10.result.`2post_date`}}"
+            ]
+          },
+          {
+            "values": [
+              "",
+              "{{10.result.`3post_URL`}}",
+              "Facebook",
+              "{{10.result.`3post_type`}}",
+              "{{10.result.`3post_likes`}}",
+              "{{10.result.`3post_comments`}}",
+              "{{10.result.`3post_date`}}"
+            ]
+          },
+          {
+            "values": [
+              "",
+              "{{10.result.`4post_URL`}}",
+              "Facebook",
+              "{{10.result.`4post_type`}}",
+              "{{10.result.`4post_likes`}}",
+              "{{10.result.`4post_comments`}}",
+              "{{10.result.`4post_date`}}"
+            ]
+          },
+          {
+            "values": [
+              "",
+              "{{10.result.`5post_URL`}}",
+              "Facebook",
+              "{{10.result.`5post_type`}}",
+              "{{10.result.`5post_likes`}}",
+              "{{10.result.`5post_comments`}}",
+              "{{10.result.`5post_date`}}"
+            ]
+          },
+          {},
+          {},
+          {},
+          {},
+          {},
+          {
+            "values": [
+              "",
+              "{{10.result.posts_30days}}",
+              "{{formatNumber(10.result.posts_30days / 4.29; 2)}} /week",
+              "{{10.result.posts_90days}}",
+              "{{formatNumber(10.result.posts_90days / 4.29 / 3; 2)}} /week"
+            ]
+          }
+        ],
+        "range": "A1:G16",
+        "sheetId": "Business research Facebook",
+        "spreadsheetId": "{{1.Sheet_id}}",
+        "valueInputOption": "USER_ENTERED"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 13,
+      "module": "perplexity-ai:createAChatCompletion",
+      "version": 1,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "model": "sonar-pro",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are perfect tool for searching information about company in the web"
+          },
+          {
+            "role": "user",
+            "content": "Your task is to analyze this company Social media profiles and website: {{1.Socials_URL}}\n\nCreate a short company overview, including the most important information about it. make sure while searching web that it's about this company, not another. If not sure, better skip this info than mislead"
+          }
+        ],
+        "web_search_options": {
+          "search_context_size": "medium"
+        }
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Make client's research"
+        }
+      }
+    },
+    {
+      "id": 14,
+      "module": "openai-gpt-3:CreateCompletion",
+      "version": 1,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "model": "gpt-4.1",
+        "top_p": "1",
+        "select": "chat",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Below are examples of a businesses comments and posts on social media. Confirm the tone, voice and language of the brand. Return only required information without any service information and comments.\n\n{{10.result.`15posts`}}",
+            "imageDetail": "auto"
+          }
+        ],
+        "max_tokens": "<SECRET>",
+        "temperature": "1",
+        "n_completions": "1",
+        "response_format": "text"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Brand tone/voice"
+        }
+      }
+    },
+    {
+      "id": 16,
+      "module": "openai-gpt-3:CreateCompletion",
+      "version": 1,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "model": "gpt-4.1",
+        "top_p": "1",
+        "select": "chat",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are briliant Social media agent for developing strategies for companies. You use the best practices that can be."
+          },
+          {
+            "role": "user",
+            "content": "We have completed in-depth business research, covering key social media insights, follower trends, top posts, media types, offers, and industry-related keywords and hashtags. Please generate a concise Business Research Summary based on my findings. Ensure the summary is actionable, concise, and aligned with the business’s overall goals. It should provide clear insights that can be immediately referenced in future content planning.\n\nnumber of followers: {{4.followers}}\nbest performing posts: \"{{10.result.best5_posts}}\"\nkeywords: \"{{10.result.best5_posts}}\"\nGeneral company overview: \"{{13.choices[].message.content}}\"\n\nYour output must only be summary without any disclamers and comments",
+            "imageDetail": "auto"
+          },
+          {
+            "role": "user",
+            "content": "Use this as an example of template\n1. Social Media Performance Overview\r\n📌 Instagram Followers: 1,303 (steady growth potential)\r\n\r\n📌 Facebook Followers: 2.9K (stable presence)\r\n\r\n📌 Post Frequency (Instagram): 12 posts per month (approx. 2.8 posts/week)\r\n\r\n💡 Insight: Posting frequency is consistent, but engagement strategies need to be refined to drive higher reach and interaction.\r\n\r\n2. Top-Performing Content & Engagement Trends\r\n✅ Most Engaging Media Type: Reels outperform other formats in likes and comments.\r\n\r\n✅ Top Content Themes:\r\n\r\nBurnout Recovery – resonates deeply with the audience.\r\n\r\nConfident Leadership – drives interaction and shares.\r\n\r\nReal Talk Management Tips – positions the brand as an authority.\r\n\r\n📌 Best-Performing Posts:\r\n\r\nInstagram Reel – 10 likes, 2 comments\r\n\r\nInstagram Reel – 7 likes, 0 comments\r\n\r\nInstagram Photo – 7 likes, 0 comments\r\n\r\nInstagram Reel – 7 likes, 0 comments\r\n\r\nInstagram Reel – 6 likes, 0 comments\r\n\r\n💡 Insight: Reels consistently generate higher engagement, indicating video content should be a focus area in future content planning.\r\n\r\n3. Offers & Sales Strategy\r\n\r\n\r\n4. Brand Messaging & Content Strategy\r\n✅ Tone & Voice:\r\n\r\nSupportive & Encouraging – Reassuring managers about their leadership challenges.\r\n\r\nConfident & Direct – Offering no-fluff, real talk about leadership growth.\r\n\r\nConversational & Relatable – Making leadership feel approachable.\r\n\r\nMotivational & Transformational – Inspiring action and mindset shifts.\r\n\r\n✅ Language & Writing Style:\r\n\r\nShort, punchy sentences for quick readability.\r\n\r\nConversational openings like “Hey manager…” for relatability.\r\n\r\nStorytelling & personal anecdotes to build trust and authenticity.\r\n\r\nEngagement-driven CTAs to encourage interaction.\r\n\r\nVisual & sensory language to create an emotional connection.\r\n\r\n💡 Insight: Maintaining a bold yet supportive tone enhances credibility while making the brand more relatable to the audience.\r\n\r\n5. Strategic Content Recommendations\r\n📌 Double Down on Reels: Reels perform best—prioritize video content for storytelling, education, and engagement.\r\n\r\n📌 Boost Engagement Strategies: Implement more interactive content (polls, Q&As, carousels).\r\n\r\n📌 Strengthen Lead Nurturing for High-Ticket Offers: Use content that highlights client success stories, testimonials, and program benefits to drive conversions.\r\n\r\n📌 Leverage Burnout & Leadership Themes: These resonate most with the audience—continue emphasizing mindset shifts, boundary-setting, and work-life balance strategies.\r\n\r\n📌 Optimize CTAs: Encourage DM engagement, challenge-style posts, and content that builds urgency for action.",
+            "imageDetail": "auto"
+          }
+        ],
+        "max_tokens": "<SECRET>",
+        "temperature": "1",
+        "n_completions": "1",
+        "response_format": "text"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Business Research Ideas"
+        }
+      }
+    },
+    {
+      "id": 18,
+      "module": "google-sheets:updateMultipleRows",
+      "version": 2,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "rows": [
+          {
+            "values": [
+              "{{10.result.`15posts`}}"
+            ]
+          },
+          {},
+          {},
+          {},
+          {
+            "values": [
+              "{{14.result}}"
+            ]
+          },
+          {},
+          {},
+          {},
+          {
+            "values": [
+              "{{16.result}}"
+            ]
+          }
+        ],
+        "range": "H26:H34",
+        "sheetId": "Business research Facebook",
+        "spreadsheetId": "{{1.Sheet_id}}",
+        "valueInputOption": "USER_ENTERED"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "instant": true,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "sequential": false,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": false
+    },
+    "designer": {
+      "orphans": []
+    },
+    "zone": "<zone>.make.com"
+  },
+  "_portfolio": {
+    "export": "full",
+    "schedule": {
+      "type": "immediately",
+      "maximum_runs_per_minute": null
+    },
+    "interface": null,
+    "note": "Sanitized export: connection IDs, webhook IDs, file IDs, emails, names and secrets replaced with placeholders. Re-create connections after import."
+  }
+}

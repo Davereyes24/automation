@@ -1,0 +1,633 @@
+{
+  "name": "Course Builder Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "filter": {
+          "folderId": {
+            "__rl": true,
+            "value": "={{ $('Set: Parse Typeform Response').item.json.Gdrive }}",
+            "mode": "url"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -880,
+        -272
+      ],
+      "id": "ca7153be-c17b-44b0-9b6b-4af005b5a610",
+      "name": "Drive: List Founder-Provided Folder (for import)",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "NuZPqyTJtukiOUec",
+          "name": "Google Drive account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "copy",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "name": "={{ $json.name }}",
+        "sameFolder": false,
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "={{ $('Drive: Create \"Founder images\" Subfolder').item.json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -656,
+        -272
+      ],
+      "id": "29b0886b-d889-4045-aa22-5d7ea20e7947",
+      "name": "Drive: Copy Founder Assets → \"Founder images\"",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "NuZPqyTJtukiOUec",
+          "name": "Google Drive account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "resource": "folder",
+        "name": "=Founder images",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -1104,
+        -272
+      ],
+      "id": "2a1a9fa5-1864-4c12-a592-074bbe70b3cf",
+      "name": "Drive: Create \"Founder images\" Subfolder",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "NuZPqyTJtukiOUec",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "folder",
+        "name": "Creatives",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "={{ $('Merge: Client Root Folder (existing or new)').item.json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -432,
+        -272
+      ],
+      "id": "5f0e51a1-a12f-4e14-9037-f5b372898bcb",
+      "name": "Drive: Create \"Creatives\" Subfolder",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "NuZPqyTJtukiOUec",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "copy",
+        "fileId": {
+          "__rl": true,
+          "value": "<GOOGLE_FILE_ID>",
+          "mode": "id"
+        },
+        "name": "={{ $('Merge: Client Root Folder (existing or new)').item.json.name }} Calendar",
+        "sameFolder": false,
+        "driveId": {
+          "__rl": true,
+          "value": "0AOMkMB_ymZHFUk9PVA",
+          "mode": "list",
+          "cachedResultName": "AI agent Drive",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/0AOMkMB_ymZHFUk9PVA"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "={{ $('Merge: Client Root Folder (existing or new)').item.json.id }}",
+          "mode": "id"
+        },
+        "options": {
+          "copyRequiresWriterPermission": true
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -208,
+        -272
+      ],
+      "id": "2b4999e3-1c70-49da-ae52-3aa69277645c",
+      "name": "Drive: Copy Research+Calendar Template → Client Folder",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "NuZPqyTJtukiOUec",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b67b14e9-d513-42a3-91d5-ea4d03f481ea",
+              "leftValue": "={{ $json.found }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1776,
+        -272
+      ],
+      "id": "911726b3-7f97-42f6-90b5-ba9e61d8d17f",
+      "name": "IF: Client Folder Exists?"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "use-existing-id",
+              "name": "id",
+              "value": "={{ $('Code: Decide Existing vs Create').item.json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "use-existing-name",
+              "name": "name",
+              "value": "={{ $('Code: Decide Existing vs Create').item.json.name }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1552,
+        -368
+      ],
+      "id": "d3ed7cbc-2c3a-44db-b231-cb3f616754d0",
+      "name": "Set: Use Existing Client Root Folder"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combinationMode": "mergeByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 2.1,
+      "position": [
+        -1328,
+        -272
+      ],
+      "id": "b3761272-1d24-48ca-bdeb-50495fc9ca34",
+      "name": "Merge: Client Root Folder (existing or new)",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "platforms",
+              "name": "Platform",
+              "type": "string",
+              "value": "={{ (() => { const v = $('Set: Parse Typeform Response').item.json['Preferred page']; if (Array.isArray(v)) return v.join(', '); if (typeof v === 'string' && v.trim().startsWith('[')) { try { const a = JSON.parse(v); return Array.isArray(a) ? a.join(', ') : String(v || ''); } catch(e) {} } return String(v || ''); })() }}"
+            },
+            {
+              "id": "sheet-id",
+              "name": "Sheet ID",
+              "type": "string",
+              "value": "={{ $json.id }}"
+            },
+            {
+              "id": "clickup-task-id",
+              "name": "Clickup task ID",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "id": "logo-image-id",
+              "name": "Logo image ID",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "id": "creatives-folder-id",
+              "name": "Creatives folder ID",
+              "type": "string",
+              "value": "={{ $('Drive: Create \"Creatives\" Subfolder').item.json.id }}"
+            },
+            {
+              "id": "client-folder-url",
+              "name": "=Client's folder URL",
+              "type": "string",
+              "value": "={{ 'https://drive.google.com/drive/folders/' + $('Merge: Client Root Folder (existing or new)').item.json.id }}"
+            },
+            {
+              "id": "brand-colors",
+              "name": "Brand colors",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "id": "relevant-keywords",
+              "name": "=Relevant keywords",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "id": "url-image-id",
+              "name": "URL image id",
+              "type": "string",
+              "value": "="
+            },
+            {
+              "id": "creator-images-folder-id",
+              "name": "Creator images folder id",
+              "type": "string",
+              "value": "={{ $('Drive: Create \"Founder images\" Subfolder').item.json.id }}"
+            },
+            {
+              "id": "ig-url",
+              "name": "Instagram Profile URL",
+              "type": "string",
+              "value": "={{ $('Merge: Client Root Folder (existing or new)').item.json.Instagram }}"
+            },
+            {
+              "id": "fb-url",
+              "name": "Facebook Profile URL",
+              "type": "string",
+              "value": "={{ $('Merge: Client Root Folder (existing or new)').item.json['Facebook link'] }}"
+            },
+            {
+              "id": "li-url",
+              "name": "LinkedIn URL",
+              "type": "string",
+              "value": "="
+            },
+            {
+              "id": "client-id",
+              "name": "Client ID",
+              "type": "string",
+              "value": "={{ $('Merge: Client Root Folder (existing or new)').item.json.name }}"
+            },
+            {
+              "id": "21dc1211-b727-4396-a1d5-9a7d19c568aa",
+              "name": "brand",
+              "value": "={{ $('Set: Parse Typeform Response').item.json.Brand }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        16,
+        -272
+      ],
+      "id": "aeec4b24-8d6e-4c7d-8e93-145b5ab9af1f",
+      "name": "Set: Assemble Context Vars (Sheet/Folder IDs, URLs)"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "908aedf5-fd84-4140-9222-5dba91db6b80",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -2672,
+        -272
+      ],
+      "id": "512a05c7-7b7e-4d59-af9e-896c8da4af7f",
+      "name": "Webhook: Typeform Intake (Online Course)",
+      "webhookId": "908aedf5-fd84-4140-9222-5dba91db6b80"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={\n  \"foundersName\": \"{{ $json.body.form_response.answers[0].text }}\",\n  \"foundersEmail\": \"{{ $json.body.form_response.answers[1].email }}\",\n  \"foundersBusinessName\": \"{{ $json.body.form_response.answers[2].text }}\",\n  \"doersName\": \"{{ $json.body.form_response.answers[3].text }}\",\n  \"doersEmail\": \"{{ $json.body.form_response.answers[4].email }}\",\n  \"coursePortalName\": \"{{ $json.body.form_response.answers[5].text }}\",\n  \"portalToolUsed\": \"{{ $json.body.form_response.answers[6].choice.label }}\",\n  \"noToolYet\": \"{{ $json.body.form_response.answers[7].choice.label }}\",\n  \"accountType\": \"{{ $json.body.form_response.answers[8].choice.label }}\",\n  \"ghlAccessMethod\": \"{{ $json.body.form_response.answers[9].choice.label }}\",\n\n  \"adminurl1\": \"{{ $json.body.form_response.answers[10].text }}\",\n  \"adminusername1\": \"{{ $json.body.form_response.answers[11].text }}\",\n  \"adminpassword1\": \"{{ $json.body.form_response.answers[12].text }}\",\n  \"adminusername2\": \"{{ $json.body.form_response.answers[13].text }}\",\n  \"adminpassword2\": \"{{ $json.body.form_response.answers[14].text }}\",\n\n  \"portalBuildLocation\": \"{{ $json.body.form_response.answers[15].choice.label }}\",\n  \"wordpressRequirements\": {{ $json.body.form_response.answers[16].boolean }},\n  \"wordpressPortalBuildLocation\": \"{{ $json.body.form_response.answers[17].choice.label }}\",\n  \"hostingAccessMethod\": \"{{ $json.body.form_response.answers[18].choice.label }}\",\n\n  \"adminurl2\": \"{{ $json.body.form_response.answers[19].text }}\",\n  \"adminusername3\": \"{{ $json.body.form_response.answers[20].text }}\",\n  \"adminpassword3\": \"{{ $json.body.form_response.answers[21].text }}\",\n\n  \"domainAccessMethod\": \"{{ $json.body.form_response.answers[22].choice.label }}\",\n  \"adminurl3\": \"{{ $json.body.form_response.answers[23].text }}\",\n  \"adminusername4\": \"{{ $json.body.form_response.answers[24].text }}\",\n  \"adminpassword4\": \"{{ $json.body.form_response.answers[25].text }}\",\n\n  \"portalLayoutWordpressOptions\": \"{{ $json.body.form_response.answers[26].choice.label }}\",\n  \"portalLayoutGhlOptions\": \"{{ $json.body.form_response.answers[27].choice.label }}\",\n  \"portalLayoutKajabiOptionsTemplate\": \"{{ $json.body.form_response.answers[28].choice.label }}\",\n\n  \"courseOutlineCompleted\": {{ $json.body.form_response.answers[29].boolean }},\n  \"courseModuleNames\": \"{{ $json.body.form_response.answers[30].text }}\"\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -2448,
+        -272
+      ],
+      "id": "a8a32a64-2a37-451b-a5dc-88e2c8828288",
+      "name": "Set: Parse Typeform Response"
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "queryString": "={{ $json.foundersBusinessName }}",
+        "filter": {
+          "folderId": {
+            "__rl": true,
+            "value": "<GOOGLE_FILE_ID>",
+            "mode": "list",
+            "cachedResultName": "Course Builder",
+            "cachedResultUrl": "https://drive.google.com/drive/folders/<GOOGLE_FILE_ID>"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -2224,
+        -272
+      ],
+      "id": "354e01b4-c696-4be9-973b-5e0946629f9d",
+      "name": "List Existing Client Folders",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "NuZPqyTJtukiOUec",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const normalized = ($item(0).$node['Set: Parse Typeform Response']?.json) || {};\nconst targetName = String(normalized.foundersBusinessName || '').trim();\n\nif (!targetName) {\n  return [{\n    json: {\n      ...normalized,\n      found: false,\n      // no id on purpose\n      name: '',\n      error: 'Missing founder business name'\n    },\n    pairedItem: 0\n  }];\n}\n\n\nconst items = $items(); // [{ json: { id, name, ... } }, ...]\n\nlet match = null;\n\n\nfor (const it of items) {\n  const j = it.json ?? it;\n  const n = String(j.name || '').trim();\n  if (!n) continue;\n  if (n.localeCompare(targetName, undefined, { sensitivity: 'accent' }) === 0) {\n    match = j;\n    break;\n  }\n}\n\n\nif (!match) {\n  const lower = targetName.toLowerCase();\n  match = items.map(it => it.json ?? it)\n               .find(j => String(j.name || '').toLowerCase().trim() === lower) || null;\n}\n\n\nconst base = {\n  ...normalized,\n  found: !!match,\n  name: targetName,\n  listedCount: items.length\n};\n\nif (match && match.id) {\n  base.id = match.id;\n}\n\nreturn [{ \n  json: base,\n  pairedItem: 0 \n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2000,
+        -272
+      ],
+      "id": "51f47592-b979-4a83-a96b-da3dfb1b8f4a",
+      "name": "Code: Decide Existing vs Create"
+    },
+    {
+      "parameters": {
+        "resource": "folder",
+        "name": "={{ $('Code: Decide Existing vs Create').item.json.foundersBusinessName }}",
+        "driveId": {
+          "__rl": true,
+          "value": "0AOMkMB_ymZHFUk9PVA",
+          "mode": "list",
+          "cachedResultName": "AI agent Drive",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/0AOMkMB_ymZHFUk9PVA"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "<GOOGLE_FILE_ID>",
+          "mode": "list",
+          "cachedResultName": "Course Builder",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/<GOOGLE_FILE_ID>"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -1552,
+        -176
+      ],
+      "id": "52b61d13-cd54-4654-b0a1-6e04cd5ccf49",
+      "name": "Create Client Root Folder",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "NuZPqyTJtukiOUec",
+          "name": "Google Drive account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Drive: List Founder-Provided Folder (for import)": {
+      "main": [
+        [
+          {
+            "node": "Drive: Copy Founder Assets → \"Founder images\"",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Drive: Copy Founder Assets → \"Founder images\"": {
+      "main": [
+        [
+          {
+            "node": "Drive: Create \"Creatives\" Subfolder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Drive: Create \"Founder images\" Subfolder": {
+      "main": [
+        [
+          {
+            "node": "Drive: List Founder-Provided Folder (for import)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Drive: Create \"Creatives\" Subfolder": {
+      "main": [
+        [
+          {
+            "node": "Drive: Copy Research+Calendar Template → Client Folder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Drive: Copy Research+Calendar Template → Client Folder": {
+      "main": [
+        [
+          {
+            "node": "Set: Assemble Context Vars (Sheet/Folder IDs, URLs)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF: Client Folder Exists?": {
+      "main": [
+        [
+          {
+            "node": "Set: Use Existing Client Root Folder",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create Client Root Folder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set: Use Existing Client Root Folder": {
+      "main": [
+        [
+          {
+            "node": "Merge: Client Root Folder (existing or new)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge: Client Root Folder (existing or new)": {
+      "main": [
+        [
+          {
+            "node": "Drive: Create \"Founder images\" Subfolder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook: Typeform Intake (Online Course)": {
+      "main": [
+        [
+          {
+            "node": "Set: Parse Typeform Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set: Parse Typeform Response": {
+      "main": [
+        [
+          {
+            "node": "List Existing Client Folders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List Existing Client Folders": {
+      "main": [
+        [
+          {
+            "node": "Code: Decide Existing vs Create",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code: Decide Existing vs Create": {
+      "main": [
+        [
+          {
+            "node": "IF: Client Folder Exists?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Client Root Folder": {
+      "main": [
+        [
+          {
+            "node": "Merge: Client Root Folder (existing or new)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "staticData": null,
+  "pinData": {},
+  "triggerCount": 1,
+  "meta": null
+}

@@ -1,0 +1,648 @@
+{
+  "name": "Bench Endorsement",
+  "flow": [
+    {
+      "id": 2,
+      "module": "zoho-desk:makeApiCall",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 4,
+      "module": "zoho-desk:makeApiCall",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 3,
+      "module": "zoho-desk:makeApiCall",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 7,
+      "module": "zoho-desk:makeApiCall",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 13,
+      "module": "http:MakeRequest",
+      "version": 4,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 12,
+      "module": "builtin:BasicFeeder",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 74,
+      "module": "zoho-desk:getObject",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 92,
+      "module": "zoho-desk:makeApiCall",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 16,
+      "module": "google-sheets:filterRows",
+      "version": 2,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 72,
+      "module": "builtin:BasicAggregator",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 60,
+      "module": "google-sheets:filterRows",
+      "version": 2,
+      "parameters": {},
+      "mapper": {},
+      "filter": {
+        "name": "",
+        "conditions": [
+          [
+            {
+              "a": "{{72.array}}",
+              "b": "1",
+              "o": "array:greaterorequal"
+            }
+          ]
+        ]
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 105,
+      "module": "builtin:BasicAggregator",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 64,
+      "module": "code:ExecuteCode",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 127,
+      "module": "builtin:BasicRouter",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      "routes": [
+        {
+          "flow": [
+            {
+              "id": 123,
+              "module": "builtin:BasicRouter",
+              "version": 1,
+              "parameters": {},
+              "mapper": {},
+              "filter": {
+                "name": "Not duplicate / retracted",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{join(map(92.body.data; \"content\"); )}}",
+                      "b": "duplicate ticket",
+                      "o": "text:notcontain:ci"
+                    }
+                  ],
+                  [
+                    {
+                      "a": "{{join(map(92.body.data; \"content\"); )}}",
+                      "b": "Ticket retracted ",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0
+                }
+              },
+              "routes": [
+                {
+                  "flow": [
+                    {
+                      "id": 76,
+                      "module": "builtin:BasicRouter",
+                      "version": 1,
+                      "parameters": {},
+                      "mapper": {},
+                      "filter": {
+                        "name": "",
+                        "conditions": [
+                          [
+                            {
+                              "a": "{{64.result[].`Doer's Start Date with Retraining`}}",
+                              "b": "N/a",
+                              "o": "text:notequal:ci"
+                            },
+                            {
+                              "a": "{{64.result[].`DSL / DS Admin Feedback`}}",
+                              "b": "IR History: N/A\nRecommendation: N/A\nShift Restriction: N/A",
+                              "o": "text:notequal:ci"
+                            }
+                          ],
+                          [
+                            {
+                              "a": "{{64.result[].`DSL / DS Admin Feedback`}}",
+                              "b": "NOT FOR REMATCH",
+                              "o": "text:notcontain:ci"
+                            },
+                            {
+                              "a": "{{64.result[].`DSL / DS Admin Feedback`}}",
+                              "b": "NOT FOR REMATCH",
+                              "o": "text:notcontain:ci"
+                            },
+                            {
+                              "a": "{{join(map(92.body.data; \"content\"); \" \")}}",
+                              "b": "resigning",
+                              "o": "text:notcontain:ci"
+                            }
+                          ]
+                        ]
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0
+                        }
+                      },
+                      "routes": [
+                        {
+                          "flow": [
+                            {
+                              "id": 14,
+                              "module": "http:MakeRequest",
+                              "version": 4,
+                              "parameters": {},
+                              "mapper": {},
+                              "filter": {
+                                "name": "Schedule update allowed",
+                                "conditions": [
+                                  [
+                                    {
+                                      "a": "{{join(map(92.body.data; \"content\"); )}}",
+                                      "b": "Do not update Doer schedule",
+                                      "o": "text:notcontain:ci"
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "a": "{{64.result[].`Doer Name`}}",
+                                      "b": "Gladys Mae Juaner",
+                                      "o": "text:contain"
+                                    }
+                                  ]
+                                ]
+                              },
+                              "metadata": {
+                                "designer": {
+                                  "x": 0,
+                                  "y": 0
+                                }
+                              },
+                              "onerror": [
+                                {
+                                  "id": 139,
+                                  "module": "builtin:Break",
+                                  "version": 1,
+                                  "parameters": {},
+                                  "mapper": {},
+                                  "metadata": {
+                                    "designer": {
+                                      "x": 0,
+                                      "y": 0
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "id": 41,
+                              "module": "zoho-desk:makeApiCall",
+                              "version": 1,
+                              "parameters": {},
+                              "mapper": {},
+                              "metadata": {
+                                "designer": {
+                                  "x": 0,
+                                  "y": 0
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "flow": [
+                            {
+                              "id": 140,
+                              "module": "zoho-desk:makeApiCall",
+                              "version": 1,
+                              "parameters": {},
+                              "mapper": {},
+                              "filter": {
+                                "name": "Do not update schedule",
+                                "conditions": []
+                              },
+                              "metadata": {
+                                "designer": {
+                                  "x": 0,
+                                  "y": 0
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "flow": [
+                            {
+                              "id": 108,
+                              "module": "builtin:BasicFeeder",
+                              "version": 1,
+                              "parameters": {},
+                              "mapper": {},
+                              "metadata": {
+                                "designer": {
+                                  "x": 0,
+                                  "y": 0
+                                }
+                              }
+                            },
+                            {
+                              "id": 107,
+                              "module": "http:MakeRequest",
+                              "version": 4,
+                              "parameters": {},
+                              "mapper": {},
+                              "filter": {
+                                "name": "",
+                                "conditions": [
+                                  [
+                                    {
+                                      "a": "{{108.`0`}}",
+                                      "b": "null",
+                                      "o": "text:equal"
+                                    }
+                                  ]
+                                ]
+                              },
+                              "metadata": {
+                                "designer": {
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "Cancel leaves"
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "flow": [
+                            {
+                              "id": 69,
+                              "module": "google-sheets:addRow",
+                              "version": 2,
+                              "parameters": {},
+                              "mapper": {},
+                              "filter": {
+                                "name": "",
+                                "conditions": [
+                                  [
+                                    {
+                                      "a": "{{64.result.`Doer Name`}}",
+                                      "b": "Unknown",
+                                      "o": "text:notequal"
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "a": "{{join(map(92.body.data; \"content\"); )}}",
+                                      "b": "Bench Process (Script): Yes",
+                                      "o": "text:contain:ci"
+                                    }
+                                  ]
+                                ]
+                              },
+                              "metadata": {
+                                "designer": {
+                                  "x": 0,
+                                  "y": 0
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "flow": [
+                    {
+                      "id": 125,
+                      "module": "zoho-desk:makeApiCall",
+                      "version": 1,
+                      "parameters": {},
+                      "mapper": {},
+                      "filter": {
+                        "name": "Resigning",
+                        "conditions": [
+                          [
+                            {
+                              "a": "{{join(map(92.body.data; \"content\"); \" \")}}",
+                              "b": "resigning",
+                              "o": "text:contain:ci"
+                            }
+                          ]
+                        ]
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0
+                        }
+                      }
+                    },
+                    {
+                      "id": 124,
+                      "module": "google-sheets:addRow",
+                      "version": 2,
+                      "parameters": {},
+                      "mapper": {},
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 131,
+              "module": "zoho-desk:makeApiCall",
+              "version": 1,
+              "parameters": {},
+              "mapper": {},
+              "filter": {
+                "name": "Duplicate or retracted",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{join(map(92.body.data; \"content\"); )}}",
+                      "b": "duplicate",
+                      "o": "text:contain:ci"
+                    }
+                  ],
+                  [
+                    {
+                      "a": "{{join(map(92.body.data; \"content\"); )}}",
+                      "b": "Ticket retracted ",
+                      "o": "text:contain:ci"
+                    }
+                  ]
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0
+                }
+              }
+            },
+            {
+              "id": 133,
+              "module": "zoho-desk:closeTickets",
+              "version": 1,
+              "parameters": {},
+              "mapper": {},
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "module": "builtin:Break",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "instant": false,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "sequential": false,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": false
+    },
+    "designer": {
+      "orphans": []
+    },
+    "zone": "<zone>.make.com"
+  },
+  "_portfolio": {
+    "export": "structure-only",
+    "schedule": {
+      "type": "indefinitely",
+      "interval": 900,
+      "restrict": [
+        {
+          "days": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            0
+          ],
+          "time": [
+            "09:00",
+            "09:01"
+          ]
+        },
+        {
+          "days": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            0
+          ],
+          "time": [
+            "12:00",
+            "12:01"
+          ]
+        },
+        {
+          "days": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            0
+          ],
+          "time": [
+            "10:00",
+            "10:01"
+          ]
+        },
+        {
+          "days": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            0
+          ],
+          "time": [
+            "13:00",
+            "13:01"
+          ]
+        }
+      ]
+    },
+    "interface": null,
+    "note": "Sanitized export: connection IDs, webhook IDs, file IDs, emails, names and secrets replaced with placeholders. Re-create connections after import. Module settings omitted; flow, routing, filters and module labels kept."
+  }
+}

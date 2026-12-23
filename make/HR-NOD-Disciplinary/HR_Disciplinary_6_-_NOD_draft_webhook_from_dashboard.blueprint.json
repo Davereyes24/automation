@@ -1,0 +1,138 @@
+{
+  "name": "[HR Disciplinary] 6 - NOD draft (webhook from dashboard)",
+  "flow": [
+    {
+      "id": 50,
+      "module": "gateway:CustomWebHook",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Dashboard: HR saved a decision / regenerate NOD / changed NOD offenses"
+        }
+      }
+    },
+    {
+      "id": 1,
+      "module": "google-sheets:makeAPICall",
+      "version": 2,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Read Drafts (incl. attachment check, NOD offenses kept, NTE send log)"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "module": "code:ExecuteCode",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Pick next case with an HR decision and no NOD draft + kept offenses + chart rule (no AI)"
+        }
+      }
+    },
+    {
+      "id": 30,
+      "module": "anthropic-claude:createAMessage",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "filter": {
+        "name": "nod task",
+        "conditions": [
+          [
+            {
+              "a": "{{2.result.task}}",
+              "b": "nod",
+              "o": "text:equal"
+            }
+          ]
+        ]
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Claude: NOD narrative (outcome fixed by HR decision; kept offenses only)"
+        }
+      }
+    },
+    {
+      "id": 31,
+      "module": "json:ParseJSON",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Parse NOD parts"
+        }
+      }
+    },
+    {
+      "id": 32,
+      "module": "code:ExecuteCode",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Assemble NOD from HR's templates (Verbal / Written / Dismissal; kept chart rows, HR outcome)"
+        }
+      }
+    },
+    {
+      "id": 33,
+      "module": "google-sheets:makeAPICall",
+      "version": 2,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Write NOD draft + status"
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "instant": true,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "sequential": false,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": false
+    },
+    "designer": {
+      "orphans": []
+    },
+    "zone": "<zone>.make.com"
+  },
+  "_portfolio": {
+    "export": "structure-only",
+    "schedule": null,
+    "interface": null,
+    "note": "Sanitized export: connection IDs, webhook IDs, file IDs, emails, names and secrets replaced with placeholders. Re-create connections after import. Module settings omitted; flow, routing, filters and module labels kept."
+  }
+}

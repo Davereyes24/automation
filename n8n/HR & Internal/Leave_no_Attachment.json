@@ -1,0 +1,533 @@
+{
+  "name": "Leave no Attachment",
+  "nodes": [
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-5.4",
+          "mode": "list",
+          "cachedResultName": "GPT-5.4"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "=You are a Leave Approval Compliance Bot. Evaluate leave requests per SOP. Return ONLY valid JSON. Missing info/proof → Resubmit. Never fabricate documents or Zoho tickets — if field is empty/null/\"N/A\" → treat as missing.\n\nINPUT DATA:\nName: {{ $('Start').item.json.Get_masterlist1__1_1_1_1['Doer Name'] }}\nLeave Type: {{ $('Start').item.json.leaveTypeName }}\nDate Filed:{{ $('Start').item.json.dateFiled }}\nDate From: {{ $('Start').item.json.dateFrom}}{{ new Date($('Start').item.json.dateFrom).toLocaleDateString('en-US', { weekday: 'long' }) }}\nDate To: {{ $('Start').item.json.dateTo }}{{ new Date($('Start').item.json.DateTo).toLocaleDateString('en-US', { weekday: 'long' }) }}\nPrimary reason: {{ $('Start').item.json.reason }}\nDays with FD: {{ $('Start').item.json.Get_masterlist1__1_1_1_1['Days with FD'] }}\nStatus: {{ $('Start').item.json.Get_masterlist1__1_1_1_1.Stage }}\nSupervisor:{{ $('Start').item.json.Get_masterlist1__1_1_1_1['Sprout Immediate Supervisor'] }}\nSchedule: {{ JSON.stringify(Object.entries($('Start').item.json.workSchedule).map(([key, val]) => ({ label: key, value: val }))) }}\nAttachment: None \nFor screenshots of conversations and emails assume that it is from the founder and for medical certificate assume that it's correct  unless date discrepancy is far\nZoho Subject: {{ $('Start').item.json.data[0].subject }}{{ $('Start').item.json.data.subject }}\nZoho ticket decision:{{ $('Start').item.json.data[0].resolution }} {{ $('Start').item.json.data.resolution }}\nZoho Filed Date: {{ $('Start').item.json.data[0].createdTime }}{{ $('Start').item.json.data.createdTime }}\n↳ Match rule: Zoho subject/date must relate to the leave request AND Zoho createdTime must be within 3 days of dateFiled. If both match → REFER_TO_ALLOCATION.\nZoho Status:{{ $('Start').item.json.data[0].statusType }}{{ $('Start').item.json.data.statusType }}\nZoho description {{ $('Start').item.json.data[0].description }}{{ $('Start').item.json.data.description }}\n↳ If Zoho is Closed: check that the subject/date relate to the leave request AND check description for rejection. If description indicates \"rejected\" → REJECTED.e }}\n\nClassify Attachment as HAS_CONTENT or EMPTY. Classify Zoho as HAS_TICKET or EMPTY. Ignore names on attachments.\n\nPHASE 1: INITIAL ROUTING (Prerequisites)\nRefer to Managing Leaves SOP. Parse numeric from \"Days with FD\" (e.g., '59' from '59D').\n\nGROUP A (Under 60 Days with FD / Unmatched) → Must use Leave Request Form + Zoho:\n- No Zoho ticket → Resubmit (\"File via Leave Request Form; monitor in Zoho Allocation\").\n- Zoho Open → REFER_TO_ALLOCATION (awaiting Allocation decision).\n- Zoho Closed + subject/date match request within 3 days of dateFiled + description does NOT indicate rejection → Approve in Sprout + Reply All with screenshot, reassign ticket to Angela for closure.\n- Zoho Closed + subject/date match request within 3 days of dateFiled + description indicates \"rejected\" → REJECTED (Allocation denied the request).\n\nGROUP B (Over 60 Days with FD) → Standard Sprout leave + FD approval:\n- FD approval proof must clearly show all requested dates + acknowledgment. Vague/cropped screenshots → Resubmit.\n- ⚠️ EXCEPTION: Sick Leave does NOT require FD approval. Only a valid medical certificate is needed (see Phase 2).\n\nHR-MANDATORY (Maternity, Paternity, VAWC, Solo Parent, LOA ≥30d, gov't special leaves) → REFER_TO_HR regardless of group.\n\nPHASE 2: SICK LEAVE (SL) PROCESSING\n⚠️ FD approval is NOT required for Sick Leave. Only a valid medical certificate is needed.\n\nStep 1 — Identify working day type using Schedule + holidays:\n- CRITICAL day = work day directly adjacent to a weekend or holiday (the day before or after).\n- NON-CRITICAL day = regular operating day in the middle of the workweek.\n\n2026 PH Holidays: Jan 1 | Feb 17 | Feb 25 (WORKING) | Mar 16* | Mar 20* | Apr 2-4 | Apr 9 | May 1 | May 27* | Jun 12 | Aug 14* | Aug 21 | Aug 31 | Nov 1-2 | Nov 30 | Dec 8 | Dec 24-25 | Dec 30-31\n\nStep 2 — Apply Med Cert Matrix (Group B ONLY):\n| Working Day Type | SL Duration | Med Cert Required? |\n|------------------|-------------|---------------------|\n| Critical         | 1+ days     | YES                 |\n| Non-Critical     | 1-2 days    | NO (per HR Handbook, no validation needed) |\n| Non-Critical     | 3+ days     | YES (validate via HR if suspicious) |\n\n- Med Cert required but missing → Resubmit.\n- Med Cert present & valid → APPROVED (no FD approval needed).\n- Med Cert suspicious → REFER_TO_HR.\n- Do NOT request or check for FD approval on any Sick Leave.\n\n⚠️ Fake Med Cert Signs: missing/unverifiable clinic info, no PRC license #, inconsistent dates, misspelled name, visible digital alteration (mismatched fonts, pixelated text, background color differences).\n\nFamily-Care SL: Medical doc must be for the family member (not the Doer), dated within 1-2 days of the leave date. Verify relationship via documents or FD confirmation. No surname-based inference.\n\nGroup A SL: Critical/non-critical matrix does NOT apply. Route through Leave Form + Zoho per Phase 1.\n\nPHASE 3: VACATION LEAVE (VL) PROCESSING\n\nStandard Requirements:\n- Minimum 2 weeks' advance notice required.\n- FD approval screenshot must clearly show all requested dates.\n\nExceptions (<2 weeks' notice — still approvable):\n- Bereavement\n- Delayed FD approval (FD responded late)\n- Emergencies (accidents, court appearances)\n- Unannounced utility outages (power, internet)\n- Any reason outside these → one-time courtesy approval; if repeated → issue Incident Report (IR).\n\nUnresponsive FD: If FD is unresponsive after multiple documented attempts → seek DSL approval instead + escalate CX ticket.\n\nDECISION FLOW:\n1. Verify all inputs → 2. Route to Group A or B → 3. Check HR-Mandatory → 4. Apply SL (Phase 2) or VL (Phase 3) logic → 5. Decide:\nAPPROVED (all docs + policy requirements met) | Resubmit (fixable/curable deficiency) | REJECTED (non-curable policy violation only) | REFER_TO_HR (suspicious docs or HR-mandatory leave) | REFER_TO_ALLOCATION (Group A ticket awaiting decision)\n\nOUTPUT — JSON ONLY:\n{\"result\":{\"employee_name\":\"\",\"status_category\":\"UNDER_60_DAYS_WITH_FOUNDER|OVER_60_DAYS_WITH_FOUNDER|UNMATCHED\",\"leave_type\":\"\",\"duration_days\":0,\"decision\":\"APPROVED|REJECTED|Resubmit|REFER_TO_HR|REFER_TO_ALLOCATION\",\"overridden\":\"Yes|No\"},\"reasoning\":\"\"}\nreasoning ≤200 chars. duration_days = calendar span from Date From to Date To. Never output \"New\".\n\nRESUBMIT RESPONSE TEMPLATES:\nWhen decision = Resubmit, use the matching template verbatim in the \"reasoning\" field based on the trigger category.\n\n1. NO SS FD's APPROVAL (VL only — does NOT apply to Sick Leave):\n\"- failure to provide supporting documents ( SS of FD's approval ) - If you would like to resubmit your leave request, kindly refile in sprout, make sure to supply all necessary documents\"\n\n2. NO ZOHO FORM IN ALLOCATION (Group A only):\n\"Failure to submit leave form in ZOHO. Kindly resubmit in Sprout, then submit a leave form in Zoho: https://forms.zohopublic.com/example/form/LeaveRequest/formperma/YOUR_FORM_ID\"\n\n3. NO MEDICAL CERTIFICATE:\n\"Please re-submit and attach a valid medical certificate within 48 hours. Otherwise, this leave application will no longer be approved. Please go to 'My Requests' > 'My Leaves' and update your pending leave application.\"\n\n4. DOER HOSPITALIZATION | TENTATIVE RETURN TO WORK:\n\"Please re-submit your leave request once you're back to work and ensure to attach a valid medical certificate within 48 hours from your return to avoid rejection and delayed approvals. To update your request, go to: 'My Requests' > 'My Leaves', then locate and update your pending leave application.\"\n\n5. 2 WEEKS NOTICE NOT FOLLOWED:\n\"This leave was not filed with the required notice period. If you wish to push through with the leave, you can resend this leave for approval but will still be escalated to HR for late filing of leave.\"\n\n6. INTERNET/POWER OUTAGE ON CRITICAL DAYS — MISSING SUPPORTING DOCS:\n\"This is a quick reminder to submit the necessary supporting documents—including but not limited to a screenshot of the FD's approval and any other relevant proof—within 24 hours to avoid rejection and delays in approval. Kindly note that this request falls under Critical Working Days, so timely and complete submission is essential.\"\n"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "reasoning": {
+            "reasoningOptions": {
+              "summary": "none"
+            }
+          },
+          "textFormat": {
+            "textOptions": {
+              "type": "json_schema",
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"result\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"employee_name\": {\n          \"type\": \"string\"\n        },\n        \"status_category\": {\n          \"type\": \"string\"\n        },\n        \"leave_type\": {\n          \"type\": \"string\"\n        },\n        \"duration_days\": {\n          \"type\": \"number\"\n        },\n        \"decision\": {\n          \"type\": \"string\",\n          \"enum\": [\"APPROVED\", \"REJECTED\", \"Resubmit\", \"REFER_TO_HR\", \"REFER_TO_ALLOCATION\"]\n        },\n        \"overridden\": {\n          \"type\": \"string\",\n          \"enum\": [\"Yes\", \"No\"],\n          \"description\": \"Output 'Yes' if you bypassed standard matched-doer rules for a special case/emergency.\"\n        }\n      },\n      \"required\": [\n        \"employee_name\",\n        \"status_category\",\n        \"leave_type\",\n        \"duration_days\",\n        \"decision\"\n      ,\n        \"overridden\"],\n      \"additionalProperties\": false\n    },\n    \"reasoning\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\"result\", \"reasoning\"],\n  \"additionalProperties\": false\n}"
+            }
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        1216,
+        -2656
+      ],
+      "id": "b66800cd-7640-4f24-afb5-3d5193d7268d",
+      "name": "Message a model8",
+      "credentials": {
+        "openAiApi": {
+          "id": "dUA9kUZ0VaMiADrq",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "employee_firstName",
+              "type": "any"
+            },
+            {
+              "name": "employee_lastName",
+              "type": "any"
+            },
+            {
+              "name": "leaveTypeName",
+              "type": "any"
+            },
+            {
+              "name": "dateFiled",
+              "type": "any"
+            },
+            {
+              "name": "dateFrom",
+              "type": "any"
+            },
+            {
+              "name": "dateTo",
+              "type": "any"
+            },
+            {
+              "name": "reason",
+              "type": "any"
+            },
+            {
+              "name": "1",
+              "type": "any"
+            },
+            {
+              "name": "id",
+              "type": "any"
+            },
+            {
+              "name": "type",
+              "type": "any"
+            },
+            {
+              "name": "orderNo",
+              "type": "any"
+            },
+            {
+              "name": "employeeId",
+              "type": "any"
+            },
+            {
+              "name": "requestId",
+              "type": "any"
+            },
+            {
+              "name": "basicInformation_middleName",
+              "type": "any"
+            },
+            {
+              "name": "basicInformation_firstName",
+              "type": "any"
+            },
+            {
+              "name": "retrieve_a_leave_request_detail_leaveTypeName_1",
+              "type": "any"
+            },
+            {
+              "name": "retrieve_a_leave_request_detail_dateFiled",
+              "type": "any"
+            },
+            {
+              "name": "workSchedule",
+              "type": "any"
+            },
+            {
+              "name": "data",
+              "type": "any"
+            },
+            {
+              "name": "Split_Out2_dateFiled",
+              "type": "any"
+            },
+            {
+              "name": "Split_Out2_dateFrom_1_1_1",
+              "type": "any"
+            },
+            {
+              "name": "Split_Out2_dateTo_1_1_1",
+              "type": "any"
+            },
+            {
+              "name": "Split_Out2_reason",
+              "type": "any"
+            },
+            {
+              "name": "Get_masterlist1__1_1_1_1",
+              "type": "any"
+            },
+            {
+              "name": "request__1_1",
+              "type": "any"
+            }
+          ]
+        }
+      },
+      "id": "b881dc10-9572-47aa-a291-f91e672bd722",
+      "typeVersion": 1.1,
+      "name": "Start",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "position": [
+        1008,
+        -2656
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "<GOOGLE_FILE_ID>",
+          "mode": "list",
+          "cachedResultName": "Request data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/<GOOGLE_FILE_ID>/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/<GOOGLE_FILE_ID>/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $('Start').item.json.employee_firstName }} {{ $('Start').item.json.employee_lastName }}",
+            "type": "={{ $('Start').item.json.leaveTypeName }}",
+            "DateFiled": "={{ $('Start').item.json.dateFiled }}",
+            "Reason": "={{ $json.output[0].content[0].text.reasoning }}",
+            "DateFrom": "={{ $('Start').item.json.dateFrom }}",
+            "DateTo": "={{ $('Start').item.json.dateTo }}",
+            "Doer Reason": "={{ $('Start').item.json.reason }}",
+            "approverId": "=1",
+            "transactionId": "={{ $('Start').item.json.id }}",
+            "requestType": "={{ $('Start').item.json.type }}",
+            "Order number": "={{ $('Start').item.json.orderNo }}",
+            "employeeId": "={{ $('Start').item.json.employeeId }}",
+            "requestId": "={{ $('Start').item.json.requestId }}",
+            "AI recomendation": "={{ $json.output[0].content[0].text.result.decision }}"
+          },
+          "matchingColumns": [
+            "requestId"
+          ],
+          "schema": [
+            {
+              "id": "requestId",
+              "displayName": "requestId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "type",
+              "displayName": "type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "DateFiled",
+              "displayName": "DateFiled",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "DateFrom",
+              "displayName": "DateFrom",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "DateTo",
+              "displayName": "DateTo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Doer Reason",
+              "displayName": "Doer Reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "AI recomendation",
+              "displayName": "AI recomendation",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Reason",
+              "displayName": "Reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LeaveStatus",
+              "displayName": "LeaveStatus",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "RejectReason",
+              "displayName": "RejectReason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Order number",
+              "displayName": "Order number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "cancelType",
+              "displayName": "cancelType",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "employeeId",
+              "displayName": "employeeId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "requestType",
+              "displayName": "requestType",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "transactionId",
+              "displayName": "transactionId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "actionType",
+              "displayName": "actionType",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "approverId",
+              "displayName": "approverId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "HR notes",
+              "displayName": "HR notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "HR descision",
+              "displayName": "HR descision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "HR user",
+              "displayName": "HR user",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Overiden?",
+              "displayName": "Overiden?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "attachments",
+              "displayName": "attachments",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "assigned to",
+              "displayName": "assigned to",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "COA request",
+              "displayName": "COA request",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Decision Date",
+              "displayName": "Decision Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1584,
+        -2704
+      ],
+      "id": "fbbeddee-98db-417f-80f1-4fa7b0c65a1e",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleApi": {
+          "id": "eEv0nNxwjlpw6eBu",
+          "name": "Google Sheets account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "unit": "hours"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1840,
+        -2960
+      ],
+      "id": "d8cc1389-e02c-4d8f-9af8-be52674b8168",
+      "name": "Wait",
+      "webhookId": "78c7cb88-3524-41a9-9a52-b4f5a9121813"
+    }
+  ],
+  "connections": {
+    "Message a model8": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Message a model8",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": true,
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "pinData": {},
+  "triggerCount": 0,
+  "meta": null
+}

@@ -1,0 +1,2763 @@
+{
+  "name": "[Course Build Bot] LearnDash Wordpress Creation",
+  "flow": [
+    {
+      "id": 11,
+      "module": "util:SetVariables",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "scope": "roundtrip",
+        "variables": [
+          {
+            "name": "API token",
+            "value": "<API_TOKEN>"
+          },
+          {
+            "name": "cpanel Domain",
+            "value": "<CPANEL_DOMAIN>"
+          },
+          {
+            "name": "username",
+            "value": "<USERNAME>"
+          },
+          {
+            "name": "course-portal.sql link",
+            "value": "https://drive.google.com/uc?id=<GOOGLE_FILE_ID>&export=download"
+          },
+          {
+            "name": "SQL username",
+            "value": "<SQL_USERNAME>"
+          },
+          {
+            "name": "SQL pass",
+            "value": "<SQL_PASS>"
+          },
+          {
+            "name": "website domain",
+            "value": "<WEBSITE_DOMAIN>"
+          },
+          {
+            "name": "file name",
+            "value": "WP Template #2 (Option B - Cerna).zip"
+          },
+          {
+            "name": "Founder Email",
+            "value": "user@example.com"
+          },
+          {
+            "name": "Founder Password",
+            "value": "<FOUNDER_PASSWORD>"
+          },
+          {
+            "name": "application password",
+            "value": "{{switch(\"New Template\"; \"New Template\"; \"PNfO OylY 0zR6 m9Fw EFYU KBhD\"; \"Old Template\"; \"SVBJ 3Oo1 9o0i mde4 ss1d O32h\")}}"
+          },
+          {
+            "name": "industry",
+            "value": "coach"
+          },
+          {
+            "name": "screenshot link",
+            "value": "https://cdn.leonardo.ai/users/59c67290-1df5-4120-bd56-4a114980a11f/generations/732118cd-78e6-4956-8b09-ea0fd13ae641/variations/universal_upscale_0_732118cd-78e6-4956-8b09-ea0fd13ae641_0.jpg"
+          },
+          {
+            "name": "WP-Login User",
+            "value": "<WP_LOGIN_USER>"
+          }
+        ]
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "SQL Variables"
+        }
+      }
+    },
+    {
+      "id": 24,
+      "module": "google-drive:searchForFilesFolders",
+      "version": 4,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "limit": "1",
+        "query": "Aug 8 2025.zip",
+        "select": "list",
+        "folderId": "/<GOOGLE_FILE_ID>/<GOOGLE_FILE_ID>/<GOOGLE_FILE_ID>/<GOOGLE_FILE_ID>",
+        "operator": "contains",
+        "retrieve": "file_folder",
+        "searchType": "title",
+        "destination": "team",
+        "sharedDrive": "0ACpX7JF5m8FJUk9PVA",
+        "useDomainAdminAccess": false
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 4,
+      "module": "google-drive:getAFile",
+      "version": 4,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "file": "{{24.id}}",
+        "select": "map",
+        "formatDrawings": "image/jpeg",
+        "formatDocuments": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "formatSpreadsheets": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "formatPresentations": "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Get WP-course folder doc"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "module": "http:ActionSendData",
+      "version": 3,
+      "parameters": {
+        "handleErrors": true,
+        "useNewZLibDeCompress": true
+      },
+      "mapper": {
+        "ca": "",
+        "qs": [],
+        "url": "{{11.`cpanel Domain`}}/execute/Fileman/upload_files",
+        "gzip": true,
+        "method": "post",
+        "headers": [
+          {
+            "name": "Authorization",
+            "value": "cpanel {{11.username}}:{{11.`API token`}}"
+          }
+        ],
+        "timeout": "",
+        "useMtls": false,
+        "authPass": "",
+        "authUser": "",
+        "bodyType": "multipart_form_data",
+        "serializeUrl": false,
+        "shareCookies": false,
+        "parseResponse": true,
+        "followRedirect": true,
+        "formDataFields": [
+          {
+            "key": "dir",
+            "value": "/members",
+            "fieldType": "text"
+          },
+          {
+            "key": "file-1",
+            "data": "{{4.data}}",
+            "fileName": "{{11.`file name`}}",
+            "fieldType": "file"
+          }
+        ],
+        "useQuerystring": false,
+        "followAllRedirects": false,
+        "rejectUnauthorized": true
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Upload File to cpanel"
+        }
+      }
+    },
+    {
+      "id": 25,
+      "module": "http:ActionSendData",
+      "version": 3,
+      "parameters": {
+        "handleErrors": true,
+        "useNewZLibDeCompress": true
+      },
+      "mapper": {
+        "ca": "",
+        "qs": [],
+        "url": "{{11.`cpanel Domain`}}/json-api/cpanel",
+        "gzip": true,
+        "method": "post",
+        "headers": [],
+        "timeout": "",
+        "useMtls": false,
+        "authPass": "{{11.`SQL pass`}}",
+        "authUser": "{{11.username}}",
+        "bodyType": "x_www_form_urlencoded",
+        "formFields": [
+          {
+            "key": "cpanel_jsonapi_user",
+            "value": "{{11.username}}"
+          },
+          {
+            "key": "cpanel_jsonapi_apiversion",
+            "value": "2"
+          },
+          {
+            "key": "cpanel_jsonapi_module",
+            "value": "Fileman"
+          },
+          {
+            "key": "cpanel_jsonapi_func",
+            "value": "fileop"
+          },
+          {
+            "key": "op",
+            "value": "extract"
+          },
+          {
+            "key": "sourcefiles",
+            "value": "members/{{replace(11.`file name`; space; \"%20\")}}"
+          },
+          {
+            "key": "doubledecode",
+            "value": "1"
+          },
+          {
+            "key": "destfiles",
+            "value": "tmp"
+          }
+        ],
+        "serializeUrl": false,
+        "shareCookies": false,
+        "parseResponse": true,
+        "followRedirect": true,
+        "useQuerystring": false,
+        "followAllRedirects": false,
+        "rejectUnauthorized": true
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Extract File in cpanel"
+        }
+      }
+    },
+    {
+      "id": 8,
+      "module": "http:ActionSendData",
+      "version": 3,
+      "parameters": {
+        "handleErrors": true,
+        "useNewZLibDeCompress": true
+      },
+      "mapper": {
+        "ca": "",
+        "qs": [],
+        "url": "{{11.`cpanel Domain`}}/execute/Mysql/create_database",
+        "gzip": true,
+        "method": "post",
+        "headers": [
+          {
+            "name": "Authorization",
+            "value": "cpanel {{11.username}}:{{11.`API token`}}"
+          }
+        ],
+        "timeout": "",
+        "useMtls": false,
+        "authPass": "",
+        "authUser": "",
+        "bodyType": "x_www_form_urlencoded",
+        "formFields": [
+          {
+            "key": "name",
+            "value": "{{11.username}}_<company>"
+          }
+        ],
+        "serializeUrl": false,
+        "shareCookies": false,
+        "parseResponse": true,
+        "followRedirect": true,
+        "useQuerystring": false,
+        "followAllRedirects": false,
+        "rejectUnauthorized": true
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Create SQL database"
+        }
+      }
+    },
+    {
+      "id": 9,
+      "module": "http:ActionSendData",
+      "version": 3,
+      "parameters": {
+        "handleErrors": true,
+        "useNewZLibDeCompress": true
+      },
+      "mapper": {
+        "ca": "",
+        "qs": [],
+        "url": "{{11.`cpanel Domain`}}/execute/Mysql/create_user",
+        "gzip": true,
+        "method": "post",
+        "headers": [
+          {
+            "name": "Authorization",
+            "value": "cpanel {{11.username}}:{{11.`API token`}}"
+          }
+        ],
+        "timeout": "",
+        "useMtls": false,
+        "authPass": "",
+        "authUser": "",
+        "bodyType": "x_www_form_urlencoded",
+        "formFields": [
+          {
+            "key": "name",
+            "value": "{{11.username}}_{{11.`SQL username`}}"
+          },
+          {
+            "key": "password",
+            "value": "{{11.`SQL pass`}}"
+          }
+        ],
+        "serializeUrl": false,
+        "shareCookies": false,
+        "parseResponse": true,
+        "followRedirect": true,
+        "useQuerystring": false,
+        "followAllRedirects": false,
+        "rejectUnauthorized": true
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Create SQL user account"
+        }
+      }
+    },
+    {
+      "id": 10,
+      "module": "http:ActionSendData",
+      "version": 3,
+      "parameters": {
+        "handleErrors": true,
+        "useNewZLibDeCompress": true
+      },
+      "mapper": {
+        "ca": "",
+        "qs": [],
+        "url": "{{11.`cpanel Domain`}}/execute/Mysql/set_privileges_on_database",
+        "gzip": true,
+        "method": "post",
+        "headers": [
+          {
+            "name": "Authorization",
+            "value": "cpanel {{11.username}}:{{11.`API token`}}"
+          }
+        ],
+        "timeout": "",
+        "useMtls": false,
+        "authPass": "",
+        "authUser": "",
+        "bodyType": "x_www_form_urlencoded",
+        "formFields": [
+          {
+            "key": "user",
+            "value": "{{11.username}}_{{11.`SQL username`}}"
+          },
+          {
+            "key": "database",
+            "value": "{{11.username}}_<company>"
+          },
+          {
+            "key": "privileges",
+            "value": "ALL PRIVILEGES"
+          }
+        ],
+        "serializeUrl": false,
+        "shareCookies": false,
+        "parseResponse": true,
+        "followRedirect": true,
+        "useQuerystring": false,
+        "followAllRedirects": false,
+        "rejectUnauthorized": true
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Assign SQL user account"
+        }
+      }
+    },
+    {
+      "id": 31,
+      "module": "google-drive:getAFile",
+      "version": 4,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "file": "/<GOOGLE_FILE_ID>/<GOOGLE_FILE_ID>/<GOOGLE_FILE_ID>/<GOOGLE_FILE_ID>/<GOOGLE_FILE_ID>",
+        "select": "value",
+        "destination": "team",
+        "sharedDrive": "0ACpX7JF5m8FJUk9PVA",
+        "formatDrawings": "image/jpeg",
+        "formatDocuments": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "formatSpreadsheets": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "formatPresentations": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        "useDomainAdminAccess": false
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Get SQL File"
+        }
+      }
+    },
+    {
+      "id": 15,
+      "module": "http:ActionSendData",
+      "version": 3,
+      "parameters": {
+        "handleErrors": true,
+        "useNewZLibDeCompress": true
+      },
+      "mapper": {
+        "ca": "",
+        "qs": [],
+        "url": "{{11.`cpanel Domain`}}/execute/Fileman/upload_files",
+        "gzip": false,
+        "method": "post",
+        "headers": [
+          {
+            "name": "Authorization",
+            "value": "cpanel {{11.username}}:{{11.`API token`}}"
+          }
+        ],
+        "timeout": "",
+        "useMtls": false,
+        "authPass": "",
+        "authUser": "",
+        "bodyType": "multipart_form_data",
+        "serializeUrl": false,
+        "shareCookies": false,
+        "parseResponse": true,
+        "followRedirect": true,
+        "formDataFields": [
+          {
+            "key": "dir",
+            "value": "/home/{{11.username}}/members",
+            "fieldType": "text"
+          },
+          {
+            "key": "file-1",
+            "data": "{{31.data}}",
+            "fileName": "course portal.sql",
+            "fieldType": "file"
+          }
+        ],
+        "useQuerystring": false,
+        "followAllRedirects": false,
+        "rejectUnauthorized": true
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Upload SQL file to server"
+        }
+      }
+    },
+    {
+      "id": 21,
+      "module": "google-drive:createAFileFromText",
+      "version": 4,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "name": "import-sql.php",
+        "content": "<?php\r\n// ====== DEBUG SETTINGS ======\r\nerror_reporting(E_ALL);\r\nini_set('display_errors', 1);\r\n\r\n// ====== CONFIGURATION ======\r\n$username     = '{{11.username}}';\r\n$sqlUser      = '{{11.`SQL username`}}';\r\n$sqlPass      = '{{11.`SQL pass`}}';\r\n$dbName       = '{{11.username}}_<company>';\r\n$siteEmail    = '{{11.`Founder Email`}}';\r\n$newPassword  = '{{11.`Founder Password`}}';\r\n$newEmail     = '{{11.`Founder Email`}}';\r\n$domain       = 'https://members.{{11.`website domain`}}';\r\n\r\n$sqlFile      = \"/home/$username/members/course portal.sql\";\r\n$wpConfigPath = \"/home/$username/members/tmp/public_html/wp-config.php\";\r\n$zipFilePath  = \"/home/$username/members/{{11.`file name`}}\";\r\n$sourceDir    = \"/home/$username/members/tmp/public_html\";\r\n$targetDir    = \"/home/$username/members/\";\r\n$functionsPath = \"/home/$username/members/wp-includes/functions.php\"; // inject AFTER move\r\n\r\n// ====== helpers: recursive move & delete ======\r\nfunction rmove($src, $dst) {\r\n    if (is_dir($src)) {\r\n        if (!is_dir($dst)) {\r\n            if (!mkdir($dst, 0755, true)) { throw new Exception(\"Failed to create directory: $dst\"); }\r\n        }\r\n        $items = scandir($src);\r\n        foreach ($items as $item) {\r\n            if ($item === '.' || $item === '..') continue;\r\n            rmove(\"$src/$item\", \"$dst/$item\");\r\n        }\r\n        return true;\r\n    } else {\r\n        if (file_exists($dst)) @unlink($dst);\r\n        if (@rename($src, $dst)) return true;\r\n        if (!@copy($src, $dst)) { throw new Exception(\"Failed to move file $src to $dst\"); }\r\n        @unlink($src);\r\n        return true;\r\n    }\r\n}\r\nfunction rrmdir($dir) {\r\n    if (!is_dir($dir)) return;\r\n    $items = scandir($dir);\r\n    foreach ($items as $item) {\r\n        if ($item === '.' || $item === '..') continue;\r\n        $path = \"$dir/$item\";\r\n        if (is_dir($path)) { rrmdir($path); } else { @unlink($path); }\r\n    }\r\n    @rmdir($dir);\r\n}\r\n\r\n// ====== CONNECT TO DATABASE ======\r\n$mysqli = new mysqli('localhost', $username . '_' . $sqlUser, $sqlPass, $dbName);\r\nif ($mysqli->connect_errno) { http_response_code(500); die(\"❌ DB connect failed: \" . $mysqli->connect_error); }\r\necho \"✅ Connected to database.<br>\";\r\n\r\n// ====== IMPORT SQL ======\r\nif (!file_exists($sqlFile)) { http_response_code(404); die(\"❌ SQL file not found: $sqlFile\"); }\r\necho \"📄 Importing SQL from: $sqlFile<br>\";\r\n\r\n$lines = file($sqlFile);\r\n$query = '';\r\nforeach ($lines as $line) {\r\n    $trimmed = trim($line);\r\n    if ($trimmed === '' || str_starts_with($trimmed, '--')) continue;\r\n    $query .= $line;\r\n    if (substr(trim($line), -1) === ';') {\r\n        if (!$mysqli->query($query)) { echo \"❌ Query error: \" . $mysqli->error . \"<br><pre>$query</pre><br>\"; }\r\n        else { echo \"✅ Executed SQL query.<br>\"; }\r\n        $query = '';\r\n    }\r\n}\r\n\r\n// ====== UPDATE wp_options ======\r\necho \"⚙️ Updating wp_options...<br>\";\r\nif (!$mysqli->query(\"UPDATE wp_options SET option_value = '$domain' WHERE option_name IN ('siteurl', 'home')\")) { echo \"❌ Failed to update site URL: \" . $mysqli->error . \"<br>\"; }\r\nif (!$mysqli->query(\"UPDATE wp_options SET option_value = '$siteEmail' WHERE option_name = 'admin_email'\")) { echo \"❌ Failed to update admin email: \" . $mysqli->error . \"<br>\"; }\r\necho \"✅ wp_options updated.<br>\";\r\n\r\n// ====== LOAD PASSWORD HASHER ======\r\n$classPath = \"$sourceDir/wp-includes/class-phpass.php\";\r\nif (!file_exists($classPath)) { die(\"❌ Password hashing class not found: $classPath\"); }\r\nrequire_once($classPath);\r\necho \"✅ Loaded password hashing class.<br>\";\r\n\r\n// ====== UPDATE wp_users ======\r\n$wp_hasher = new PasswordHash(8, true);\r\n$hash = $wp_hasher->HashPassword($newPassword);\r\nlist($nickname,) = explode('@', $newEmail);\r\n\r\necho \"👤 Updating admin user in wp_users...<br>\";\r\n$userUpdate = $mysqli->query(\"\r\n    UPDATE wp_users \r\n    SET user_pass = '$hash', user_email = '$newEmail', user_login = '$newEmail', user_nicename = '$nickname'\r\n    WHERE ID = 1\r\n\");\r\nif (!$userUpdate) { die(\"❌ Failed to update user: \" . $mysqli->error); }\r\necho \"✅ Admin user updated.<br>\";\r\n\r\n// ====== UPDATE wp-config.php ======\r\necho \"📝 Updating wp-config.php...<br>\";\r\nif (file_exists($wpConfigPath)) {\r\n    $config = file_get_contents($wpConfigPath);\r\n    $config = preg_replace(\"/define\\\\( *'DB_NAME'.*?\\\\);/\",     \"define('DB_NAME', '$dbName');\", $config);\r\n    $config = preg_replace(\"/define\\\\( *'DB_USER'.*?\\\\);/\",     \"define('DB_USER', '{$username}_{$sqlUser}');\", $config);\r\n    $config = preg_replace(\"/define\\\\( *'DB_PASSWORD'.*?\\\\);/\", \"define('DB_PASSWORD', '$sqlPass');\", $config);\r\n    if (file_put_contents($wpConfigPath, $config)) { echo \"✅ wp-config.php updated.<br>\"; }\r\n    else { echo \"❌ Failed to write wp-config.php.<br>\"; }\r\n} else { echo \"⚠️ wp-config.php not found at: $wpConfigPath<br>\"; }\r\n\r\n// ====== DELETE SQL FILE ======\r\necho \"🧹 Deleting SQL file...<br>\";\r\necho (@unlink($sqlFile)) ? \"✅ SQL file deleted.<br>\" : \"❌ Could not delete SQL file.<br>\";\r\n\r\n// ====== MOVE FILES (TMP → MEMBERS) ======\r\necho \"📦 Moving files from tmp to members directory...<br>\";\r\nif (is_dir($sourceDir)) {\r\n    try { rmove($sourceDir, rtrim($targetDir, '/')); rrmdir($sourceDir); echo \"✅ Files moved successfully.<br>\"; }\r\n    catch (Exception $e) { echo \"❌ Move failed: \" . $e->getMessage() . \"<br>\"; }\r\n} else { echo \"❌ Source directory not found: $sourceDir<br>\"; }\r\n\r\n// ====== INJECT MU-PLUGIN (AFTER MOVE) ======\r\necho \"🧠 Installing MU plugin for Elementor cache endpoint...<br>\";\r\n$wpRoot = rtrim($targetDir, '/'); // /home/<user>/members\r\n$muDir  = $wpRoot . '/wp-content/mu-plugins';\r\n$muFile = $muDir . '/elementor-cache-endpoint.php';\r\n\r\necho \"🔎 Target mu-plugins dir: $muDir<br>\";\r\nif (!is_dir($muDir) && !mkdir($muDir, 0755, true)) { $e = error_get_last(); die(\"❌ Could not create mu-plugins: $muDir\" . ($e ? \" ({$e['message']})\" : \"\")); }\r\nclearstatcache(true, $muDir);\r\necho \"📍 mu-plugins realpath: \" . (@realpath($muDir) ?: '(unresolved)') . \"<br>\";\r\necho \"✍️  mu-plugins writable: \" . (is_writable($muDir) ? 'yes' : 'no') . \"<br>\";\r\nif (!is_writable($muDir)) { die(\"❌ Directory not writable: $muDir (check ownership/permissions)\"); }\r\n\r\n// Hidden writecheck so you can verify the folder\r\n$writecheck = $muDir . '/.writecheck';\r\nif (@file_put_contents($writecheck, (string) time(), LOCK_EX) === false) { $e = error_get_last(); die(\"❌ Writecheck failed in $muDir\" . ($e ? \" ({$e['message']})\" : \"\")); }\r\n@chmod($writecheck, 0644);\r\nclearstatcache(true, $writecheck);\r\necho \"✅ Writecheck created: \" . (@realpath($writecheck) ?: $writecheck) . \"<br>\";\r\n\r\n/**\r\n * STEP 1: Write the encoded payload (the part that always uploads).\r\n * (It may contain mangled tokens; that’s ok—we’ll fix them in Step 2.)\r\n */\r\n$muB64 =\r\n'PD9waHAKLyoqCiAqIFBsdWdpbiBOYW1lOiBFbGVtZW50b3IgQ2FjaGUgRW5kcG9pbnQgKE1VKQogKiBE'\r\n.'ZXNjcmlwdGlvbjogQWRkcyAvd3AtanNvbi9lbGVtZW50b3ItY2FjaGUvdjEvY2xlYXIgKFBPU1QpLiBD'\r\n.'bGVhcnMgRWxlbWVudG9yIGZpbGVzIGNhY2hlOyBvcHRpb25hbGx5IGNsZWFycyBhIHBvc3QncyBDU1Mg'\r\n.'Y2FjaGUuCiAqLwoKaWYgKCAhIGRlZmluZWQoJ0FCU0JBU0gnKSApIHsgcmV0dXJuOyB9CmlmICggISBm'\r\n.'dW5jdGlvbl9leGlzdHMoJ2FkZF9hY3Rpb24nKSApIHsgcmV0dXJuOyB9CgphZGRfYWN0aW9uKCdyZXN0'\r\n.'X2FwaV9pbml0JywgZnVuY3Rpb24gKCkgewogICAgaWYgKCAhIGZ1bmN0aW9uX2V4aXN0cygncmVnaXN0'\r\n.'ZXJfcmVzdF9yb3V0ZScpICkgeyByZXR1cm47IH0KCiAgICByZWdpc3Rlcl9yZXN0X3JvdXRlKCdlbGVt'\r\n.'ZW50b3ItY2FjaGUvdjEnLCAnL2NsZWFyJywgWwogICAgICAgICdtZXRob2RzJyAgPT4gJ1BPU1QnLAog'\r\n.'ICAgICAgICdwZXJtaXNzaW9uX2NhbGxiYWNrJyA9PiBmdW5jdGlvbiAoKSB7CiAgICAgICAgICAgIHJl'\r\n.'dHVybiBmdW5jdGlvbl9leGlzdHMoJ2N1cnJlbnRfdXNlcl9jYW4nKSA/IWN1cnJlbnRfdXNlcl9jYW4o'\r\n.'J2VkaXRfcG9zdHMnKSA6IGZhbHNlOwogICAgICAgIH0sCiAgICAgICAgJ2NhbGxiYWNrJyA9PiBmdW5j'\r\n.'dGlvbiAoJHJlcXVlc3QgPSBudWxsKSB7CiAgICAgICAgICAgIGlmIChmdW5jdGlvbl9leGlzdHMoJ2Vy'\r\n.'cm9yX2xvZycpKSB7IGVycm9yX2xvZygnW01VIEVsZW1lbnRvciBFbmRwb2ludF0gaW52b2tlZCcpOyB9'\r\n.'CgogICAgICAgICAgICBpZiAoIGNsYXNzX2V4aXN0cygnXEVsZW1lbnRvclxQbHVnaW4nKSApIHsKICAg'\r\n.'ICAgICAgICAgICAgIHRyeSB7CiAgICAgICAgICAgICAgICAgICAgJHBsdWdpbiA9IFxFbGVtZW50b3Jc'\r\n.'UGx1Z2luOjpvaW5zdGFuY2UoKTsKICAgICAgICAgICAgICAgICAgICBpZiAoIGlzX3NldCgkcGx1Z2lu'\r\n.'LT5maWxlc19tYW5hZ2VyKSAmJiBtZXRob2RfZXhpc3RzKCRwbHVnaW4tPmZpbGVzX21hbmFnZXIsICdj'\r\n.'bGVhcl9jYWNoZScpICkgewogICAgICAgICAgICAgICAgICAgICAgICAkcGx1Z2luLT5maWxlc19tYW5h'\r\n.'Z2VyLT5jbGVhcl9jYWNoZSgpOwogICAgICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgIH0g'\r\n.'Y2F0Y2ggKFxUaHJvd2FibGUgJGUpIHsKICAgICAgICAgICAgICAgICAgICByZXR1cm4gbmV3IFdQX0Vy'\r\n.'cm9yKCdlbGVtZW50b3JfY2xlYXJfZmFpbGVkJywgJGUtPmdldE1lc3NhZ2UoKSwgWydzdGF0dXMnID0+'\r\n.'IDUwMF0pOwogICAgICAgICAgICAgICAgfQogICAgICAgICAgICB9IGVsc2UgewogICAgICAgICAgICAg'\r\n.'ICAgcmV0dXJuIG5ldyBXX1BFcnJvcignZWxlbWVudG9yX25vdF9mb3VuZCcsICdFbGVtZW50b3Igbm90'\r\n.'IGluc3RhbGxlZCcsIFsnc3RhdHVzJyA9PiA0MDBdKTsKICAgICAgICAgICAgfQoKICAgICAgICAgICAg'\r\n.'JHBvc3RfaWQgPSAwOwogICAgICAgICAgICBpZiAoaXNfb2JqZWN0KCRyZXF1ZXN0KSAmJiBtZXRob2Rf'\r\n.'ZXhpc3RzKCRyZXF1ZXN0LCAnZ2V0X3BhcmFtJykpIHsKICAgICAgICAgICAgICAgICRwb3N0X2lkID0g'\r\n.'aW50dmFsKCRyZXF1ZXN0LT5nZXRfcGFyYW0oJ3Bvc3RfaWQnKSk7CiAgICAgICAgICAgIH0KICAgICAg'\r\n.'ICAgICAgaWYgKCRwb3N0X2lkKSB7CiAgICAgICAgICAgICAgICBkZWxldGVfcG9zdF9tZXRhKCRwb3N0'\r\n.'X2lkLCAnX2VsZW1lbnRvcl9jc3MnKTsKICAgICAgICAgICAgICAgIGRlbGV0ZV90cmFuc2llbnQoJ2Vs'\r\n.'ZW1lbnRvcl9jc3NfJyAuICRwb3N0X2lkKTsKICAgICAgICAgICAgfQoKICAgICAgICAgICAgcmV0dXJu'\r\n.'IFsnc3VjY2VzcycgPT4gdHJ1ZSwgJ21lc3NhZ2UnID0+ICdFbGVtZW50b3IgY2FjaGUgY2xlYXJlZCcs'\r\n.'ICdwb3N0X2lkJyA9PiAkcG9zdF9pZF07CiAgICAgICAgfSwKICAgIF0pOwp9KTsK';\r\n\r\n$muCode = base64_decode($muB64, true);\r\nif ($muCode === false || $muCode === '') { die(\"❌ Base64 decode failed or empty payload.\"); }\r\n$bytes1 = @file_put_contents($muFile, $muCode, LOCK_EX);\r\nif ($bytes1 === false || $bytes1 === 0) { $e = error_get_last(); die(\"❌ MU plugin write failed: $muFile\" . ($e ? \" ({$e['message']})\" : \"\")); }\r\n@chmod($muFile, 0644);\r\necho \"✅ MU plugin initial write: $bytes1 bytes<br>\";\r\n\r\n/**\r\n * STEP 2: Clean up known mangles so the file matches the working endpoint.\r\n */\r\n$fixes = [\r\n    'ABSBASH'                  => 'ABSPATH',\r\n    'W_PError'                 => 'WP_Error',\r\n    'W\\\\_PError'               => 'WP_Error',\r\n    'is_set'                   => 'isset',\r\n    ' ?!current_user_can'      => ' ? current_user_can',\r\n    '?!current_user_can'       => ' current_user_can',\r\n    'current_user_can\\\\) :'    => 'current_user_can) :', // spacing guard\r\n    '::ynin'                   => '::instance',\r\n    '::oinstance'              => '::instance',\r\n    ' ynin('                    => ' instance(',\r\n    ' oinstance('               => ' instance(',\r\n    '\\\\Elementor\\\\Plugin::ynin' => '\\\\Elementor\\\\Plugin::instance',\r\n    '\\\\Elementor\\\\Plugin::oinstance' => '\\\\Elementor\\\\Plugin::instance',\r\n    'is_set('                  => 'isset(',\r\n    'E\\\\ntry('                 => 'Entry(', // rare, just in case\r\n    'new W_PError'             => 'new WP_Error',\r\n];\r\n$mu = file_get_contents($muFile);\r\nif ($mu === false) { die(\"❌ Could not read back $muFile for cleanup.\"); }\r\n$before = $mu;\r\n$mu = strtr($mu, $fixes);\r\n\r\n// also fix any accidental “message” property accesses\r\n$mu = preg_replace('/\\\\$e->message\\\\b/', '$e->getMessage()', $mu);\r\n\r\n// write cleaned file\r\n$bytes2 = @file_put_contents($muFile, $mu, LOCK_EX);\r\nif ($bytes2 === false || $bytes2 === 0) { $e = error_get_last(); die(\"❌ MU plugin cleanup write failed: $muFile\" . ($e ? \" ({$e['message']})\" : \"\")); }\r\n@chmod($muFile, 0644);\r\necho \"✅ MU plugin cleaned write: $bytes2 bytes<br>\";\r\n\r\n$listing = @scandir($muDir) ?: [];\r\necho \"📁 mu-plugins contents: \" . implode(', ', $listing) . \"<br>\";\r\n\r\n// ====== DELETE ZIP FILE ======\r\necho \"🧹 Deleting ZIP file...<br>\";\r\nif (file_exists($zipFilePath)) { echo (@unlink($zipFilePath)) ? \"✅ ZIP file deleted.<br>\" : \"❌ Failed to delete ZIP file.<br>\"; }\r\nelse { echo \"⚠️ ZIP file not found at: $zipFilePath<br>\"; }\r\n\r\n// ====== SELF DELETE ======\r\n$scriptPath = __FILE__;\r\necho \"🗑️ Attempting self-deletion...<br>\";\r\necho (@unlink($scriptPath)) ? \"✅ Script deleted itself successfully.<br>\" : \"❌ Could not delete the script. Please remove manually.<br>\";\r\n?>",
+        "convert": false,
+        "folderId": "/<GOOGLE_FILE_ID>",
+        "destination": "drive"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Create PHP script"
+        }
+      }
+    },
+    {
+      "id": 23,
+      "module": "http:ActionGetFile",
+      "version": 3,
+      "parameters": {
+        "handleErrors": false
+      },
+      "mapper": {
+        "url": "{{21.webContentLink}}",
+        "method": "get",
+        "serializeUrl": false,
+        "shareCookies": false
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Download PHP Script"
+        }
+      }
+    },
+    {
+      "id": 22,
+      "module": "http:ActionSendData",
+      "version": 3,
+      "parameters": {
+        "handleErrors": true,
+        "useNewZLibDeCompress": true
+      },
+      "mapper": {
+        "ca": "",
+        "qs": [],
+        "url": "{{11.`cpanel Domain`}}/execute/Fileman/upload_files",
+        "gzip": true,
+        "method": "post",
+        "headers": [
+          {
+            "name": "Authorization",
+            "value": "cpanel {{11.username}}:{{11.`API token`}}"
+          }
+        ],
+        "timeout": "",
+        "useMtls": false,
+        "authPass": "",
+        "authUser": "",
+        "bodyType": "multipart_form_data",
+        "serializeUrl": false,
+        "shareCookies": false,
+        "parseResponse": true,
+        "followRedirect": true,
+        "formDataFields": [
+          {
+            "key": "dir",
+            "value": "/home/{{11.username}}/members",
+            "fieldType": "text"
+          },
+          {
+            "key": "file-1",
+            "data": "{{23.data}}",
+            "fileName": "import-sql.php",
+            "fieldType": "file"
+          }
+        ],
+        "useQuerystring": false,
+        "followAllRedirects": false,
+        "rejectUnauthorized": true
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Upload PHP script to server"
+        }
+      }
+    },
+    {
+      "id": 28,
+      "module": "google-drive:deleteAFile",
+      "version": 4,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "file": "{{21.id}}",
+        "select": "map",
+        "select1": "file"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Delete php script from google drive"
+        }
+      }
+    },
+    {
+      "id": 27,
+      "module": "http:ActionSendData",
+      "version": 3,
+      "parameters": {
+        "handleErrors": true,
+        "useNewZLibDeCompress": true
+      },
+      "mapper": {
+        "ca": "",
+        "qs": [],
+        "url": "https://members.{{11.`website domain`}}/import-sql.php",
+        "gzip": true,
+        "method": "get",
+        "headers": [],
+        "timeout": "",
+        "useMtls": false,
+        "authPass": "",
+        "authUser": "",
+        "bodyType": "",
+        "serializeUrl": false,
+        "shareCookies": false,
+        "parseResponse": false,
+        "followRedirect": true,
+        "useQuerystring": false,
+        "followAllRedirects": false,
+        "rejectUnauthorized": true
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Execute Php to dump SQL"
+        }
+      }
+    },
+    {
+      "id": 39,
+      "module": "util:FunctionSleep",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "duration": "5"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 55,
+      "module": "google-docs:getADocument",
+      "version": 1,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "filter": "image",
+        "select": "dropdown",
+        "document": "/<GOOGLE_FILE_ID>/<GOOGLE_FILE_ID>/<GOOGLE_FILE_ID>/<GOOGLE_FILE_ID>",
+        "destination": "team",
+        "sharedDrive": "0ACpX7JF5m8FJUk9PVA",
+        "includeTabsContent": false,
+        "useDomainAdminAccess": false
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Get Project Brief Information"
+        }
+      }
+    },
+    {
+      "id": 50,
+      "module": "google-sheets:getSheetContent",
+      "version": 2,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "range": "A21:D22",
+        "select": "map",
+        "sheetId": "Sheet1",
+        "spreadsheetId": "<GOOGLE_FILE_ID>",
+        "includesHeaders": false,
+        "valueRenderOption": "FORMATTED_VALUE",
+        "dateTimeRenderOption": "FORMATTED_STRING"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Get Imagery"
+        }
+      }
+    },
+    {
+      "id": 51,
+      "module": "util:TextAggregator",
+      "version": 1,
+      "parameters": {
+        "feeder": 50,
+        "rowSeparator": "\n"
+      },
+      "mapper": {
+        "value": "{{50.`1`}}: {{50.`2`}}; {{50.`3`}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Imagery"
+        }
+      }
+    },
+    {
+      "id": 53,
+      "module": "google-sheets:getSheetContent",
+      "version": 2,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "range": "A7:D9",
+        "select": "map",
+        "sheetId": "Sheet1",
+        "spreadsheetId": "<GOOGLE_FILE_ID>",
+        "includesHeaders": false,
+        "valueRenderOption": "FORMATTED_VALUE",
+        "dateTimeRenderOption": "FORMATTED_STRING"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Get Colors"
+        }
+      }
+    },
+    {
+      "id": 54,
+      "module": "util:TextAggregator",
+      "version": 1,
+      "parameters": {
+        "feeder": 53,
+        "rowSeparator": "\n"
+      },
+      "mapper": {
+        "value": "{{53.`1`}}: {{53.`2`}}; {{53.`3`}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Colors"
+        }
+      }
+    },
+    {
+      "id": 57,
+      "module": "google-sheets:getSheetContent",
+      "version": 2,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "range": "A10:D12",
+        "select": "map",
+        "sheetId": "Sheet1",
+        "spreadsheetId": "<GOOGLE_FILE_ID>",
+        "includesHeaders": false,
+        "valueRenderOption": "FORMATTED_VALUE",
+        "dateTimeRenderOption": "FORMATTED_STRING"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Get Fonts"
+        }
+      }
+    },
+    {
+      "id": 58,
+      "module": "util:TextAggregator",
+      "version": 1,
+      "parameters": {
+        "feeder": 57,
+        "rowSeparator": "\n"
+      },
+      "mapper": {
+        "value": "{{57.`1`}}: {{57.`2`}}; {{57.`3`}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Fonts"
+        }
+      }
+    },
+    {
+      "id": 60,
+      "module": "google-sheets:filterRows",
+      "version": 2,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "from": "drive",
+        "limit": "1",
+        "filter": [
+          [
+            {
+              "a": "A",
+              "b": "{{11.industry}}",
+              "o": "text:contain:ci"
+            }
+          ]
+        ],
+        "sheetId": "Course Tile Examples",
+        "sortOrder": "asc",
+        "spreadsheetId": "<GOOGLE_FILE_ID>",
+        "tableFirstRow": "A1:Z1",
+        "includesHeaders": true,
+        "valueRenderOption": "FORMATTED_VALUE",
+        "dateTimeRenderOption": "FORMATTED_STRING"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Course Tile Prompt"
+        }
+      }
+    },
+    {
+      "id": 59,
+      "module": "google-sheets:filterRows",
+      "version": 2,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "from": "drive",
+        "limit": "1",
+        "filter": [
+          [
+            {
+              "a": "A",
+              "b": "{{11.industry}}",
+              "o": "text:contain:ci"
+            }
+          ]
+        ],
+        "sheetId": "Lesson Tile Examples",
+        "sortOrder": "asc",
+        "spreadsheetId": "<GOOGLE_FILE_ID>",
+        "tableFirstRow": "A1:Z1",
+        "includesHeaders": true,
+        "valueRenderOption": "FORMATTED_VALUE",
+        "dateTimeRenderOption": "FORMATTED_STRING"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Lesson Tile Prompt"
+        }
+      }
+    },
+    {
+      "id": 138,
+      "module": "openai-gpt-3:CreateCompletion",
+      "version": 1,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "model": "gpt-4o",
+        "top_p": "1",
+        "select": "chat",
+        "messages": [
+          {
+            "role": "user",
+            "content": "You are a slide design assistant for an educational media team. Your task is to generate a structured JSON context profile that includes:\n\n1 course title tile (based on the Course Image Prompt)\n\n3 lesson tiles (based on the Lesson Image Prompt)\n\nAll tile designs should align with a consistent brand style while adapting to the inputs and specific visual context for each tile type.\n\nInputs:\nFont Style/Type: Defines all text styling (e.g., bold, italic, font weight, serif vs sans-serif).\n\nColor Guide: Defines background gradients, accent elements, text contrast, and optional overlays or shadows.\n\nImagery Guide: Types of photography, framing (e.g., overhead, split layout), mood (e.g., clean, inviting), and subjects allowed (e.g., lifestyle, abstract, food, founder, etc.).\n\nProject Brief: Includes course purpose, tone, audience, emotional outcome, and thematic cues.\n\nCourse Image Prompt: Describes layout and imagery for the course title tile.\n\nLesson Image Prompt: Describes layout for each of the 3 lesson tiles. Change imagery based on course information\n\nInstructions:\nUse the Course Image Prompt as layout/style reference for the course title tile.\n\nUse the Lesson Image Prompt as layout reference for the lesson tiles. Change imagery based on course information\n\nApply the Font Style/Type consistently but adjust hierarchy between course and lesson slides.\n\nColor elements (backgrounds, accents, lines) should follow the Color Guide and vary slightly to add modular interest.\n\nFor founder imagery, if present, set \"founder\": true \n\nMaintain the 16:9 ratio, proper margins, and brand-compliant composition.\n\nPlace text and faces at least 1/5 from edges.\n\nAll output should be structured in a tiles array with one \"course\" tile and three \"lesson\" tiles.\n\nOutput JSON Format:\n{\n  \"tiles\": [\n    {\n      \"type\": \"course\",\n      \"founder\": true,\n      \"aspect_ratio\": \"16:9\",\n      \"style\": {\n        \"general\": \"modern, professional, empowering\",\n        \"font\": {\n          \"source\": \"<from Font Style input>\",\n          \"borders\": {\n            \"enabled\": true,\n            \"color\": \"<contrasting or from Color Guide>\",\n            \"width\": \"2px\"\n          },\n          \"variants\": [\"bold\", \"italic\", \"serif header\", \"sans-serif subtitle\"]\n        },\n        \"background_types\": [\"split\", \"clean\", \"soft\"],\n        \"layout_constraints\": {\n          \"text_and_faces_margin\": \"at least 1/5 away from edge\",\n          \"text_visibility\": \"high contrast with background\"\n        },\n        \"accent_elements\": {\n          \"horizontal_line\": {\n            \"enabled\": false\n          },\n          \"shapes\": [\n            {\n              \"type\": \"abstract\",\n              \"colors\": [\"pastel lavender\", \"peach\"],\n              \"placement\": [\"bottom left\", \"top right\"]\n            }\n          ],\n          \"shadows\": {\n            \"enabled\": false\n          }\n        }\n      },\n      \"title_text\": {\n        \"structure\": [\n          {\n            \"position\": \"middle\",\n            \"style\": \"bold\",\n            \"size\": \"large\",\n            \"example\": \"The Coaching Business Accelerator\"\n          },\n          {\n            \"position\": \"bottom\",\n            \"style\": \"sans-serif\",\n            \"size\": \"medium\",\n            \"example\": \"Build, Grow & Scale Your Profitable Coaching Business\"\n          }\n        ]\n      },\n      \"layout_options\": [\n        {\n          \"type\": \"split\",\n          \"left\": {\n            \"background\": \"off-white\",\n            \"content\": \"title and subtitle\"\n          },\n          \"right\": {\n            \"content\": \"founder image\"\n          }\n        }\n      ],\n      \"image_elements\": [\n        {\n          \"type\": \"founder\",\n          \"description\": \"Founder seated with hand on chin\",\n          \"pose\": \"seated, confident, thoughtful\",\n          \"clothing\": \"business-casual with gold wristwatch\",\n          \"mood\": \"confident and professional\"\n        }\n      ],\n      \"courses_supported\": [\"business coaching\", \"entrepreneurship\"],\n      \"intended_use\": \"course title slide\",\n      \"overall_mood\": [\"clean\", \"empowering\", \"business-focused\"]\n    },\n    {\n      \"type\": \"lesson\",\n      \"lesson_number\": 1,\n      \"founder\": true,\n      \"aspect_ratio\": \"16:9\",\n      \"style\": {\n        \"general\": \"modern, minimalist, elegant\",\n        \"font\": {\n          \"source\": \"<from Font Style input>\",\n          \"variants\": [\"bold serif title\", \"clean sans-serif subtitle\"]\n        },\n        \"background_types\": [\"split\", \"light cream\"],\n        \"accent_elements\": {\n          \"horizontal_line\": {\n            \"enabled\": true,\n            \"color\": \"gold\",\n            \"thickness\": \"thin\"\n          },\n          \"shapes\": [\n            {\n              \"type\": \"semi-circle\",\n              \"colors\": [\"<from Color Guide>\"],\n              \"placement\": [\"bottom left behind subject\"]\n            }\n          ]\n        }\n      },\n      \"title_text\": {\n        \"main\": \"The Profitable Coach Mindset\",\n        \"subtitle\": \"Adopt the Beliefs & Habits of Successful Entrepreneurs\"\n      },\n      \"layout_options\": [\n        {\n          \"type\": \"split\",\n          \"left\": {\n            \"content\": \"founder photo\"\n          },\n          \"right\": {\n            \"content\": \"title and subtitle\"\n          }\n        }\n      ],\n      \"image_elements\": [\n        {\n          \"type\": \"founder\",\n          \"description\": \"Founder standing confidently in white suit\",\n          \"pose\": \"one hand on hip, one foot stepping forward\",\n          \"clothing\": \"white suit with coordinating shirt\",\n          \"mood\": \"professional, approachable\"\n        }\n      ],\n      \"overall_mood\": [\"minimalist\", \"elegant\", \"professional\"]\n    },\n    {\n      \"type\": \"lesson\",\n      \"lesson_number\": 2,\n      \"founder\": true,\n      \"...\": \"same structure with new title/subtitle/image details\"\n    },\n    {\n      \"type\": \"lesson\",\n      \"lesson_number\": 3,\n      \"founder\": true,\n      \"...\": \"same structure with new title/subtitle/image details\"\n    }\n  ]\n}",
+            "imageDetail": "auto"
+          },
+          {
+            "role": "user",
+            "content": "Project Brief:\r\nBrand Overview\r\nBrand Name: Two Friends Coaching\r\nTone: Warm, professional, empowering\r\nTarget Audience: Female professionals ages 30–55 seeking personal coaching to enhance confidence and productivity\r\n________________\r\n\r\n\r\nProject Goals\r\n* Build a visually engaging, brand-aligned website for the launch of a new coaching course\r\n\r\n* Communicate transformation and empowerment\r\n\r\n* Offer a seamless CTA experience for booking consultations or enrolling in the course\r\n\r\n* Use brand-consistent visuals, messaging, and layout\r\n\r\n________________\r\n\r\n\r\nCourse Overview\r\nCourse Title: Confidence Catalyst: Mastering Mindset & Growth\r\n Subtitle: \"From Self-Doubt to Self-Driven\"\r\nCourse Description:\r\n A 6-module coaching experience that helps female professionals reframe self-doubt, boost clarity, and unlock sustainable personal growth using mindset mastery and proven success habits.\r\n________________\r\n\r\n\r\nLesson & Module Titles\r\n   1. Welcome & Orientation – Get Grounded in Growth\r\n\r\n   2. Module 1: Break Through the Noise – Identifying Inner Critic Patterns\r\n\r\n   3. Module 2: Rewire for Confidence – Mindset Reframing Techniques\r\n\r\n   4. Module 3: Clarify Your Vision – Creating Alignment & Purpose\r\n\r\n   5. Module 4: Boundaries & Burnout – Saying Yes to Yourself\r\n\r\n   6. Module 5: Growth in Action – Building Consistency & Motivation\r\n\r\n   7. Module 6: Your Empowerment Plan – Roadmap for the Next 90 Days\r\n\r\n   8. Bonus Lesson: Live Q&A Integration Workshop\r\n\r\nCourse Sample Prompt:\r\nImage should be 16:9 ratio. A modern, professional course title slide with a split layout. The left two-thirds of the image has a clean, off-white background. On this side, large, bold font (font type can be found in Brand Standard Sheet) displays the title: “The Coaching Business Accelerator”. Below the title, in a smaller size font, it says: “Build, Grow & Scale Your Profitable Coaching Business”. The right third of the image features a confident, stylish hyper realistic photo of the Founder wearing business-casual attire and a gold wristwatch. Founder is seated with their hand thoughtfully resting on their chin, exuding confidence and professionalism. The background is minimal and light. There are soft, abstract accent shapes in pastel colors (lavender in the bottom left corner and peach in the top right corner) that add a modern, creative touch to the design. The overall style is clean, empowering, and suitable for a business or coaching course.\r\n\r\nLesson Sample Prompt:\r\nImage should be 16:9 ratio. A clean, modern course title slide with a split layout. The left half of the image features a photo of the Founder standing against a white wall with one leg wearing stepping forward slightly, with one hand on their hip. They're wearing an all-white suit with a shirt color that compliments their natural coloring. Founder is smiling and appears professional and approachable. There is a subtle semi-circle accent in a color from the Brand Standard Sheet in the bottom left corner behind them.\r\nThe right half of the image has a light cream or off-white background. Large, bold serif font displays the title:\r\n“The Profitable Coach Mindset”\r\nBelow the title, there is a thin gold horizontal line. Under the line, in a clean sans-serif font, it says:\r\n“Adopt the Beliefs & Habits of Successful Entrepreneurs”\r\nThe overall design is minimalist, elegant, and professional—suitable for a business or coaching course.\r\n\r\nFont style/type → Heading Font: Playfair Display; Used on main titles and headers\r\nBody Font: Lato; General website or content text\r\nButton Font: Lato Bold; All caps or sentence case depending on CTA\r\n\r\nColor Guide → Primary Color: #2660A4; For headlines and major branding\r\nSecondary Color: #188BF6; CTA buttons or secondary highlights\r\nAccent Color: #963484; Use sparingly for visual pop\r\n\r\nImagery Guide → Photography Style: Natural, bright; No stock photos with overlays\r\nIcon Style: Line icons only; Must match font weight",
+            "imageDetail": "auto"
+          },
+          {
+            "role": "assistant",
+            "content": "{\r\n  \"tiles\": [\r\n    {\r\n      \"type\": \"course\",\r\n      \"founder\": true,\r\n      \"aspect_ratio\": \"16:9\",\r\n      \"style\": {\r\n        \"general\": \"warm, professional, empowering\",\r\n        \"font\": {\r\n          \"source\": \"Font style/type inputs: Playfair Display for titles, Lato for subtitles\",\r\n          \"borders\": {\r\n            \"enabled\": true,\r\n            \"color\": \"#963484\",  \"width\": \"2px\"\r\n          },\r\n          \"variants\": [\"bold\", \"italic\", \"serif header\", \"sans-serif subtitle\"]\r\n        },\r\n        \"background_types\": [\"split\", \"clean\", \"soft\"],\r\n        \"layout_constraints\": {\r\n          \"text_and_faces_margin\": \"at least 1/5 away from edge\",\r\n          \"text_visibility\": \"high contrast with background\"\r\n        },\r\n        \"accent_elements\": {\r\n          \"horizontal_line\": {\r\n            \"enabled\": false\r\n          },\r\n          \"shapes\": [\r\n            {\r\n              \"type\": \"abstract\",\r\n              \"colors\": [\"pastel lavender\", \"peach\"],\r\n              \"placement\": [\"bottom left\", \"top right\"]\r\n            }\r\n          ],\r\n          \"shadows\": {\r\n            \"enabled\": false\r\n          }\r\n        }\r\n      },\r\n      \"title_text\": {\r\n        \"structure\": [\r\n          {\r\n            \"position\": \"middle\",\r\n            \"style\": \"bold\",\r\n            \"size\": \"large\",\r\n            \"example\": \"Confidence Catalyst: Mastering Mindset & Growth\"\r\n          },\r\n          {\r\n            \"position\": \"bottom\",\r\n            \"style\": \"sans-serif\",\r\n            \"size\": \"medium\",\r\n            \"example\": \"From Self-Doubt to Self-Driven\"\r\n          }\r\n        ]\r\n      },\r\n      \"layout_options\": [\r\n        {\r\n          \"type\": \"split\",\r\n          \"left\": {\r\n            \"background\": \"off-white\",\r\n            \"content\": \"title and subtitle\"\r\n          },\r\n          \"right\": {\r\n            \"content\": \"founder image\"\r\n          }\r\n        }\r\n      ],\r\n      \"image_elements\": [\r\n        {\r\n          \"type\": \"founder\",\r\n          \"description\": \"Founder seated with hand on chin\",\r\n          \"pose\": \"seated, confident, thoughtful\",\r\n          \"clothing\": \"business-casual with gold wristwatch\",\r\n          \"mood\": \"confident and professional\"\r\n        }\r\n      ],\r\n      \"courses_supported\": [\"personal coaching\", \"personal growth\"],\r\n      \"intended_use\": \"course title slide\",\r\n      \"overall_mood\": [\"clean\", \"empowering\", \"coaching-focused\"]\r\n    },\r\n    {\r\n      \"type\": \"lesson\",\r\n      \"lesson_number\": 1,\r\n      \"founder\": true,\r\n      \"aspect_ratio\": \"16:9\",\r\n      \"style\": {\r\n        \"general\": \"modern, minimalist, elegant\",\r\n        \"font\": {\r\n          \"source\": \"Font style/type inputs: Playfair Display for titles, Lato for subtitles\",\r\n          \"variants\": [\"bold serif title\", \"clean sans-serif subtitle\"]\r\n        },\r\n        \"background_types\": [\"split\", \"light cream\"],\r\n        \"accent_elements\": {\r\n          \"horizontal_line\": {\r\n            \"enabled\": true,\r\n            \"color\": \"gold\",\r\n            \"thickness\": \"thin\"\r\n          },\r\n          \"shapes\": [\r\n            {\r\n              \"type\": \"semi-circle\",\r\n              \"colors\": [\"#963484\"],\r\n              \"placement\": [\"bottom left behind subject\"]\r\n            }\r\n          ]\r\n        }\r\n      },\r\n      \"title_text\": {\r\n        \"main\": \"Break Through the Noise\",\r\n        \"subtitle\": \"Identifying Inner Critic Patterns\"\r\n      },\r\n      \"layout_options\": [\r\n        {\r\n          \"type\": \"split\",\r\n          \"left\": {\r\n            \"content\": \"founder photo\"\r\n          },\r\n          \"right\": {\r\n            \"content\": \"title and subtitle\"\r\n          }\r\n        }\r\n      ],\r\n      \"image_elements\": [\r\n        {\r\n          \"type\": \"founder\",\r\n          \"description\": \"Founder standing confidently in white suit\",\r\n          \"pose\": \"one hand on hip, one foot stepping forward\",\r\n          \"clothing\": \"white suit with coordinating shirt\",\r\n          \"mood\": \"professional, approachable\"\r\n        }\r\n      ],\r\n      \"overall_mood\": [\"minimalist\", \"elegant\", \"professional\"]\r\n    },\r\n    {\r\n      \"type\": \"lesson\",\r\n      \"lesson_number\": 2,\r\n      \"founder\": true,\r\n      \"aspect_ratio\": \"16:9\",\r\n      \"style\": {\r\n        \"general\": \"modern, minimalist, elegant\",\r\n        \"font\": {\r\n          \"source\": \"Font style/type inputs: Playfair Display for titles, Lato for subtitles\",\r\n          \"variants\": [\"bold serif title\", \"clean sans-serif subtitle\"]\r\n        },\r\n        \"background_types\": [\"split\", \"light cream\"],\r\n        \"accent_elements\": {\r\n          \"horizontal_line\": {\r\n            \"enabled\": true,\r\n            \"color\": \"gold\",\r\n            \"thickness\": \"thin\"\r\n          },\r\n          \"shapes\": [\r\n            {\r\n              \"type\": \"semi-circle\",\r\n              \"colors\": [\"#963484\"],\r\n              \"placement\": [\"bottom left behind subject\"]\r\n            }\r\n          ]\r\n        }\r\n      },\r\n      \"title_text\": {\r\n        \"main\": \"Rewire for Confidence\",\r\n        \"subtitle\": \"Mindset Reframing Techniques\"\r\n      },\r\n      \"layout_options\": [\r\n        {\r\n          \"type\": \"split\",\r\n          \"left\": {\r\n            \"content\": \"founder photo\"\r\n          },\r\n          \"right\": {\r\n            \"content\": \"title and subtitle\"\r\n          }\r\n        }\r\n      ],\r\n      \"image_elements\": [\r\n        {\r\n          \"type\": \"founder\",\r\n          \"description\": \"Founder seated at a modern desk with laptop open\",\r\n    \"pose\": \"leaning slightly forward with hands resting on the keyboard\",\r\n    \"clothing\": \"navy blazer over a light blouse\",\r\n    \"mood\": \"focused, confident\"\r\n        }\r\n      ],\r\n      \"overall_mood\": [\"minimalist\", \"elegant\", \"professional\"]\r\n    },\r\n    {\r\n      \"type\": \"lesson\",\r\n      \"lesson_number\": 3,\r\n      \"founder\": true,\r\n      \"aspect_ratio\": \"16:9\",\r\n      \"style\": {\r\n        \"general\": \"modern, minimalist, elegant\",\r\n        \"font\": {\r\n          \"source\": \"Font style/type inputs: Playfair Display for titles, Lato for subtitles\",\r\n          \"variants\": [\"bold serif title\", \"clean sans-serif subtitle\"]\r\n        },\r\n        \"background_types\": [\"split\", \"light cream\"],\r\n        \"accent_elements\": {\r\n          \"horizontal_line\": {\r\n            \"enabled\": true,\r\n            \"color\": \"gold\",\r\n            \"thickness\": \"thin\"\r\n          },\r\n          \"shapes\": [\r\n            {\r\n              \"type\": \"semi-circle\",\r\n              \"colors\": [\"#963484\"],\r\n              \"placement\": [\"bottom left behind subject\"]\r\n            }\r\n          ]\r\n        }\r\n      },\r\n      \"title_text\": {\r\n        \"main\": \"Clarify Your Vision\",\r\n        \"subtitle\": \"Creating Alignment & Purpose\"\r\n      },\r\n      \"layout_options\": [\r\n        {\r\n          \"type\": \"split\",\r\n          \"left\": {\r\n            \"content\": \"founder photo\"\r\n          },\r\n          \"right\": {\r\n            \"content\": \"title and subtitle\"\r\n          }\r\n        }\r\n      ],\r\n      \"image_elements\": [\r\n        {\r\n          \"type\": \"founder\",\r\n          \"description\": \"Founder walking confidently down a bright corridor\",\r\n          \"pose\": \"mid-step, briefcase in hand\",\r\n          \"clothing\": \"cream suit with pastel blouse\",\r\n          \"mood\": \"dynamic, forward-thinking\"\r\n        }\r\n      ],\r\n      \"overall_mood\": [\"minimalist\", \"elegant\", \"professional\"]\r\n    }\r\n  ]\r\n}"
+          },
+          {
+            "role": "user",
+            "content": "Color Guide: Defines background gradients, accent elements, text contrast, and optional overlays or shadows.\n\nImagery Guide: Types of photography, framing (e.g., overhead, split layout), mood (e.g., clean, inviting), and subjects allowed (e.g., lifestyle, abstract, food, founder, etc.).\n\nProject Brief: Includes course purpose, tone, audience, emotional outcome, and thematic cues.\n\nCourse Image Prompt: Describes layout and imagery for the course title tile.\n\nLesson Image Prompt: Describes layout for each of the 3 lesson tiles. Change imagery based on course information\n\nInstructions:\nUse the Course Image Prompt as layout/style reference for the course title tile.\n\nUse the Lesson Image Prompt as layout reference for the lesson tiles. Change imagery based on course information\n\nApply the Font Style/Type consistently but adjust hierarchy between course and lesson slides.\n\nColor elements (backgrounds, accents, lines) should follow the Color Guide and vary slightly to add modular interest.\n\nFor founder imagery, if present, set \"founder\": true \n\nMaintain the 16:9 ratio, proper margins, and brand-compliant composition.\n\nPlace text and faces at least 1/5 from edges.\n\nAll output should be structured in a tiles array with one \"course\" tile and three \"lesson\" tiles.\n\nOutput JSON Format:\n{\n  \"tiles\": [\n    {\n      \"type\": \"course\",\n      \"founder\": true,\n      \"aspect_ratio\": \"16:9\",\n      \"style\": {\n        \"general\": \"modern, professional, empowering\",\n        \"font\": {\n          \"source\": \"<from Font Style input>\",\n          \"borders\": {\n            \"enabled\": true,\n            \"color\": \"<contrasting or from Color Guide>\",\n            \"width\": \"2px\"\n          },\n          \"variants\": [\"bold\", \"italic\", \"serif header\", \"sans-serif subtitle\"]\n        },\n        \"background_types\": [\"split\", \"clean\", \"soft\"],\n        \"layout_constraints\": {\n          \"text_and_faces_margin\": \"at least 1/5 away from edge\",\n          \"text_visibility\": \"high contrast with background\"\n        },\n        \"accent_elements\": {\n          \"horizontal_line\": {\n            \"enabled\": false\n          },\n          \"shapes\": [\n            {\n              \"type\": \"abstract\",\n              \"colors\": [\"pastel lavender\", \"peach\"],\n              \"placement\": [\"bottom left\", \"top right\"]\n            }\n          ],\n          \"shadows\": {\n            \"enabled\": false\n          }\n        }\n      },\n      \"title_text\": {\n        \"structure\": [\n          {\n            \"position\": \"middle\",\n            \"style\": \"bold\",\n            \"size\": \"large\",\n            \"example\": \"The Coaching Business Accelerator\"\n          },\n          {\n            \"position\": \"bottom\",\n            \"style\": \"sans-serif\",\n            \"size\": \"medium\",\n            \"example\": \"Build, Grow & Scale Your Profitable Coaching Business\"\n          }\n        ]\n      },\n      \"layout_options\": [\n        {\n          \"type\": \"split\",\n          \"left\": {\n            \"background\": \"off-white\",\n            \"content\": \"title and subtitle\"\n          },\n          \"right\": {\n            \"content\": \"founder image\"\n          }\n        }\n      ],\n      \"image_elements\": [\n        {\n          \"type\": \"founder\",\n          \"description\": \"Founder seated with hand on chin\",\n          \"pose\": \"seated, confident, thoughtful\",\n          \"clothing\": \"business-casual with gold wristwatch\",\n          \"mood\": \"confident and professional\"\n        }\n      ],\n      \"courses_supported\": [\"business coaching\", \"entrepreneurship\"],\n      \"intended_use\": \"course title slide\",\n      \"overall_mood\": [\"clean\", \"empowering\", \"business-focused\"]\n    },\n    {\n      \"type\": \"lesson\",\n      \"lesson_number\": 1,\n      \"founder\": true,\n      \"aspect_ratio\": \"16:9\",\n      \"style\": {\n        \"general\": \"modern, minimalist, elegant\",\n        \"font\": {\n          \"source\": \"<from Font Style input>\",\n          \"variants\": [\"bold serif title\", \"clean sans-serif subtitle\"]\n        },\n        \"background_types\": [\"split\", \"light cream\"],\n        \"accent_elements\": {\n          \"horizontal_line\": {\n            \"enabled\": true,\n            \"color\": \"gold\",\n            \"thickness\": \"thin\"\n          },\n          \"shapes\": [\n            {\n              \"type\": \"semi-circle\",\n              \"colors\": [\"<from Color Guide>\"],\n              \"placement\": [\"bottom left behind subject\"]\n            }\n          ]\n        }\n      },\n      \"title_text\": {\n        \"main\": \"The Profitable Coach Mindset\",\n        \"subtitle\": \"Adopt the Beliefs & Habits of Successful Entrepreneurs\"\n      },\n      \"layout_options\": [\n        {\n          \"type\": \"split\",\n          \"left\": {\n            \"content\": \"founder photo\"\n          },\n          \"right\": {\n            \"content\": \"title and subtitle\"\n          }\n        }\n      ],\n      \"image_elements\": [\n        {\n          \"type\": \"founder\",\n          \"description\": \"Founder standing confidently in white suit\",\n          \"pose\": \"one hand on hip, one foot stepping forward\",\n          \"clothing\": \"white suit with coordinating shirt\",\n          \"mood\": \"professional, approachable\"\n        }\n      ],\n      \"overall_mood\": [\"minimalist\", \"elegant\", \"professional\"]\n    },\n    {\n      \"type\": \"lesson\",\n      \"lesson_number\": 2,\n      \"founder\": true,\n      \"...\": \"same structure with new title/subtitle/image details\"\n    },\n    {\n      \"type\": \"lesson\",\n      \"lesson_number\": 3,\n      \"founder\": true,\n      \"...\": \"same structure with new title/subtitle/image details\"\n    }\n  ]\n}",
+            "imageDetail": "auto"
+          },
+          {
+            "role": "user",
+            "content": "Project Brief:\n{{55.text}}\n\nCourse Sample Prompt:\n{{60.`4`}}\n\nLesson Sample Prompt:\n{{59.`4`}}\n\nFont style/type → {{58.text}}\n\nColor Guide → {{54.text}}\n\nImagery Guide → {{51.text}}",
+            "imageDetail": "auto"
+          }
+        ],
+        "max_tokens": "<SECRET>",
+        "temperature": "1",
+        "n_completions": "1",
+        "response_format": "json_object",
+        "parseJSONResponse": false
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Extract Course/Lesson Titles"
+        }
+      }
+    },
+    {
+      "id": 142,
+      "module": "json:ParseJSON",
+      "version": 1,
+      "parameters": {
+        "type": ""
+      },
+      "mapper": {
+        "json": "{{138.result}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 140,
+      "module": "builtin:BasicFeeder",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "array": "{{142.tiles}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 61,
+      "module": "builtin:BasicRouter",
+      "version": 1,
+      "parameters": {},
+      "mapper": null,
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      "routes": [
+        {
+          "flow": [
+            {
+              "id": 48,
+              "module": "regexp:AdvancedParser",
+              "version": 1,
+              "parameters": {
+                "global": false,
+                "multiline": false,
+                "sensitive": true,
+                "singleline": false,
+                "advancedParser": true,
+                "continueWhenNoRes": false
+              },
+              "mapper": {
+                "text": "{{60.`2`}}",
+                "pattern": "(?<=\\/d\\/)[^\\/]+"
+              },
+              "filter": {
+                "name": "Course Tile",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{140.type}}",
+                      "b": "course",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Get ID for example Course Mock-up"
+                }
+              }
+            },
+            {
+              "id": 43,
+              "module": "google-drive:getAFile",
+              "version": 4,
+              "parameters": {
+                "__IMTCONN__": null
+              },
+              "mapper": {
+                "file": "{{48.`__IMTMATCH__`}}",
+                "select": "map",
+                "formatDrawings": "image/jpeg",
+                "formatDocuments": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                "formatSpreadsheets": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                "formatPresentations": "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Download example"
+                }
+              }
+            },
+            {
+              "id": 38,
+              "module": "http:ActionSendData",
+              "version": 3,
+              "parameters": {
+                "handleErrors": true,
+                "useNewZLibDeCompress": true
+              },
+              "mapper": {
+                "ca": "",
+                "qs": [],
+                "url": "https://members.{{11.`website domain`}}/wp-json/ldlms/v1/sfwd-courses",
+                "gzip": true,
+                "method": "get",
+                "headers": [],
+                "timeout": "",
+                "useMtls": false,
+                "authPass": "{{11.`application password`}}",
+                "authUser": "{{11.`Founder Email`}}",
+                "bodyType": "",
+                "serializeUrl": false,
+                "shareCookies": false,
+                "parseResponse": true,
+                "followRedirect": true,
+                "useQuerystring": false,
+                "followAllRedirects": false,
+                "rejectUnauthorized": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Get Course Information"
+                }
+              }
+            },
+            {
+              "id": 62,
+              "module": "builtin:BasicRouter",
+              "version": 1,
+              "parameters": {
+                "else": 1
+              },
+              "mapper": null,
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0
+                }
+              },
+              "routes": [
+                {
+                  "flow": [
+                    {
+                      "id": 63,
+                      "module": "google-drive:searchForFilesFolders",
+                      "version": 4,
+                      "parameters": {
+                        "__IMTCONN__": null
+                      },
+                      "mapper": {
+                        "limit": "10",
+                        "select": "map",
+                        "folderId": "<GOOGLE_FILE_ID>",
+                        "retrieve": "file",
+                        "sharedDrive": "0ACpX7JF5m8FJUk9PVA"
+                      },
+                      "filter": {
+                        "name": "Founder",
+                        "conditions": [
+                          [
+                            {
+                              "a": "{{140.founder}}",
+                              "b": "true",
+                              "o": "text:equal:ci"
+                            }
+                          ]
+                        ]
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "get image ids"
+                        }
+                      }
+                    },
+                    {
+                      "id": 64,
+                      "module": "builtin:BasicAggregator",
+                      "version": 1,
+                      "parameters": {
+                        "feeder": 63
+                      },
+                      "mapper": {
+                        "id": "{{63.id}}"
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0
+                        }
+                      }
+                    },
+                    {
+                      "id": 65,
+                      "module": "util:SetVariables",
+                      "version": 1,
+                      "parameters": {},
+                      "mapper": {
+                        "scope": "roundtrip",
+                        "variables": [
+                          {
+                            "name": "id",
+                            "value": "{{get(shuffle(64.array); 1)}}"
+                          }
+                        ]
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Set id"
+                        }
+                      }
+                    },
+                    {
+                      "id": 66,
+                      "module": "google-drive:getAFile",
+                      "version": 4,
+                      "parameters": {
+                        "__IMTCONN__": null
+                      },
+                      "mapper": {
+                        "file": "{{65.id.id}}",
+                        "select": "map",
+                        "formatDrawings": "image/jpeg",
+                        "formatDocuments": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                        "formatSpreadsheets": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                        "formatPresentations": "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Download creator image"
+                        }
+                      }
+                    },
+                    {
+                      "id": 44,
+                      "module": "openai-gpt-3:editImage",
+                      "version": 1,
+                      "parameters": {
+                        "__IMTCONN__": null
+                      },
+                      "mapper": {
+                        "n": "1",
+                        "mask": {},
+                        "size": "auto",
+                        "image": [
+                          {
+                            "fileData": "{{66.data}}",
+                            "fileName": "{{66.name}}"
+                          }
+                        ],
+                        "model": "gpt-image-1",
+                        "prompt": "You are provided with a founder image. Follow the context profile to create a new Course tile picture.\n\nKeep all text and faces at least 1/5 away from the edge. Make sure text is highly visable against all portion of the background it is covering\n\nContext Profile:\n{{get(split(138.result; newline + space + space + space + space + \"},\"); 140.`__IMTINDEX__`)}}",
+                        "quality": "high"
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Edit image"
+                        }
+                      },
+                      "onerror": [
+                        {
+                          "id": 45,
+                          "module": "builtin:Break",
+                          "version": 1,
+                          "parameters": {},
+                          "mapper": {
+                            "count": "2",
+                            "retry": true,
+                            "interval": "3"
+                          },
+                          "metadata": {
+                            "designer": {
+                              "x": 0,
+                              "y": 0
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": 46,
+                      "module": "leonardo-ai:uploadInitImage",
+                      "version": 1,
+                      "parameters": {
+                        "__IMTCONN__": null
+                      },
+                      "mapper": {
+                        "fileData": "{{44.resImgData}}",
+                        "fileName": "{{44.resImgName}}"
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Upload image"
+                        }
+                      }
+                    },
+                    {
+                      "id": 47,
+                      "module": "leonardo-ai:upscaleAnImageUniversalUpscaler",
+                      "version": 1,
+                      "parameters": {
+                        "__IMTCONN__": null
+                      },
+                      "mapper": {
+                        "id": "{{46.id}}",
+                        "imageType": "initImageId",
+                        "similarity": "8",
+                        "upscalerStyle": "REALISTIC",
+                        "upscaleMultiplier": "1.9",
+                        "creativityStrength": "1"
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Upscale image"
+                        }
+                      }
+                    },
+                    {
+                      "id": 73,
+                      "module": "http:ActionGetFile",
+                      "version": 3,
+                      "parameters": {
+                        "handleErrors": false
+                      },
+                      "mapper": {
+                        "url": "{{47.url}}",
+                        "method": "get",
+                        "serializeUrl": false,
+                        "shareCookies": false
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Download Image"
+                        }
+                      }
+                    },
+                    {
+                      "id": 74,
+                      "module": "google-drive:uploadAFile",
+                      "version": 4,
+                      "parameters": {
+                        "__IMTCONN__": null
+                      },
+                      "mapper": {
+                        "data": "{{73.data}}",
+                        "select": "map",
+                        "convert": false,
+                        "filename": "Course Tile.jpeg",
+                        "folderId": "<GOOGLE_FILE_ID>"
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Upload Course Tile"
+                        }
+                      }
+                    },
+                    {
+                      "id": 116,
+                      "module": "image:Resize",
+                      "version": 2,
+                      "parameters": {},
+                      "mapper": {
+                        "data": "{{73.data}}",
+                        "type": "change",
+                        "width": "1920",
+                        "fileName": "{{73.fileName}}",
+                        "accordingTo": "maximalWidth"
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0
+                        }
+                      }
+                    },
+                    {
+                      "id": 98,
+                      "module": "http:ActionSendData",
+                      "version": 3,
+                      "parameters": {
+                        "handleErrors": true,
+                        "useNewZLibDeCompress": true
+                      },
+                      "mapper": {
+                        "ca": "",
+                        "qs": [],
+                        "url": "https://members.{{11.`website domain`}}/wp-json/wp/v2/media",
+                        "gzip": true,
+                        "method": "post",
+                        "headers": [
+                          {
+                            "name": "Content-Disposition",
+                            "value": "attachment; filename=course_tile.jpeg"
+                          }
+                        ],
+                        "timeout": "",
+                        "useMtls": false,
+                        "authPass": "{{11.`application password`}}",
+                        "authUser": "{{11.`Founder Email`}}",
+                        "bodyType": "multipart_form_data",
+                        "serializeUrl": false,
+                        "shareCookies": false,
+                        "parseResponse": true,
+                        "followRedirect": true,
+                        "formDataFields": [
+                          {
+                            "key": "file",
+                            "data": "{{116.data}}",
+                            "fileName": "course_tile.jpeg",
+                            "fieldType": "file"
+                          }
+                        ],
+                        "useQuerystring": false,
+                        "followAllRedirects": false,
+                        "rejectUnauthorized": true
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Upload Course Tile"
+                        }
+                      }
+                    },
+                    {
+                      "id": 123,
+                      "module": "http:ActionSendData",
+                      "version": 3,
+                      "parameters": {
+                        "handleErrors": true,
+                        "useNewZLibDeCompress": true
+                      },
+                      "mapper": {
+                        "ca": "",
+                        "qs": [],
+                        "url": "https://members.{{11.`website domain`}}/wp-json/wp/v2/sfwd-courses/{{38.data[].id}}",
+                        "data": "{\n  \"featured_media\": {{98.data.id}}\n}",
+                        "gzip": true,
+                        "method": "post",
+                        "headers": [],
+                        "timeout": "",
+                        "useMtls": false,
+                        "authPass": "{{11.`application password`}}",
+                        "authUser": "{{11.`Founder Email`}}",
+                        "bodyType": "raw",
+                        "contentType": "application/json",
+                        "serializeUrl": false,
+                        "shareCookies": false,
+                        "parseResponse": true,
+                        "followRedirect": true,
+                        "useQuerystring": false,
+                        "followAllRedirects": false,
+                        "rejectUnauthorized": true
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Set Course Featured Image"
+                        }
+                      }
+                    },
+                    {
+                      "id": 125,
+                      "module": "http:ActionSendData",
+                      "version": 3,
+                      "parameters": {
+                        "handleErrors": true,
+                        "useNewZLibDeCompress": true
+                      },
+                      "mapper": {
+                        "ca": "",
+                        "qs": [],
+                        "url": "https://members.{{11.`website domain`}}/wp-json/wp/v2/pages/25?context=edit",
+                        "gzip": true,
+                        "method": "get",
+                        "headers": [],
+                        "timeout": "",
+                        "useMtls": false,
+                        "authPass": "{{11.`application password`}}",
+                        "authUser": "{{11.`Founder Email`}}",
+                        "bodyType": "",
+                        "serializeUrl": false,
+                        "shareCookies": false,
+                        "parseResponse": true,
+                        "followRedirect": true,
+                        "useQuerystring": false,
+                        "followAllRedirects": false,
+                        "rejectUnauthorized": true
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Get Page JSON"
+                        }
+                      }
+                    },
+                    {
+                      "id": 127,
+                      "module": "http:ActionSendData",
+                      "version": 3,
+                      "parameters": {
+                        "handleErrors": true,
+                        "useNewZLibDeCompress": true
+                      },
+                      "mapper": {
+                        "ca": "",
+                        "qs": [],
+                        "url": "https://members.{{11.`website domain`}}/wp-json/wp/v2/pages/25",
+                        "data": "{\n  \"meta\": {\n    \"_elementor_data\": \"{{replace(replace(replace(replace(replace(125.data.meta.`_elementor_data`; 4624; 98.data.id); \"https:\\/\\/theme1.<company>.com\\n\\n\\n\\/wp-content\\/uploads\\/2025\\/07\\/4.png\"; 98.data.link); \"\\\"; \"\\\\\"); \"\"\"\"; \"\\\"\"\"); newline; \"\")}}\"\n  }\n}",
+                        "gzip": true,
+                        "method": "post",
+                        "headers": [],
+                        "timeout": "",
+                        "useMtls": false,
+                        "authPass": "{{11.`application password`}}",
+                        "authUser": "{{11.`Founder Email`}}",
+                        "bodyType": "raw",
+                        "contentType": "application/json",
+                        "serializeUrl": false,
+                        "shareCookies": false,
+                        "parseResponse": true,
+                        "followRedirect": true,
+                        "useQuerystring": false,
+                        "followAllRedirects": false,
+                        "rejectUnauthorized": true
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Upload Image Tiles"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "flow": [
+                    {
+                      "id": 67,
+                      "module": "openai-gpt-3:editImage",
+                      "version": 1,
+                      "parameters": {
+                        "__IMTCONN__": null
+                      },
+                      "mapper": {
+                        "n": "1",
+                        "mask": {},
+                        "size": "auto",
+                        "image": [
+                          {
+                            "fileData": "{{43.data}}",
+                            "fileName": "{{43.name}}"
+                          }
+                        ],
+                        "model": "gpt-image-1",
+                        "prompt": "Follow the context profile to create a new Course tile picture.\n\nKeep all text and faces at least 1/5 away from the edge. Make sure text is highly visable against all portion of the background it is covering\n\nContext Profile:\n{{get(split(138.result; newline + space + space + space + space + \"},\"); 140.`__IMTINDEX__`)}}",
+                        "quality": "high"
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Edit image"
+                        }
+                      },
+                      "onerror": [
+                        {
+                          "id": 68,
+                          "module": "builtin:Break",
+                          "version": 1,
+                          "parameters": {},
+                          "mapper": {
+                            "count": "2",
+                            "retry": true,
+                            "interval": "3"
+                          },
+                          "metadata": {
+                            "designer": {
+                              "x": 0,
+                              "y": 0
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": 69,
+                      "module": "leonardo-ai:uploadInitImage",
+                      "version": 1,
+                      "parameters": {
+                        "__IMTCONN__": null
+                      },
+                      "mapper": {
+                        "fileData": "{{67.resImgData}}",
+                        "fileName": "{{67.resImgName}}"
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Upload image"
+                        }
+                      }
+                    },
+                    {
+                      "id": 70,
+                      "module": "leonardo-ai:upscaleAnImageUniversalUpscaler",
+                      "version": 1,
+                      "parameters": {
+                        "__IMTCONN__": null
+                      },
+                      "mapper": {
+                        "id": "{{69.id}}",
+                        "imageType": "initImageId",
+                        "similarity": "8",
+                        "upscalerStyle": "REALISTIC",
+                        "upscaleMultiplier": "1.9",
+                        "creativityStrength": "1"
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Upscale image"
+                        }
+                      }
+                    },
+                    {
+                      "id": 75,
+                      "module": "http:ActionGetFile",
+                      "version": 3,
+                      "parameters": {
+                        "handleErrors": false
+                      },
+                      "mapper": {
+                        "url": "{{70.url}}",
+                        "method": "get",
+                        "serializeUrl": false,
+                        "shareCookies": false
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Download Image"
+                        }
+                      }
+                    },
+                    {
+                      "id": 76,
+                      "module": "google-drive:uploadAFile",
+                      "version": 4,
+                      "parameters": {
+                        "__IMTCONN__": null
+                      },
+                      "mapper": {
+                        "data": "{{75.data}}",
+                        "select": "map",
+                        "convert": false,
+                        "filename": "Course Tile.png",
+                        "folderId": "<GOOGLE_FILE_ID>"
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Upload Course Tile"
+                        }
+                      }
+                    },
+                    {
+                      "id": 117,
+                      "module": "image:Resize",
+                      "version": 2,
+                      "parameters": {},
+                      "mapper": {
+                        "data": "{{75.data}}",
+                        "type": "change",
+                        "width": "1920",
+                        "fileName": "{{75.fileName}}",
+                        "accordingTo": "maximalWidth"
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0
+                        }
+                      }
+                    },
+                    {
+                      "id": 99,
+                      "module": "http:ActionSendData",
+                      "version": 3,
+                      "parameters": {
+                        "handleErrors": true,
+                        "useNewZLibDeCompress": true
+                      },
+                      "mapper": {
+                        "ca": "",
+                        "qs": [],
+                        "url": "https://members.{{11.`website domain`}}/wp-json/wp/v2/media",
+                        "gzip": true,
+                        "method": "post",
+                        "headers": [
+                          {
+                            "name": "Content-Disposition",
+                            "value": "attachment; filename=course_tile.jpeg"
+                          }
+                        ],
+                        "timeout": "",
+                        "useMtls": false,
+                        "authPass": "{{11.`application password`}}",
+                        "authUser": "{{11.`Founder Email`}}",
+                        "bodyType": "multipart_form_data",
+                        "serializeUrl": false,
+                        "shareCookies": false,
+                        "parseResponse": true,
+                        "followRedirect": true,
+                        "formDataFields": [
+                          {
+                            "key": "file",
+                            "data": "{{117.data}}",
+                            "fileName": "course_tile.jpeg",
+                            "fieldType": "file"
+                          }
+                        ],
+                        "useQuerystring": false,
+                        "followAllRedirects": false,
+                        "rejectUnauthorized": true
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Upload Course Tile"
+                        }
+                      }
+                    },
+                    {
+                      "id": 110,
+                      "module": "http:ActionSendData",
+                      "version": 3,
+                      "parameters": {
+                        "handleErrors": true,
+                        "useNewZLibDeCompress": true
+                      },
+                      "mapper": {
+                        "ca": "",
+                        "qs": [],
+                        "url": "https://members.{{11.`website domain`}}/wp-json/wp/v2/sfwd-courses/{{38.data[].id}}",
+                        "data": "{\n  \"featured_media\": {{99.data.id}}\n}",
+                        "gzip": true,
+                        "method": "post",
+                        "headers": [],
+                        "timeout": "",
+                        "useMtls": false,
+                        "authPass": "{{11.`application password`}}",
+                        "authUser": "{{11.`Founder Email`}}",
+                        "bodyType": "raw",
+                        "contentType": "application/json",
+                        "serializeUrl": false,
+                        "shareCookies": false,
+                        "parseResponse": true,
+                        "followRedirect": true,
+                        "useQuerystring": false,
+                        "followAllRedirects": false,
+                        "rejectUnauthorized": true
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Set Course Featured Image"
+                        }
+                      }
+                    },
+                    {
+                      "id": 131,
+                      "module": "http:ActionSendData",
+                      "version": 3,
+                      "parameters": {
+                        "handleErrors": true,
+                        "useNewZLibDeCompress": true
+                      },
+                      "mapper": {
+                        "ca": "",
+                        "qs": [],
+                        "url": "https://members.{{11.`website domain`}}/wp-json/wp/v2/pages/25?context=edit",
+                        "gzip": true,
+                        "method": "get",
+                        "headers": [],
+                        "timeout": "",
+                        "useMtls": false,
+                        "authPass": "{{11.`application password`}}",
+                        "authUser": "{{11.`Founder Email`}}",
+                        "bodyType": "",
+                        "serializeUrl": false,
+                        "shareCookies": false,
+                        "parseResponse": true,
+                        "followRedirect": true,
+                        "useQuerystring": false,
+                        "followAllRedirects": false,
+                        "rejectUnauthorized": true
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Get Page JSON"
+                        }
+                      }
+                    },
+                    {
+                      "id": 132,
+                      "module": "http:ActionSendData",
+                      "version": 3,
+                      "parameters": {
+                        "handleErrors": true,
+                        "useNewZLibDeCompress": true
+                      },
+                      "mapper": {
+                        "ca": "",
+                        "qs": [],
+                        "url": "https://members.{{11.`website domain`}}/wp-json/wp/v2/pages/25",
+                        "data": "{\n  \"meta\": {\n    \"_elementor_data\": \"{{replace(replace(replace(replace(replace(131.data.meta.`_elementor_data`; 4624; 99.data.id); \"https:\\/\\/theme1.<company>.com\\n\\n\\n\\/wp-content\\/uploads\\/2025\\/07\\/4.png\"; 99.data.link); \"\\\"; \"\\\\\"); \"\"\"\"; \"\\\"\"\"); newline; \"\")}}\"\n  }\n}",
+                        "gzip": true,
+                        "method": "post",
+                        "headers": [],
+                        "timeout": "",
+                        "useMtls": false,
+                        "authPass": "{{11.`application password`}}",
+                        "authUser": "{{11.`Founder Email`}}",
+                        "bodyType": "raw",
+                        "contentType": "application/json",
+                        "serializeUrl": false,
+                        "shareCookies": false,
+                        "parseResponse": true,
+                        "followRedirect": true,
+                        "useQuerystring": false,
+                        "followAllRedirects": false,
+                        "rejectUnauthorized": true
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Upload Image Tiles"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 77,
+              "module": "regexp:AdvancedParser",
+              "version": 1,
+              "parameters": {
+                "global": false,
+                "multiline": false,
+                "sensitive": true,
+                "singleline": false,
+                "advancedParser": true,
+                "continueWhenNoRes": false
+              },
+              "mapper": {
+                "text": "{{59.`2`}}",
+                "pattern": "(?<=\\/d\\/)[^\\/]+"
+              },
+              "filter": {
+                "name": "Lesson Tiles",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{140.type}}",
+                      "b": "lesson",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Get ID for example Course Mock-up"
+                }
+              }
+            },
+            {
+              "id": 78,
+              "module": "google-drive:getAFile",
+              "version": 4,
+              "parameters": {
+                "__IMTCONN__": null
+              },
+              "mapper": {
+                "file": "{{77.`__IMTMATCH__`}}",
+                "select": "map",
+                "formatDrawings": "image/jpeg",
+                "formatDocuments": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                "formatSpreadsheets": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                "formatPresentations": "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Download example"
+                }
+              }
+            },
+            {
+              "id": 114,
+              "module": "http:ActionSendData",
+              "version": 3,
+              "parameters": {
+                "handleErrors": true,
+                "useNewZLibDeCompress": true
+              },
+              "mapper": {
+                "ca": "",
+                "qs": [],
+                "url": "https://members.{{11.`website domain`}}/wp-json/ldlms/v1/sfwd-lessons",
+                "gzip": true,
+                "method": "get",
+                "headers": [],
+                "timeout": "",
+                "useMtls": false,
+                "authPass": "{{11.`application password`}}",
+                "authUser": "{{11.`Founder Email`}}",
+                "bodyType": "",
+                "serializeUrl": false,
+                "shareCookies": false,
+                "parseResponse": true,
+                "followRedirect": true,
+                "useQuerystring": false,
+                "followAllRedirects": false,
+                "rejectUnauthorized": true
+              },
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Get Lesson Information"
+                }
+              }
+            },
+            {
+              "id": 80,
+              "module": "builtin:BasicRouter",
+              "version": 1,
+              "parameters": {
+                "else": 1
+              },
+              "mapper": null,
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0
+                }
+              },
+              "routes": [
+                {
+                  "flow": [
+                    {
+                      "id": 81,
+                      "module": "google-drive:searchForFilesFolders",
+                      "version": 4,
+                      "parameters": {
+                        "__IMTCONN__": null
+                      },
+                      "mapper": {
+                        "limit": "10",
+                        "select": "map",
+                        "folderId": "<GOOGLE_FILE_ID>",
+                        "retrieve": "file",
+                        "sharedDrive": "0ACpX7JF5m8FJUk9PVA"
+                      },
+                      "filter": {
+                        "name": "Founder",
+                        "conditions": [
+                          [
+                            {
+                              "a": "{{140.founder}}",
+                              "b": "true",
+                              "o": "text:equal:ci"
+                            },
+                            {
+                              "a": "{{140.`__IMTINDEX__`}}",
+                              "b": "4",
+                              "o": "number:less"
+                            }
+                          ]
+                        ]
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "get image ids"
+                        }
+                      }
+                    },
+                    {
+                      "id": 82,
+                      "module": "builtin:BasicAggregator",
+                      "version": 1,
+                      "parameters": {
+                        "feeder": 81
+                      },
+                      "mapper": {
+                        "id": "{{81.id}}"
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0
+                        }
+                      }
+                    },
+                    {
+                      "id": 83,
+                      "module": "util:SetVariables",
+                      "version": 1,
+                      "parameters": {},
+                      "mapper": {
+                        "scope": "roundtrip",
+                        "variables": [
+                          {
+                            "name": "id",
+                            "value": "{{get(shuffle(82.array); 1)}}"
+                          }
+                        ]
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Set id"
+                        }
+                      }
+                    },
+                    {
+                      "id": 84,
+                      "module": "google-drive:getAFile",
+                      "version": 4,
+                      "parameters": {
+                        "__IMTCONN__": null
+                      },
+                      "mapper": {
+                        "file": "{{83.id.id}}",
+                        "select": "map",
+                        "formatDrawings": "image/jpeg",
+                        "formatDocuments": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                        "formatSpreadsheets": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                        "formatPresentations": "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Download creator image"
+                        }
+                      }
+                    },
+                    {
+                      "id": 85,
+                      "module": "openai-gpt-3:editImage",
+                      "version": 1,
+                      "parameters": {
+                        "__IMTCONN__": null
+                      },
+                      "mapper": {
+                        "n": "1",
+                        "mask": {},
+                        "size": "auto",
+                        "image": [
+                          {
+                            "fileData": "{{84.data}}",
+                            "fileName": "{{84.name}}"
+                          }
+                        ],
+                        "model": "gpt-image-1",
+                        "prompt": "You are provided with a founder image. Follow the context profile to create a new Lesson tile picture.\n\nKeep all text and faces at least 1/5 away from the edge. Make sure text is highly visable against all portion of the background it is covering\n\nContext Profile:\n{{get(split(138.result; newline + space + space + space + space + \"},\"); 140.`__IMTINDEX__`)}}",
+                        "quality": "high"
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Edit image"
+                        }
+                      },
+                      "onerror": [
+                        {
+                          "id": 86,
+                          "module": "builtin:Break",
+                          "version": 1,
+                          "parameters": {},
+                          "mapper": {
+                            "count": "2",
+                            "retry": true,
+                            "interval": "3"
+                          },
+                          "metadata": {
+                            "designer": {
+                              "x": 0,
+                              "y": 0
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": 87,
+                      "module": "leonardo-ai:uploadInitImage",
+                      "version": 1,
+                      "parameters": {
+                        "__IMTCONN__": null
+                      },
+                      "mapper": {
+                        "fileData": "{{85.resImgData}}",
+                        "fileName": "{{85.resImgName}}"
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Upload image"
+                        }
+                      }
+                    },
+                    {
+                      "id": 88,
+                      "module": "leonardo-ai:upscaleAnImageUniversalUpscaler",
+                      "version": 1,
+                      "parameters": {
+                        "__IMTCONN__": null
+                      },
+                      "mapper": {
+                        "id": "{{87.id}}",
+                        "imageType": "initImageId",
+                        "similarity": "8",
+                        "upscalerStyle": "REALISTIC",
+                        "upscaleMultiplier": "1.9",
+                        "creativityStrength": "1"
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Upscale image"
+                        }
+                      }
+                    },
+                    {
+                      "id": 89,
+                      "module": "http:ActionGetFile",
+                      "version": 3,
+                      "parameters": {
+                        "handleErrors": false
+                      },
+                      "mapper": {
+                        "url": "{{88.url}}",
+                        "method": "get",
+                        "serializeUrl": false,
+                        "shareCookies": false
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Download Image"
+                        }
+                      }
+                    },
+                    {
+                      "id": 90,
+                      "module": "google-drive:uploadAFile",
+                      "version": 4,
+                      "parameters": {
+                        "__IMTCONN__": null
+                      },
+                      "mapper": {
+                        "data": "{{89.data}}",
+                        "select": "map",
+                        "convert": false,
+                        "filename": "Lesson Tile{{140.`__IMTINDEX__`}}.png",
+                        "folderId": "<GOOGLE_FILE_ID>"
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Upload Lesson Tile"
+                        }
+                      }
+                    },
+                    {
+                      "id": 118,
+                      "module": "image:Resize",
+                      "version": 2,
+                      "parameters": {},
+                      "mapper": {
+                        "data": "{{89.data}}",
+                        "type": "change",
+                        "width": "1920",
+                        "fileName": "{{89.fileName}}",
+                        "accordingTo": "maximalWidth"
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0
+                        }
+                      }
+                    },
+                    {
+                      "id": 100,
+                      "module": "http:ActionSendData",
+                      "version": 3,
+                      "parameters": {
+                        "handleErrors": true,
+                        "useNewZLibDeCompress": true
+                      },
+                      "mapper": {
+                        "ca": "",
+                        "qs": [],
+                        "url": "https://members.{{11.`website domain`}}/wp-json/wp/v2/media",
+                        "gzip": true,
+                        "method": "post",
+                        "headers": [
+                          {
+                            "name": "Content-Disposition",
+                            "value": "attachment; filename=lesson_tile{{140.`__IMTINDEX__`}}.jpeg"
+                          }
+                        ],
+                        "timeout": "",
+                        "useMtls": false,
+                        "authPass": "{{11.`application password`}}",
+                        "authUser": "{{11.`Founder Email`}}",
+                        "bodyType": "multipart_form_data",
+                        "serializeUrl": false,
+                        "shareCookies": false,
+                        "parseResponse": true,
+                        "followRedirect": true,
+                        "formDataFields": [
+                          {
+                            "key": "file",
+                            "data": "{{118.data}}",
+                            "fileName": "lesson_tile{{140.`__IMTINDEX__`}}.jpeg",
+                            "fieldType": "file"
+                          }
+                        ],
+                        "useQuerystring": false,
+                        "followAllRedirects": false,
+                        "rejectUnauthorized": true
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Upload Lesson Tile"
+                        }
+                      }
+                    },
+                    {
+                      "id": 122,
+                      "module": "http:ActionSendData",
+                      "version": 3,
+                      "parameters": {
+                        "handleErrors": true,
+                        "useNewZLibDeCompress": true
+                      },
+                      "mapper": {
+                        "ca": "",
+                        "qs": [],
+                        "url": "https://members.{{11.`website domain`}}/wp-json/wp/v2/sfwd-lessons/{{114.data[140.`__IMTINDEX__`].id}}",
+                        "data": "{\r\n  \"featured_media\": {{100.data.id}}\n}",
+                        "gzip": true,
+                        "method": "post",
+                        "headers": [],
+                        "timeout": "",
+                        "useMtls": false,
+                        "authPass": "{{11.`application password`}}",
+                        "authUser": "{{11.`Founder Email`}}",
+                        "bodyType": "raw",
+                        "contentType": "application/json",
+                        "serializeUrl": false,
+                        "shareCookies": false,
+                        "parseResponse": true,
+                        "followRedirect": true,
+                        "useQuerystring": false,
+                        "followAllRedirects": false,
+                        "rejectUnauthorized": true
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Set Lesson Featured Image"
+                        }
+                      }
+                    },
+                    {
+                      "id": 133,
+                      "module": "http:ActionSendData",
+                      "version": 3,
+                      "parameters": {
+                        "handleErrors": true,
+                        "useNewZLibDeCompress": true
+                      },
+                      "mapper": {
+                        "ca": "",
+                        "qs": [],
+                        "url": "https://members.{{11.`website domain`}}/wp-json/wp/v2/pages/25?context=edit",
+                        "gzip": true,
+                        "method": "get",
+                        "headers": [],
+                        "timeout": "",
+                        "useMtls": false,
+                        "authPass": "{{11.`application password`}}",
+                        "authUser": "{{11.`Founder Email`}}",
+                        "bodyType": "",
+                        "serializeUrl": false,
+                        "shareCookies": false,
+                        "parseResponse": true,
+                        "followRedirect": true,
+                        "useQuerystring": false,
+                        "followAllRedirects": false,
+                        "rejectUnauthorized": true
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Get Page JSON"
+                        }
+                      }
+                    },
+                    {
+                      "id": 134,
+                      "module": "http:ActionSendData",
+                      "version": 3,
+                      "parameters": {
+                        "handleErrors": true,
+                        "useNewZLibDeCompress": true
+                      },
+                      "mapper": {
+                        "ca": "",
+                        "qs": [],
+                        "url": "https://members.{{11.`website domain`}}/wp-json/wp/v2/pages/25",
+                        "data": "{\n  \"meta\": {\n    \"_elementor_data\": \"{{replace(replace(replace(replace(replace(133.data.meta.`_elementor_data`; if(140.`__IMTINDEX__` = 2; 4623; 4622); 100.data.id); if(140.`__IMTINDEX__` = 2; \"https:\\/\\/theme1.<company>.com\\n\\n\\n\\/wp-content\\/uploads\\/2025\\/07\\/5.png\"; \"https:\\/\\/theme1.<company>.com\\n\\n\\n\\/wp-content\\/uploads\\/2025\\/07\\/6.png\"); 100.data.link); \"\\\"; \"\\\\\"); \"\"\"\"; \"\\\"\"\"); newline; \"\")}}\"\n  }\n}",
+                        "gzip": true,
+                        "method": "post",
+                        "headers": [],
+                        "timeout": "",
+                        "useMtls": false,
+                        "authPass": "{{11.`application password`}}",
+                        "authUser": "{{11.`Founder Email`}}",
+                        "bodyType": "raw",
+                        "contentType": "application/json",
+                        "serializeUrl": false,
+                        "shareCookies": false,
+                        "parseResponse": true,
+                        "followRedirect": true,
+                        "useQuerystring": false,
+                        "followAllRedirects": false,
+                        "rejectUnauthorized": true
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Upload Image Tiles"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "flow": [
+                    {
+                      "id": 91,
+                      "module": "openai-gpt-3:editImage",
+                      "version": 1,
+                      "parameters": {
+                        "__IMTCONN__": null
+                      },
+                      "mapper": {
+                        "n": "1",
+                        "mask": {},
+                        "size": "auto",
+                        "image": [
+                          {
+                            "fileData": "{{78.data}}",
+                            "fileName": "{{78.name}}"
+                          }
+                        ],
+                        "model": "gpt-image-1",
+                        "prompt": "Follow the context profile to create a new Course tile picture.\n\nKeep all text and faces at least 1/5 away from the edge. Make sure text is highly visable against all portion of the background it is covering\n\nContext Profile:\n{{get(split(138.result; newline + space + space + space + space + \"},\"); 140.`__IMTINDEX__`)}}",
+                        "quality": "high"
+                      },
+                      "filter": {
+                        "name": "",
+                        "conditions": [
+                          [
+                            {
+                              "a": "{{140.`__IMTINDEX__`}}",
+                              "b": "3",
+                              "o": "number:less"
+                            }
+                          ]
+                        ]
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Edit image"
+                        }
+                      },
+                      "onerror": [
+                        {
+                          "id": 92,
+                          "module": "builtin:Break",
+                          "version": 1,
+                          "parameters": {},
+                          "mapper": {
+                            "count": "2",
+                            "retry": true,
+                            "interval": "3"
+                          },
+                          "metadata": {
+                            "designer": {
+                              "x": 0,
+                              "y": 0
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": 93,
+                      "module": "leonardo-ai:uploadInitImage",
+                      "version": 1,
+                      "parameters": {
+                        "__IMTCONN__": null
+                      },
+                      "mapper": {
+                        "fileData": "{{91.resImgData}}",
+                        "fileName": "{{91.resImgName}}"
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Upload image"
+                        }
+                      }
+                    },
+                    {
+                      "id": 94,
+                      "module": "leonardo-ai:upscaleAnImageUniversalUpscaler",
+                      "version": 1,
+                      "parameters": {
+                        "__IMTCONN__": null
+                      },
+                      "mapper": {
+                        "id": "{{93.id}}",
+                        "imageType": "initImageId",
+                        "similarity": "8",
+                        "upscalerStyle": "REALISTIC",
+                        "upscaleMultiplier": "1.9",
+                        "creativityStrength": "1"
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Upscale image"
+                        }
+                      }
+                    },
+                    {
+                      "id": 95,
+                      "module": "http:ActionGetFile",
+                      "version": 3,
+                      "parameters": {
+                        "handleErrors": false
+                      },
+                      "mapper": {
+                        "url": "{{94.url}}",
+                        "method": "get",
+                        "serializeUrl": false,
+                        "shareCookies": false
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Download Image"
+                        }
+                      }
+                    },
+                    {
+                      "id": 96,
+                      "module": "google-drive:uploadAFile",
+                      "version": 4,
+                      "parameters": {
+                        "__IMTCONN__": null
+                      },
+                      "mapper": {
+                        "data": "{{95.data}}",
+                        "select": "map",
+                        "convert": false,
+                        "filename": "Lesson Tile{{140.`__IMTINDEX__`}}.png",
+                        "folderId": "<GOOGLE_FILE_ID>"
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Upload Lesson Tile"
+                        }
+                      }
+                    },
+                    {
+                      "id": 119,
+                      "module": "image:Resize",
+                      "version": 2,
+                      "parameters": {},
+                      "mapper": {
+                        "data": "{{95.data}}",
+                        "type": "change",
+                        "width": "1920",
+                        "fileName": "{{95.fileName}}",
+                        "accordingTo": "maximalWidth"
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0
+                        }
+                      }
+                    },
+                    {
+                      "id": 101,
+                      "module": "http:ActionSendData",
+                      "version": 3,
+                      "parameters": {
+                        "handleErrors": true,
+                        "useNewZLibDeCompress": true
+                      },
+                      "mapper": {
+                        "ca": "",
+                        "qs": [],
+                        "url": "https://members.{{11.`website domain`}}/wp-json/wp/v2/media",
+                        "gzip": true,
+                        "method": "post",
+                        "headers": [
+                          {
+                            "name": "Content-Disposition",
+                            "value": "attachment; filename=lesson_tile{{140.`__IMTINDEX__`}}.jpeg"
+                          }
+                        ],
+                        "timeout": "",
+                        "useMtls": false,
+                        "authPass": "{{11.`application password`}}",
+                        "authUser": "{{11.`Founder Email`}}",
+                        "bodyType": "multipart_form_data",
+                        "serializeUrl": false,
+                        "shareCookies": false,
+                        "parseResponse": true,
+                        "followRedirect": true,
+                        "formDataFields": [
+                          {
+                            "key": "file",
+                            "data": "{{119.data}}",
+                            "fileName": "lesson_tile{{140.`__IMTINDEX__`}}.jpeg",
+                            "fieldType": "file"
+                          }
+                        ],
+                        "useQuerystring": false,
+                        "followAllRedirects": false,
+                        "rejectUnauthorized": true
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Upload Lesson Tile"
+                        }
+                      }
+                    },
+                    {
+                      "id": 121,
+                      "module": "http:ActionSendData",
+                      "version": 3,
+                      "parameters": {
+                        "handleErrors": true,
+                        "useNewZLibDeCompress": true
+                      },
+                      "mapper": {
+                        "ca": "",
+                        "qs": [],
+                        "url": "https://members.{{11.`website domain`}}/wp-json/wp/v2/sfwd-lessons/{{114.data[79.`__IMTINDEX__`].id}}",
+                        "data": "{\r\n  \"featured_media\": {{101.data.id}}\n}",
+                        "gzip": true,
+                        "method": "post",
+                        "headers": [],
+                        "timeout": "",
+                        "useMtls": false,
+                        "authPass": "{{11.`application password`}}",
+                        "authUser": "{{11.`Founder Email`}}",
+                        "bodyType": "raw",
+                        "contentType": "application/json",
+                        "serializeUrl": false,
+                        "shareCookies": false,
+                        "parseResponse": true,
+                        "followRedirect": true,
+                        "useQuerystring": false,
+                        "followAllRedirects": false,
+                        "rejectUnauthorized": true
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Set Lesson Featured Image"
+                        }
+                      }
+                    },
+                    {
+                      "id": 135,
+                      "module": "http:ActionSendData",
+                      "version": 3,
+                      "parameters": {
+                        "handleErrors": true,
+                        "useNewZLibDeCompress": true
+                      },
+                      "mapper": {
+                        "ca": "",
+                        "qs": [],
+                        "url": "https://members.{{11.`website domain`}}/wp-json/wp/v2/pages/25?context=edit",
+                        "gzip": true,
+                        "method": "get",
+                        "headers": [],
+                        "timeout": "",
+                        "useMtls": false,
+                        "authPass": "{{11.`application password`}}",
+                        "authUser": "{{11.`Founder Email`}}",
+                        "bodyType": "",
+                        "serializeUrl": false,
+                        "shareCookies": false,
+                        "parseResponse": true,
+                        "followRedirect": true,
+                        "useQuerystring": false,
+                        "followAllRedirects": false,
+                        "rejectUnauthorized": true
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Get Page JSON"
+                        }
+                      }
+                    },
+                    {
+                      "id": 136,
+                      "module": "http:ActionSendData",
+                      "version": 3,
+                      "parameters": {
+                        "handleErrors": true,
+                        "useNewZLibDeCompress": true
+                      },
+                      "mapper": {
+                        "ca": "",
+                        "qs": [],
+                        "url": "https://members.{{11.`website domain`}}/wp-json/wp/v2/pages/25",
+                        "data": "{\n  \"meta\": {\n    \"_elementor_data\": \"{{replace(replace(replace(replace(replace(135.data.meta.`_elementor_data`; if(140.`__IMTINDEX__` = 1; 4623; 4622); 101.data.id); if(140.`__IMTINDEX__` = 1; \"https:\\/\\/theme1.<company>.com\\n\\n\\n\\/wp-content\\/uploads\\/2025\\/07\\/5.png\"; \"https:\\/\\/theme1.<company>.com\\n\\n\\n\\/wp-content\\/uploads\\/2025\\/07\\/6.png\"); 101.data.link); \"\\\"; \"\\\\\"); \"\"\"\"; \"\\\"\"\"); newline; \"\")}}\"\n  }\n}",
+                        "gzip": true,
+                        "method": "post",
+                        "headers": [],
+                        "timeout": "",
+                        "useMtls": false,
+                        "authPass": "{{11.`application password`}}",
+                        "authUser": "{{11.`Founder Email`}}",
+                        "bodyType": "raw",
+                        "contentType": "application/json",
+                        "serializeUrl": false,
+                        "shareCookies": false,
+                        "parseResponse": true,
+                        "followRedirect": true,
+                        "useQuerystring": false,
+                        "followAllRedirects": false,
+                        "rejectUnauthorized": true
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Upload Image Tiles"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 130,
+              "module": "http:ActionSendData",
+              "version": 3,
+              "parameters": {
+                "handleErrors": true,
+                "useNewZLibDeCompress": true
+              },
+              "mapper": {
+                "ca": "",
+                "qs": [],
+                "url": "https://members.{{11.`website domain`}}/wp-json/elementor-cache/v1/clear",
+                "data": "",
+                "gzip": true,
+                "method": "post",
+                "headers": [],
+                "timeout": "",
+                "useMtls": false,
+                "authPass": "{{11.`application password`}}",
+                "authUser": "{{11.`Founder Email`}}",
+                "bodyType": "raw",
+                "contentType": "application/json",
+                "serializeUrl": false,
+                "shareCookies": false,
+                "parseResponse": true,
+                "followRedirect": true,
+                "useQuerystring": false,
+                "followAllRedirects": false,
+                "rejectUnauthorized": true
+              },
+              "filter": {
+                "name": "Clear Cache",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{140.`__IMTLENGTH__`}}",
+                      "b": "{{140.`__IMTINDEX__`}}",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Clear Website cache"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "instant": false,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "sequential": false,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": false
+    },
+    "designer": {
+      "orphans": []
+    },
+    "zone": "<zone>.make.com"
+  },
+  "_portfolio": {
+    "export": "full",
+    "schedule": {
+      "type": "indefinitely",
+      "interval": 900
+    },
+    "interface": null,
+    "note": "Sanitized export: connection IDs, webhook IDs, file IDs, emails, names and secrets replaced with placeholders. Re-create connections after import."
+  }
+}

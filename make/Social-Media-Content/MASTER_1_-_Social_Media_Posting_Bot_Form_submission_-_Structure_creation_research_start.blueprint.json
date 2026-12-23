@@ -1,0 +1,417 @@
+{
+  "name": "[MASTER 1 - Social Media Posting Bot] Form submission - Structure creation + research start",
+  "flow": [
+    {
+      "id": 28,
+      "module": "typeform:WatchEventsWithResponses",
+      "version": 2,
+      "parameters": {
+        "__IMTHOOK__": null
+      },
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 8,
+      "module": "util:SetVariables",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "scope": "roundtrip",
+        "variables": [
+          {
+            "name": "Desired platforms",
+            "value": "{{28.mappable_answers.`<GOOGLE_FILE_ID>`}}"
+          },
+          {
+            "name": "Facebook URL",
+            "value": "{{28.mappable_answers.`8cf47e59-89a8-4a51-8d1a-2093a054cc31`}}"
+          },
+          {
+            "name": "LinkedIn URL",
+            "value": "{{28.mappable_answers.`d40233ac-7309-4299-bad4-e1b2df7fe828`}}"
+          },
+          {
+            "name": "Instagram URL ",
+            "value": "{{28.mappable_answers.`8cca8406-fef9-4846-898f-098c3c6f65ab`}}"
+          },
+          {
+            "name": "Company name",
+            "value": "{{28.mappable_answers.`63773f0c-64bb-4031-86ba-4235f2819b86`}}"
+          },
+          {
+            "name": "Brand_style_sheet_id",
+            "value": "{{first(split(last(split(\"link here\"; \"/d/\")); \"/\"))}}"
+          },
+          {
+            "name": "GDrive Link",
+            "value": "{{first(split(last(split(28.mappable_answers.`7616bf3a-975f-4881-ac44-585e9b66a23c`; \"folders/\")); \"?\"))}}"
+          }
+        ]
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 23,
+      "module": "google-drive:createAFolder",
+      "version": 4,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "name": "{{8.`Company name`}}",
+        "role": "reader",
+        "type": "anyone",
+        "shared": true,
+        "folderId": "<GOOGLE_FILE_ID>",
+        "destination": "share"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Create main folder"
+        }
+      }
+    },
+    {
+      "id": 26,
+      "module": "google-drive:createAFolder",
+      "version": 4,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "name": "Founder images",
+        "shared": false,
+        "folderId": "{{23.id}}",
+        "destination": "drive"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Create founder images folder"
+        }
+      }
+    },
+    {
+      "id": 29,
+      "module": "google-drive:searchForFilesFolders",
+      "version": 4,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "limit": "10",
+        "select": "map",
+        "folderId": "{{8.`GDrive Link`}}",
+        "retrieve": "file"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "search images"
+        }
+      },
+      "onerror": [
+        {
+          "id": 38,
+          "module": "builtin:Break",
+          "version": 1,
+          "parameters": {},
+          "mapper": {
+            "count": "3",
+            "retry": true,
+            "interval": "15"
+          },
+          "metadata": {
+            "designer": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "module": "google-drive:copyAFile",
+      "version": 4,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "file": "{{29.id}}",
+        "select": "map",
+        "folderId": "{{26.id}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 30,
+      "module": "builtin:BasicAggregator",
+      "version": 1,
+      "parameters": {
+        "feeder": 29
+      },
+      "mapper": {
+        "id": "{{33.id}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 27,
+      "module": "google-sheets:createASpreadsheetFromATemplate",
+      "version": 2,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "name": "{{8.`Company name`}} Content calendar",
+        "select": "fromAll",
+        "values": [
+          {
+            "text": "client folder URL",
+            "sheetId": 0,
+            "replaceText": "1"
+          }
+        ],
+        "folderId": "{{23.id}}",
+        "destination": "drive",
+        "spreadsheetId": "<GOOGLE_FILE_ID>"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Create main sheet"
+        }
+      }
+    },
+    {
+      "id": 21,
+      "module": "builtin:BasicRouter",
+      "version": 1,
+      "parameters": {},
+      "mapper": null,
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      "routes": [
+        {
+          "flow": [
+            {
+              "id": 20,
+              "module": "http:ActionSendData",
+              "version": 3,
+              "parameters": {
+                "handleErrors": true,
+                "useNewZLibDeCompress": true
+              },
+              "mapper": {
+                "ca": "",
+                "qs": [],
+                "url": "https://hook.make.com/<WEBHOOK_ID>",
+                "data": "{\n\"Facebook_url\": \"{{8.`Facebook URL`}}\",\n\"Folder_id\": \"{{23.id}}\",\n\"Creator_image_id\": \"{{26.id}}\",\n\"Creator_name\": \"{{8.`Company name`}}\",\n\"Sheet_id\": \"{{27.id}}\",\n\"Brand_style_id\": \"{{8.Brand_style_sheet_id}}\"\n}",
+                "gzip": true,
+                "method": "post",
+                "headers": [],
+                "timeout": "",
+                "useMtls": false,
+                "authPass": "",
+                "authUser": "",
+                "bodyType": "raw",
+                "contentType": "application/json",
+                "serializeUrl": false,
+                "shareCookies": false,
+                "parseResponse": false,
+                "followRedirect": true,
+                "useQuerystring": false,
+                "followAllRedirects": false,
+                "rejectUnauthorized": true
+              },
+              "filter": {
+                "name": "Facebook",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{8.`Desired platforms`}}",
+                      "b": "Facebook",
+                      "o": "text:contain:ci"
+                    }
+                  ]
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Start Facebook"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 22,
+              "module": "http:ActionSendData",
+              "version": 3,
+              "parameters": {
+                "handleErrors": true,
+                "useNewZLibDeCompress": true
+              },
+              "mapper": {
+                "ca": "",
+                "qs": [],
+                "url": "https://hook.make.com/<WEBHOOK_ID>",
+                "data": "{\n\"LinkedIn_url\": \"{{8.`LinkedIn URL`}}\",\n\"Folder_id\": \"{{23.id}}\",\n\"Creator_image_id\": \"{{26.id}}\",\n\"Creator_name\": \"{{8.`Company name`}}\",\n\"Sheet_id\": \"{{27.id}}\",\n\"Brand_style_id\": \"{{8.Brand_style_sheet_id}}\"\n}",
+                "gzip": true,
+                "method": "post",
+                "headers": [],
+                "timeout": "",
+                "useMtls": false,
+                "authPass": "",
+                "authUser": "",
+                "bodyType": "raw",
+                "contentType": "application/json",
+                "serializeUrl": false,
+                "shareCookies": false,
+                "parseResponse": false,
+                "followRedirect": true,
+                "useQuerystring": false,
+                "followAllRedirects": false,
+                "rejectUnauthorized": true
+              },
+              "filter": {
+                "name": "LinkedIn",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{8.`Desired platforms`}}",
+                      "b": "LinkedIn",
+                      "o": "text:contain:ci"
+                    }
+                  ]
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Start LinkedIn"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 39,
+              "module": "http:ActionSendData",
+              "version": 3,
+              "parameters": {
+                "handleErrors": true,
+                "useNewZLibDeCompress": true
+              },
+              "mapper": {
+                "ca": "",
+                "qs": [],
+                "url": "https://hook.make.com/<WEBHOOK_ID>",
+                "data": "{\n\"Instagram_url\": \"{{8.`Instagram URL `}}\",\n\"Folder_id\": \"{{23.id}}\",\n\"Creator_image_id\": \"{{26.id}}\",\n\"Creator_name\": \"{{8.`Company name`}}\",\n\"Sheet_id\": \"{{27.id}}\",\n\"Brand_style_id\": \"{{8.Brand_style_sheet_id}}\"\n}",
+                "gzip": true,
+                "method": "post",
+                "headers": [],
+                "timeout": "",
+                "useMtls": false,
+                "authPass": "",
+                "authUser": "",
+                "bodyType": "raw",
+                "contentType": "application/json",
+                "serializeUrl": false,
+                "shareCookies": false,
+                "parseResponse": false,
+                "followRedirect": true,
+                "useQuerystring": false,
+                "followAllRedirects": false,
+                "rejectUnauthorized": true
+              },
+              "filter": {
+                "name": "Instagram",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{8.`Desired platforms`}}",
+                      "b": "Instagram",
+                      "o": "text:contain:ci"
+                    }
+                  ]
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Start Instagram"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "instant": true,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "sequential": false,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": false
+    },
+    "designer": {
+      "orphans": []
+    },
+    "zone": "<zone>.make.com"
+  },
+  "_portfolio": {
+    "export": "full",
+    "schedule": {
+      "type": "immediately",
+      "maximum_runs_per_minute": null
+    },
+    "interface": null,
+    "note": "Sanitized export: connection IDs, webhook IDs, file IDs, emails, names and secrets replaced with placeholders. Re-create connections after import."
+  }
+}

@@ -1,0 +1,219 @@
+{
+  "name": "WER - Support staff absence check every 30 min (Sprout to Google Sheet)",
+  "flow": [
+    {
+      "id": 1,
+      "module": "google-bigquery:writeQuery",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Support staff absence check + stale-log check (BigQuery)"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "module": "google-sheets:makeAPICall",
+      "version": 2,
+      "parameters": {},
+      "mapper": {},
+      "filter": {
+        "name": "Any absences",
+        "conditions": [
+          [
+            {
+              "a": "{{first(map(1.mappableRows; \"n\"))}}",
+              "b": "0",
+              "o": "number:greater"
+            }
+          ]
+        ]
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Read Support's Master List (ID, supervisor, email, team) + week schedule (Supports Daily)"
+        }
+      }
+    },
+    {
+      "id": 9,
+      "module": "google-sheets:makeAPICall",
+      "version": 2,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Read Support Holidays tab"
+        }
+      }
+    },
+    {
+      "id": 7,
+      "module": "code:ExecuteCode",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Master-list filter + supervisor + holidays (holiday-duty fallback) + surge check"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "module": "builtin:BasicRouter",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      "routes": [
+        {
+          "flow": [
+            {
+              "id": 8,
+              "module": "google-sheets:makeAPICall",
+              "version": 2,
+              "parameters": {},
+              "mapper": {},
+              "filter": {
+                "name": "Normal run with absences",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{7.result.kept_n}}",
+                      "b": "0",
+                      "o": "number:greater"
+                    },
+                    {
+                      "a": "{{7.result.hold}}",
+                      "b": "false",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Find last filled row (Date / Employee ID)"
+                }
+              }
+            },
+            {
+              "id": 2,
+              "module": "google-sheets:makeAPICall",
+              "version": 2,
+              "parameters": {},
+              "mapper": {},
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Write absences at next row (Automated-WER - Support)"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 4,
+              "module": "google-sheets:makeAPICall",
+              "version": 2,
+              "parameters": {},
+              "mapper": {},
+              "filter": {
+                "name": "Surge, stale logs or unreadable master list",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{7.result.hold}}",
+                      "b": "true",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Circuit breaker: log alert"
+                }
+              }
+            },
+            {
+              "id": 5,
+              "module": "google-sheets:makeAPICall",
+              "version": 2,
+              "parameters": {},
+              "mapper": {},
+              "filter": {
+                "name": "Any absences",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{7.result.kept_n}}",
+                      "b": "0",
+                      "o": "number:greater"
+                    }
+                  ]
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Circuit breaker: hold absences for review"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "instant": false,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "sequential": false,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": false
+    },
+    "designer": {
+      "orphans": []
+    },
+    "zone": "<zone>.make.com"
+  },
+  "_portfolio": {
+    "export": "structure-only",
+    "schedule": {
+      "type": "indefinitely",
+      "interval": 1800
+    },
+    "interface": null,
+    "note": "Sanitized export: connection IDs, webhook IDs, file IDs, emails, names and secrets replaced with placeholders. Re-create connections after import. Module settings omitted; flow, routing, filters and module labels kept."
+  }
+}

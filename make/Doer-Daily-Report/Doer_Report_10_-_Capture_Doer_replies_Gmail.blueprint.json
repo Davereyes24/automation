@@ -1,0 +1,88 @@
+{
+  "name": "[Doer Report] 10 - Capture Doer replies (Gmail)",
+  "flow": [
+    {
+      "id": 1,
+      "module": "google-email:triggerWatchNewEmails",
+      "version": 4,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "New replies in the Doer Daily Report inbox"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "module": "google-bigquery:writeQuery",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "filter": {
+        "name": "Reply (Re:) to a follow-up or missed-report email",
+        "conditions": [
+          [
+            {
+              "a": "{{1.subject}}",
+              "b": "[ref FU-",
+              "o": "text:contain:ci"
+            },
+            {
+              "a": "{{trim(1.subject)}}",
+              "b": "re:",
+              "o": "text:startwith:ci"
+            }
+          ],
+          [
+            {
+              "a": "{{1.subject}}",
+              "b": "[ref MR-",
+              "o": "text:contain:ci"
+            },
+            {
+              "a": "{{trim(1.subject)}}",
+              "b": "re:",
+              "o": "text:startwith:ci"
+            }
+          ]
+        ]
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Save reply on the report or missed day"
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "instant": false,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "sequential": false,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": false
+    },
+    "designer": {
+      "orphans": []
+    },
+    "zone": "<zone>.make.com"
+  },
+  "_portfolio": {
+    "export": "structure-only",
+    "schedule": {
+      "type": "indefinitely",
+      "interval": 900
+    },
+    "interface": null,
+    "note": "Sanitized export: connection IDs, webhook IDs, file IDs, emails, names and secrets replaced with placeholders. Re-create connections after import. Module settings omitted; flow, routing, filters and module labels kept."
+  }
+}

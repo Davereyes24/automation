@@ -1,0 +1,371 @@
+{
+  "name": "Daily Report → Zoho Desk (DS) – monthly ticket per Doer",
+  "flow": [
+    {
+      "id": 1,
+      "module": "datastore:GetRecord",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Last processed submission"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "module": "http:ActionSendData",
+      "version": 3,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Form app: new Daily Report submissions"
+        }
+      }
+    },
+    {
+      "id": 4,
+      "module": "google-sheets:makeAPICall",
+      "version": 2,
+      "parameters": {},
+      "mapper": {},
+      "filter": {
+        "name": "Has new submissions",
+        "conditions": [
+          [
+            {
+              "a": "{{2.data.n}}",
+              "b": "0",
+              "o": "number:greater"
+            }
+          ]
+        ]
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Master List (Doer, DSL, Founder)"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "module": "zoho-desk:makeApiCall",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "DS agents"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "module": "code:ExecuteCode",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Build tickets + comments"
+        }
+      }
+    },
+    {
+      "id": 30,
+      "module": "builtin:BasicRouter",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      "routes": [
+        {
+          "flow": [
+            {
+              "id": 7,
+              "module": "datastore:AddRecord",
+              "version": 1,
+              "parameters": {},
+              "mapper": {},
+              "filter": {
+                "name": "Advance cursor",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{6.result.new_cursor}}",
+                      "o": "exist"
+                    }
+                  ]
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Save cursor"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 8,
+              "module": "builtin:BasicFeeder",
+              "version": 1,
+              "parameters": {},
+              "mapper": {},
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Each report"
+                }
+              }
+            },
+            {
+              "id": 9,
+              "module": "datastore:GetRecord",
+              "version": 1,
+              "parameters": {},
+              "mapper": {},
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Existing ticket?"
+                }
+              }
+            },
+            {
+              "id": 31,
+              "module": "builtin:BasicRouter",
+              "version": 1,
+              "parameters": {},
+              "mapper": {},
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0
+                }
+              },
+              "routes": [
+                {
+                  "flow": [
+                    {
+                      "id": 11,
+                      "module": "zoho-desk:makeApiCall",
+                      "version": 1,
+                      "parameters": {},
+                      "mapper": {},
+                      "filter": {
+                        "name": "No ticket yet",
+                        "conditions": [
+                          [
+                            {
+                              "a": "{{9.ticket_id}}",
+                              "o": "notexist"
+                            }
+                          ]
+                        ]
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Create monthly ticket (Closed)"
+                        }
+                      }
+                    },
+                    {
+                      "id": 12,
+                      "module": "zoho-desk:makeApiCall",
+                      "version": 1,
+                      "parameters": {},
+                      "mapper": {},
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Add report as private comment"
+                        }
+                      }
+                    },
+                    {
+                      "id": 13,
+                      "module": "datastore:AddRecord",
+                      "version": 1,
+                      "parameters": {},
+                      "mapper": {},
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Remember ticket"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "flow": [
+                    {
+                      "id": 32,
+                      "module": "builtin:BasicRouter",
+                      "version": 1,
+                      "parameters": {},
+                      "mapper": {},
+                      "filter": {
+                        "name": "Ticket exists",
+                        "conditions": [
+                          [
+                            {
+                              "a": "{{9.ticket_id}}",
+                              "o": "exist"
+                            }
+                          ]
+                        ]
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0
+                        }
+                      },
+                      "routes": [
+                        {
+                          "flow": [
+                            {
+                              "id": 14,
+                              "module": "zoho-desk:makeApiCall",
+                              "version": 1,
+                              "parameters": {},
+                              "mapper": {},
+                              "filter": {
+                                "name": "DSL changed",
+                                "conditions": [
+                                  [
+                                    {
+                                      "a": "{{8.agent_id}}",
+                                      "o": "exist"
+                                    },
+                                    {
+                                      "a": "{{8.agent_id}}",
+                                      "b": "{{9.owner_id}}",
+                                      "o": "text:notequal"
+                                    }
+                                  ]
+                                ]
+                              },
+                              "metadata": {
+                                "designer": {
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "Reassign to current DSL"
+                                }
+                              }
+                            },
+                            {
+                              "id": 15,
+                              "module": "zoho-desk:makeApiCall",
+                              "version": 1,
+                              "parameters": {},
+                              "mapper": {},
+                              "metadata": {
+                                "designer": {
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "Log DSL change"
+                                }
+                              }
+                            },
+                            {
+                              "id": 16,
+                              "module": "datastore:AddRecord",
+                              "version": 1,
+                              "parameters": {},
+                              "mapper": {},
+                              "metadata": {
+                                "designer": {
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "Update owner"
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "flow": [
+                            {
+                              "id": 17,
+                              "module": "zoho-desk:makeApiCall",
+                              "version": 1,
+                              "parameters": {},
+                              "mapper": {},
+                              "metadata": {
+                                "designer": {
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "Add report as private comment"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "instant": false,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "sequential": false,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": false
+    },
+    "designer": {
+      "orphans": []
+    },
+    "zone": "<zone>.make.com"
+  },
+  "_portfolio": {
+    "export": "structure-only",
+    "schedule": {
+      "type": "indefinitely",
+      "interval": 900
+    },
+    "interface": null,
+    "note": "Sanitized export: connection IDs, webhook IDs, file IDs, emails, names and secrets replaced with placeholders. Re-create connections after import. Module settings omitted; flow, routing, filters and module labels kept."
+  }
+}

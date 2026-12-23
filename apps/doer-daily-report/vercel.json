@@ -1,0 +1,81 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "outputDirectory": "public",
+  "functions": {
+    "api/submit.js": {
+      "maxDuration": 15
+    },
+    "api/config.js": {
+      "maxDuration": 10
+    },
+    "api/sync-bigquery.js": {
+      "maxDuration": 300
+    },
+    "api/summaries-plan.js": {
+      "maxDuration": 120
+    },
+    "api/summaries-work.js": {
+      "maxDuration": 300
+    },
+    "api/summaries.js": {
+      "maxDuration": 20
+    },
+    "api/mood.js": {
+      "maxDuration": 90
+    },
+    "api/mood-work.js": {
+      "maxDuration": 300
+    },
+    "api/session.js": {
+      "maxDuration": 15
+    }
+  },
+  "crons": [
+    {
+      "path": "/api/sync-bigquery",
+      "schedule": "0 * * * *"
+    },
+    {
+      "path": "/api/summaries-plan",
+      "schedule": "5 22 * * *"
+    },
+    {
+      "path": "/api/summaries-work",
+      "schedule": "*/5 * * * *"
+    },
+    {
+      "path": "/api/mood-work",
+      "schedule": "20 * * * *"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "same-origin"
+        }
+      ]
+    },
+    {
+      "source": "/summaries(.html)?",
+      "headers": [
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/summaries",
+      "destination": "/summaries.html"
+    }
+  ]
+}

@@ -1,0 +1,1518 @@
+{
+  "name": "[HR Disciplinary] 0 - Dashboard API (NTE Review Desk)",
+  "flow": [
+    {
+      "id": 1,
+      "module": "gateway:CustomWebHook",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Dashboard request"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "module": "code:ExecuteCode",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Validate request + build sheet update"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "module": "builtin:BasicRouter",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Route by action"
+        }
+      },
+      "routes": [
+        {
+          "flow": [
+            {
+              "id": 10,
+              "module": "google-sheets:makeAPICall",
+              "version": 2,
+              "parameters": {},
+              "mapper": {},
+              "filter": {
+                "name": "list",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{2.result.action}}",
+                      "b": "list",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Read Drafts tab (incl. Phase 2, NOD, attachment check, NOD offenses, send log)"
+                }
+              }
+            },
+            {
+              "id": 13,
+              "module": "google-sheets:makeAPICall",
+              "version": 2,
+              "parameters": {},
+              "mapper": {},
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Read DC catalog tab (chart tick boxes, sections)"
+                }
+              }
+            },
+            {
+              "id": 14,
+              "module": "google-sheets:makeAPICall",
+              "version": 2,
+              "parameters": {},
+              "mapper": {},
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Read Settings tab (SLA days)"
+                }
+              }
+            },
+            {
+              "id": 15,
+              "module": "google-sheets:makeAPICall",
+              "version": 2,
+              "parameters": {},
+              "mapper": {},
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Read NTE templates tab (template picker list)"
+                }
+              }
+            },
+            {
+              "id": 11,
+              "module": "code:ExecuteCode",
+              "version": 1,
+              "parameters": {},
+              "mapper": {},
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Rows to JSON cases (+ 2-widget pipeline IR-NTE / NTE-NOD, reporting, NOD rules check, dcCatalog, templates)"
+                }
+              }
+            },
+            {
+              "id": 12,
+              "module": "gateway:WebhookRespond",
+              "version": 1,
+              "parameters": {},
+              "mapper": {},
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Return cases"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 20,
+              "module": "google-sheets:makeAPICall",
+              "version": 2,
+              "parameters": {},
+              "mapper": {},
+              "filter": {
+                "name": "sheet-write actions (valid row)",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{2.result.action}}",
+                      "b": "save",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{2.result.valid}}",
+                      "b": "yes",
+                      "o": "text:equal"
+                    }
+                  ],
+                  [
+                    {
+                      "a": "{{2.result.action}}",
+                      "b": "approve",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{2.result.valid}}",
+                      "b": "yes",
+                      "o": "text:equal"
+                    }
+                  ],
+                  [
+                    {
+                      "a": "{{2.result.action}}",
+                      "b": "decision",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{2.result.valid}}",
+                      "b": "yes",
+                      "o": "text:equal"
+                    }
+                  ],
+                  [
+                    {
+                      "a": "{{2.result.action}}",
+                      "b": "save_nod",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{2.result.valid}}",
+                      "b": "yes",
+                      "o": "text:equal"
+                    }
+                  ],
+                  [
+                    {
+                      "a": "{{2.result.action}}",
+                      "b": "regenerate_nod",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{2.result.valid}}",
+                      "b": "yes",
+                      "o": "text:equal"
+                    }
+                  ],
+                  [
+                    {
+                      "a": "{{2.result.action}}",
+                      "b": "approve_nod",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{2.result.valid}}",
+                      "b": "yes",
+                      "o": "text:equal"
+                    }
+                  ],
+                  [
+                    {
+                      "a": "{{2.result.action}}",
+                      "b": "clear_forward",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{2.result.valid}}",
+                      "b": "yes",
+                      "o": "text:equal"
+                    }
+                  ],
+                  [
+                    {
+                      "a": "{{2.result.action}}",
+                      "b": "tag",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{2.result.valid}}",
+                      "b": "yes",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Write edits / approval / HR decision / NOD edits to Drafts row"
+                }
+              }
+            },
+            {
+              "id": 21,
+              "module": "gateway:WebhookRespond",
+              "version": 1,
+              "parameters": {},
+              "mapper": {},
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Confirm write"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 30,
+              "module": "scenario-service:CallSubscenario",
+              "version": 2,
+              "parameters": {},
+              "mapper": {},
+              "filter": {
+                "name": "regenerate (form row given)",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{2.result.action}}",
+                      "b": "regenerate",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{1.formRow}}",
+                      "b": "1",
+                      "o": "number:greater"
+                    }
+                  ]
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Re-run IR to NTE draft for this IR (with HR redraft notes + optional template pick; overwrites the case's row)"
+                }
+              },
+              "onerror": [
+                {
+                  "id": 32,
+                  "module": "gateway:WebhookRespond",
+                  "version": 1,
+                  "parameters": {},
+                  "mapper": {},
+                  "metadata": {
+                    "designer": {
+                      "x": 0,
+                      "y": 0,
+                      "name": "Busy: S1 already running - tell the app to retry"
+                    }
+                  }
+                },
+                {
+                  "id": 33,
+                  "module": "builtin:Ignore",
+                  "version": 1,
+                  "parameters": {},
+                  "mapper": {},
+                  "metadata": {
+                    "designer": {
+                      "x": 0,
+                      "y": 0
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": 31,
+              "module": "gateway:WebhookRespond",
+              "version": 1,
+              "parameters": {},
+              "mapper": {},
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Confirm regenerate queued"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 50,
+              "module": "google-sheets:makeAPICall",
+              "version": 2,
+              "parameters": {},
+              "mapper": {},
+              "filter": {
+                "name": "send (valid row)",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{2.result.action}}",
+                      "b": "send",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{2.result.valid}}",
+                      "b": "yes",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Read approved Drafts row"
+                }
+              }
+            },
+            {
+              "id": 57,
+              "module": "google-sheets:makeAPICall",
+              "version": 2,
+              "parameters": {},
+              "mapper": {},
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Read Signatures tab"
+                }
+              }
+            },
+            {
+              "id": 58,
+              "module": "google-sheets:makeAPICall",
+              "version": 2,
+              "parameters": {},
+              "mapper": {},
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Read Email templates tab"
+                }
+              }
+            },
+            {
+              "id": 76,
+              "module": "google-sheets:makeAPICall",
+              "version": 2,
+              "parameters": {},
+              "mapper": {},
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Read Settings tab (Test mode switch)"
+                }
+              }
+            },
+            {
+              "id": 78,
+              "module": "google-sheets:makeAPICall",
+              "version": 2,
+              "parameters": {},
+              "mapper": {},
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Read DC catalog (section header rows)"
+                }
+              }
+            },
+            {
+              "id": 51,
+              "module": "code:ExecuteCode",
+              "version": 1,
+              "parameters": {},
+              "mapper": {},
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Build NTE cover email + signature + PDF content (TEST MODE: to tester only; blocked on RULES CHECK FAIL or blank IR)"
+                }
+              }
+            },
+            {
+              "id": 52,
+              "module": "builtin:BasicRouter",
+              "version": 1,
+              "parameters": {},
+              "mapper": {},
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Approved?"
+                }
+              },
+              "routes": [
+                {
+                  "flow": [
+                    {
+                      "id": 59,
+                      "module": "google-docs:createADocument",
+                      "version": 1,
+                      "parameters": {},
+                      "mapper": {},
+                      "filter": {
+                        "name": "approved, ready to send",
+                        "conditions": [
+                          [
+                            {
+                              "a": "{{51.result.ok}}",
+                              "b": "yes",
+                              "o": "text:equal"
+                            }
+                          ]
+                        ]
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Create NTE Google Doc from the approved draft (internal, only for the PDF)"
+                        }
+                      }
+                    },
+                    {
+                      "id": 72,
+                      "module": "google-drive:getAFile",
+                      "version": 4,
+                      "parameters": {},
+                      "mapper": {},
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Download it as PDF"
+                        }
+                      }
+                    },
+                    {
+                      "id": 53,
+                      "module": "google-email:sendAnEmail",
+                      "version": 4,
+                      "parameters": {},
+                      "mapper": {},
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Send NTE cover email + PDF from HR mailbox (hr-mailbox@)"
+                        }
+                      }
+                    },
+                    {
+                      "id": 55,
+                      "module": "gateway:WebhookRespond",
+                      "version": 1,
+                      "parameters": {},
+                      "mapper": {},
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Confirm sent"
+                        }
+                      }
+                    },
+                    {
+                      "id": 73,
+                      "module": "google-sheets:makeAPICall",
+                      "version": 2,
+                      "parameters": {},
+                      "mapper": {},
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Log send (col AY, used for SLA)"
+                        }
+                      }
+                    },
+                    {
+                      "id": 54,
+                      "module": "google-sheets:makeAPICall",
+                      "version": 2,
+                      "parameters": {},
+                      "mapper": {},
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Mark row Sent (TEST-tagged in test mode)"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "flow": [
+                    {
+                      "id": 56,
+                      "module": "gateway:WebhookRespond",
+                      "version": 1,
+                      "parameters": {},
+                      "mapper": {},
+                      "filter": {
+                        "name": "not sendable",
+                        "conditions": [
+                          [
+                            {
+                              "a": "{{51.result.ok}}",
+                              "b": "no",
+                              "o": "text:equal"
+                            }
+                          ]
+                        ]
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Refuse: not approved / rules check FAIL or pending / no email"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 60,
+              "module": "google-sheets:makeAPICall",
+              "version": 2,
+              "parameters": {},
+              "mapper": {},
+              "filter": {
+                "name": "send_nod (valid row)",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{2.result.action}}",
+                      "b": "send_nod",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{2.result.valid}}",
+                      "b": "yes",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Read approved NOD row"
+                }
+              }
+            },
+            {
+              "id": 74,
+              "module": "google-sheets:makeAPICall",
+              "version": 2,
+              "parameters": {},
+              "mapper": {},
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Read Signatures tab"
+                }
+              }
+            },
+            {
+              "id": 75,
+              "module": "google-sheets:makeAPICall",
+              "version": 2,
+              "parameters": {},
+              "mapper": {},
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Read Email templates tab"
+                }
+              }
+            },
+            {
+              "id": 77,
+              "module": "google-sheets:makeAPICall",
+              "version": 2,
+              "parameters": {},
+              "mapper": {},
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Read Settings tab (Test mode switch)"
+                }
+              }
+            },
+            {
+              "id": 79,
+              "module": "google-sheets:makeAPICall",
+              "version": 2,
+              "parameters": {},
+              "mapper": {},
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Read DC catalog (section header rows)"
+                }
+              }
+            },
+            {
+              "id": 61,
+              "module": "code:ExecuteCode",
+              "version": 1,
+              "parameters": {},
+              "mapper": {},
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Check NOD approved + NOD rules check + hearing recorded + render HTML + cover email + signature"
+                }
+              }
+            },
+            {
+              "id": 62,
+              "module": "builtin:BasicRouter",
+              "version": 1,
+              "parameters": {},
+              "mapper": {},
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "NOD approved?"
+                }
+              },
+              "routes": [
+                {
+                  "flow": [
+                    {
+                      "id": 63,
+                      "module": "google-docs:createADocument",
+                      "version": 1,
+                      "parameters": {},
+                      "mapper": {},
+                      "filter": {
+                        "name": "approved NOD, ready to send",
+                        "conditions": [
+                          [
+                            {
+                              "a": "{{61.result.ok}}",
+                              "b": "yes",
+                              "o": "text:equal"
+                            }
+                          ]
+                        ]
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Create NOD Google Doc (internal, only for the PDF)"
+                        }
+                      }
+                    },
+                    {
+                      "id": 71,
+                      "module": "google-drive:getAFile",
+                      "version": 4,
+                      "parameters": {},
+                      "mapper": {},
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Download NOD Doc as PDF"
+                        }
+                      }
+                    },
+                    {
+                      "id": 64,
+                      "module": "google-email:makeAnApiCall",
+                      "version": 4,
+                      "parameters": {},
+                      "mapper": {},
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Find the NTE thread in hr-mailbox@"
+                        }
+                      }
+                    },
+                    {
+                      "id": 65,
+                      "module": "google-email:makeAnApiCall",
+                      "version": 4,
+                      "parameters": {},
+                      "mapper": {},
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Get its Message-ID + subject"
+                        }
+                      }
+                    },
+                    {
+                      "id": 66,
+                      "module": "code:ExecuteCode",
+                      "version": 1,
+                      "parameters": {},
+                      "mapper": {},
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Build NOD cover reply + PDF attachment in the NTE thread (TEST MODE: to tester only) + sheet log"
+                        }
+                      }
+                    },
+                    {
+                      "id": 67,
+                      "module": "google-email:makeAnApiCall",
+                      "version": 4,
+                      "parameters": {},
+                      "mapper": {},
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Send NOD from hr-mailbox@ in the NTE thread"
+                        }
+                      }
+                    },
+                    {
+                      "id": 68,
+                      "module": "google-sheets:makeAPICall",
+                      "version": 2,
+                      "parameters": {},
+                      "mapper": {},
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Write NOD log + status"
+                        }
+                      }
+                    },
+                    {
+                      "id": 69,
+                      "module": "gateway:WebhookRespond",
+                      "version": 1,
+                      "parameters": {},
+                      "mapper": {},
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Confirm NOD sent"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "flow": [
+                    {
+                      "id": 70,
+                      "module": "gateway:WebhookRespond",
+                      "version": 1,
+                      "parameters": {},
+                      "mapper": {},
+                      "filter": {
+                        "name": "not sendable",
+                        "conditions": [
+                          [
+                            {
+                              "a": "{{61.result.ok}}",
+                              "b": "no",
+                              "o": "text:equal"
+                            }
+                          ]
+                        ]
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Refuse: NOD not approved / placeholders left / NOD rules check FAIL / hearing not recorded"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 80,
+              "module": "google-sheets:makeAPICall",
+              "version": 2,
+              "parameters": {},
+              "mapper": {},
+              "filter": {
+                "name": "set_nte_offenses / set_nod_offenses (valid row)",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{2.result.action}}",
+                      "b": "set_nte_offenses",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{2.result.valid}}",
+                      "b": "yes",
+                      "o": "text:equal"
+                    }
+                  ],
+                  [
+                    {
+                      "a": "{{2.result.action}}",
+                      "b": "set_nod_offenses",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{2.result.valid}}",
+                      "b": "yes",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Read the case row"
+                }
+              }
+            },
+            {
+              "id": 81,
+              "module": "google-sheets:makeAPICall",
+              "version": 2,
+              "parameters": {},
+              "mapper": {},
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Read DC catalog tab"
+                }
+              }
+            },
+            {
+              "id": 82,
+              "module": "code:ExecuteCode",
+              "version": 1,
+              "parameters": {},
+              "mapper": {},
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Chart edits: NTE rows from DC V4.0 / NOD remove-only check"
+                }
+              }
+            },
+            {
+              "id": 83,
+              "module": "builtin:BasicRouter",
+              "version": 1,
+              "parameters": {},
+              "mapper": {},
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Allowed?"
+                }
+              },
+              "routes": [
+                {
+                  "flow": [
+                    {
+                      "id": 84,
+                      "module": "google-sheets:makeAPICall",
+                      "version": 2,
+                      "parameters": {},
+                      "mapper": {},
+                      "filter": {
+                        "name": "ok",
+                        "conditions": [
+                          [
+                            {
+                              "a": "{{82.result.ok}}",
+                              "b": "yes",
+                              "o": "text:equal"
+                            }
+                          ]
+                        ]
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Write chart / NOD offenses to Drafts row"
+                        }
+                      }
+                    },
+                    {
+                      "id": 85,
+                      "module": "gateway:WebhookRespond",
+                      "version": 1,
+                      "parameters": {},
+                      "mapper": {},
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Confirm chart edit"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "flow": [
+                    {
+                      "id": 86,
+                      "module": "gateway:WebhookRespond",
+                      "version": 1,
+                      "parameters": {},
+                      "mapper": {},
+                      "filter": {
+                        "name": "refused",
+                        "conditions": [
+                          [
+                            {
+                              "a": "{{82.result.ok}}",
+                              "b": "no",
+                              "o": "text:equal"
+                            }
+                          ]
+                        ]
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Refuse: adds to NOD / not in DC / already sent"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 90,
+              "module": "google-sheets:makeAPICall",
+              "version": 2,
+              "parameters": {},
+              "mapper": {},
+              "filter": {
+                "name": "forward (valid row)",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{2.result.action}}",
+                      "b": "forward",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{2.result.valid}}",
+                      "b": "yes",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Read the case row"
+                }
+              }
+            },
+            {
+              "id": 91,
+              "module": "google-sheets:makeAPICall",
+              "version": 2,
+              "parameters": {},
+              "mapper": {},
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Read Forward contacts tab"
+                }
+              }
+            },
+            {
+              "id": 92,
+              "module": "google-sheets:makeAPICall",
+              "version": 2,
+              "parameters": {},
+              "mapper": {},
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Read Settings tab (Test mode switch)"
+                }
+              }
+            },
+            {
+              "id": 93,
+              "module": "code:ExecuteCode",
+              "version": 1,
+              "parameters": {},
+              "mapper": {},
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Forward to stakeholder: check + build email (TEST MODE: to tester only) + sheet update"
+                }
+              }
+            },
+            {
+              "id": 94,
+              "module": "builtin:BasicRouter",
+              "version": 1,
+              "parameters": {},
+              "mapper": {},
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Ready to forward?"
+                }
+              },
+              "routes": [
+                {
+                  "flow": [
+                    {
+                      "id": 95,
+                      "module": "google-email:sendAnEmail",
+                      "version": 4,
+                      "parameters": {},
+                      "mapper": {},
+                      "filter": {
+                        "name": "ok",
+                        "conditions": [
+                          [
+                            {
+                              "a": "{{93.result.ok}}",
+                              "b": "yes",
+                              "o": "text:equal"
+                            }
+                          ]
+                        ]
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Email the stakeholder from hr-mailbox@"
+                        }
+                      }
+                    },
+                    {
+                      "id": 96,
+                      "module": "google-sheets:makeAPICall",
+                      "version": 2,
+                      "parameters": {},
+                      "mapper": {},
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Mark case Pending with stakeholder + log"
+                        }
+                      }
+                    },
+                    {
+                      "id": 97,
+                      "module": "gateway:WebhookRespond",
+                      "version": 1,
+                      "parameters": {},
+                      "mapper": {},
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Confirm forwarded"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "flow": [
+                    {
+                      "id": 98,
+                      "module": "gateway:WebhookRespond",
+                      "version": 1,
+                      "parameters": {},
+                      "mapper": {},
+                      "filter": {
+                        "name": "refused",
+                        "conditions": [
+                          [
+                            {
+                              "a": "{{93.result.ok}}",
+                              "b": "no",
+                              "o": "text:equal"
+                            }
+                          ]
+                        ]
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Refuse: missing stakeholder / email / message, or case closed"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 40,
+              "module": "gateway:WebhookRespond",
+              "version": 1,
+              "parameters": {},
+              "mapper": {},
+              "filter": {
+                "name": "anything else",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{2.result.action}}",
+                      "b": "list",
+                      "o": "text:notequal"
+                    },
+                    {
+                      "a": "{{2.result.action}}",
+                      "b": "save",
+                      "o": "text:notequal"
+                    },
+                    {
+                      "a": "{{2.result.action}}",
+                      "b": "approve",
+                      "o": "text:notequal"
+                    },
+                    {
+                      "a": "{{2.result.action}}",
+                      "b": "regenerate",
+                      "o": "text:notequal"
+                    },
+                    {
+                      "a": "{{2.result.action}}",
+                      "b": "send",
+                      "o": "text:notequal"
+                    },
+                    {
+                      "a": "{{2.result.action}}",
+                      "b": "decision",
+                      "o": "text:notequal"
+                    },
+                    {
+                      "a": "{{2.result.action}}",
+                      "b": "save_nod",
+                      "o": "text:notequal"
+                    },
+                    {
+                      "a": "{{2.result.action}}",
+                      "b": "regenerate_nod",
+                      "o": "text:notequal"
+                    },
+                    {
+                      "a": "{{2.result.action}}",
+                      "b": "approve_nod",
+                      "o": "text:notequal"
+                    },
+                    {
+                      "a": "{{2.result.action}}",
+                      "b": "send_nod",
+                      "o": "text:notequal"
+                    },
+                    {
+                      "a": "{{2.result.action}}",
+                      "b": "set_nte_offenses",
+                      "o": "text:notequal"
+                    },
+                    {
+                      "a": "{{2.result.action}}",
+                      "b": "set_nod_offenses",
+                      "o": "text:notequal"
+                    },
+                    {
+                      "a": "{{2.result.action}}",
+                      "b": "forward",
+                      "o": "text:notequal"
+                    },
+                    {
+                      "a": "{{2.result.action}}",
+                      "b": "clear_forward",
+                      "o": "text:notequal"
+                    },
+                    {
+                      "a": "{{2.result.action}}",
+                      "b": "tag",
+                      "o": "text:notequal"
+                    }
+                  ],
+                  [
+                    {
+                      "a": "{{2.result.action}}",
+                      "b": "save",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{2.result.valid}}",
+                      "b": "no",
+                      "o": "text:equal"
+                    }
+                  ],
+                  [
+                    {
+                      "a": "{{2.result.action}}",
+                      "b": "approve",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{2.result.valid}}",
+                      "b": "no",
+                      "o": "text:equal"
+                    }
+                  ],
+                  [
+                    {
+                      "a": "{{2.result.action}}",
+                      "b": "send",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{2.result.valid}}",
+                      "b": "no",
+                      "o": "text:equal"
+                    }
+                  ],
+                  [
+                    {
+                      "a": "{{2.result.action}}",
+                      "b": "decision",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{2.result.valid}}",
+                      "b": "no",
+                      "o": "text:equal"
+                    }
+                  ],
+                  [
+                    {
+                      "a": "{{2.result.action}}",
+                      "b": "save_nod",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{2.result.valid}}",
+                      "b": "no",
+                      "o": "text:equal"
+                    }
+                  ],
+                  [
+                    {
+                      "a": "{{2.result.action}}",
+                      "b": "regenerate_nod",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{2.result.valid}}",
+                      "b": "no",
+                      "o": "text:equal"
+                    }
+                  ],
+                  [
+                    {
+                      "a": "{{2.result.action}}",
+                      "b": "approve_nod",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{2.result.valid}}",
+                      "b": "no",
+                      "o": "text:equal"
+                    }
+                  ],
+                  [
+                    {
+                      "a": "{{2.result.action}}",
+                      "b": "send_nod",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{2.result.valid}}",
+                      "b": "no",
+                      "o": "text:equal"
+                    }
+                  ],
+                  [
+                    {
+                      "a": "{{2.result.action}}",
+                      "b": "set_nte_offenses",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{2.result.valid}}",
+                      "b": "no",
+                      "o": "text:equal"
+                    }
+                  ],
+                  [
+                    {
+                      "a": "{{2.result.action}}",
+                      "b": "set_nod_offenses",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{2.result.valid}}",
+                      "b": "no",
+                      "o": "text:equal"
+                    }
+                  ],
+                  [
+                    {
+                      "a": "{{2.result.action}}",
+                      "b": "forward",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{2.result.valid}}",
+                      "b": "no",
+                      "o": "text:equal"
+                    }
+                  ],
+                  [
+                    {
+                      "a": "{{2.result.action}}",
+                      "b": "clear_forward",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{2.result.valid}}",
+                      "b": "no",
+                      "o": "text:equal"
+                    }
+                  ],
+                  [
+                    {
+                      "a": "{{2.result.action}}",
+                      "b": "tag",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{2.result.valid}}",
+                      "b": "no",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Reject bad request"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "instant": true,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "sequential": false,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": false
+    },
+    "designer": {
+      "orphans": []
+    },
+    "zone": "<zone>.make.com"
+  },
+  "_portfolio": {
+    "export": "structure-only",
+    "schedule": {
+      "type": "immediately",
+      "maximum_runs_per_minute": 100
+    },
+    "interface": null,
+    "note": "Sanitized export: connection IDs, webhook IDs, file IDs, emails, names and secrets replaced with placeholders. Re-create connections after import. Module settings omitted; flow, routing, filters and module labels kept."
+  }
+}

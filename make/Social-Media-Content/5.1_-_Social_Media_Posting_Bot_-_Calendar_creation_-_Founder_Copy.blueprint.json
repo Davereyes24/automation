@@ -1,0 +1,515 @@
+{
+  "name": "[5.1 - Social Media Posting Bot] - Calendar creation - Founder Copy",
+  "flow": [
+    {
+      "id": 4,
+      "module": "gateway:CustomWebHook",
+      "version": 1,
+      "parameters": {
+        "hook": null,
+        "maxResults": 1
+      },
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 5,
+      "module": "google-drive:getAFolderPathForAnId",
+      "version": 4,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "file": "{{4.Sheet_id}}",
+        "select": "map",
+        "select1": "file"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 7,
+      "module": "google-drive:searchForFilesFolders",
+      "version": 4,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "limit": "1",
+        "select": "list",
+        "folderId": "<GOOGLE_FILE_ID>",
+        "retrieve": "folder",
+        "destination": "share"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 30,
+      "module": "builtin:BasicFeeder",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "array": "{{7.id}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 28,
+      "module": "google-drive:searchForFilesFolders",
+      "version": 4,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "limit": "1",
+        "select": "list",
+        "folderId": "{{30.value}}",
+        "retrieve": "folder",
+        "destination": "share"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 31,
+      "module": "builtin:BasicAggregator",
+      "version": 1,
+      "parameters": {
+        "feeder": 30
+      },
+      "mapper": {
+        "id": "{{28.id}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 27,
+      "module": "builtin:BasicFeeder",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "array": "{{31.array[].id}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 24,
+      "module": "util:FunctionSleep",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "duration": "5"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 8,
+      "module": "google-drive:copyAFile",
+      "version": 4,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "file": "{{4.Sheet_id}}",
+        "name": "Founder Copy",
+        "select": "map",
+        "folderId": "{{27.value}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 25,
+      "module": "builtin:BasicAggregator",
+      "version": 1,
+      "parameters": {
+        "feeder": 8
+      },
+      "mapper": {
+        "id": "{{8.id}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 10,
+      "module": "google-sheets:listSheets",
+      "version": 2,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "select": "map",
+        "spreadsheetId": "{{25.array[].id}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 12,
+      "module": "builtin:BasicAggregator",
+      "version": 1,
+      "parameters": {
+        "feeder": 10
+      },
+      "mapper": {
+        "sheetId": "{{10.sheetId}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 13,
+      "module": "google-sheets:addSheet",
+      "version": 2,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "select": "map",
+        "properties": {
+          "title": "Research"
+        },
+        "spreadsheetId": "{{25.array[].id}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 14,
+      "module": "google-sheets:getCell",
+      "version": 2,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "cell": "H34",
+        "select": "map",
+        "sheetId": "Business research Facebook",
+        "spreadsheetId": "{{25.array[].id}}",
+        "valueRenderOption": "FORMATTED_VALUE",
+        "dateTimeRenderOption": "FORMATTED_STRING"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      "onerror": [
+        {
+          "id": 32,
+          "module": "builtin:Break",
+          "version": 1,
+          "parameters": {},
+          "mapper": {
+            "count": "3",
+            "retry": true,
+            "interval": "15"
+          },
+          "metadata": {
+            "designer": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "module": "google-sheets:getSheetContent",
+      "version": 2,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "range": "H33:H34",
+        "select": "map",
+        "sheetId": "Business research Facebook",
+        "spreadsheetId": "{{13.spreadsheetId}}",
+        "includesHeaders": false,
+        "valueRenderOption": "FORMATTED_VALUE",
+        "dateTimeRenderOption": "FORMATTED_STRING"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 20,
+      "module": "builtin:BasicAggregator",
+      "version": 1,
+      "parameters": {
+        "feeder": 18
+      },
+      "mapper": {
+        "0": "{{18.`0`}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 19,
+      "module": "google-sheets:getSheetContent",
+      "version": 2,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "range": "E26:E27",
+        "select": "map",
+        "sheetId": "Competitors research Facebook",
+        "spreadsheetId": "{{13.spreadsheetId}}",
+        "includesHeaders": false,
+        "valueRenderOption": "FORMATTED_VALUE",
+        "dateTimeRenderOption": "FORMATTED_STRING"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 21,
+      "module": "builtin:BasicAggregator",
+      "version": 1,
+      "parameters": {
+        "feeder": 19
+      },
+      "mapper": {
+        "0": "{{19.`0`}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 17,
+      "module": "google-sheets:getSheetContent",
+      "version": 2,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "range": "A1:B7",
+        "select": "map",
+        "sheetId": "Trend research Facebook",
+        "spreadsheetId": "{{13.spreadsheetId}}",
+        "includesHeaders": false,
+        "valueRenderOption": "FORMATTED_VALUE",
+        "dateTimeRenderOption": "FORMATTED_STRING"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 22,
+      "module": "builtin:BasicAggregator",
+      "version": 1,
+      "parameters": {
+        "feeder": 17
+      },
+      "mapper": {
+        "0": "{{17.`0`}}",
+        "1": "{{17.`1`}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 23,
+      "module": "google-sheets:updateMultipleRows",
+      "version": 2,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "rows": [
+          {
+            "values": [
+              "{{20.array[1].`0`}}"
+            ]
+          },
+          {
+            "values": [
+              "{{20.array[2].`0`}}"
+            ]
+          },
+          {},
+          {},
+          {},
+          {
+            "values": [
+              "{{21.array[1].`0`}}"
+            ]
+          },
+          {
+            "values": [
+              "{{21.array[2].`0`}}"
+            ]
+          },
+          {},
+          {},
+          {},
+          {
+            "values": [
+              "{{22.array[1].`0`}}",
+              "{{22.array[1].`1`}}"
+            ]
+          },
+          {
+            "values": [
+              "{{22.array[2].`0`}}",
+              "{{22.array[2].`1`}}"
+            ]
+          },
+          {
+            "values": [
+              "{{22.array[3].`0`}}",
+              "{{22.array[3].`1`}}"
+            ]
+          },
+          {
+            "values": [
+              "{{22.array[4].`0`}}",
+              "{{22.array[4].`1`}}"
+            ]
+          },
+          {
+            "values": [
+              "{{22.array[5].`0`}}",
+              "{{22.array[5].`1`}}"
+            ]
+          },
+          {
+            "values": [
+              "{{22.array[6].`0`}}",
+              "{{22.array[6].`1`}}"
+            ]
+          },
+          {
+            "values": [
+              "{{22.array[7].`0`}}",
+              "{{22.array[7].`1`}}"
+            ]
+          }
+        ],
+        "range": "A3:B20",
+        "sheetId": "Research",
+        "spreadsheetId": "{{25.array[].id}}",
+        "valueInputOption": "USER_ENTERED"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "instant": true,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "sequential": false,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": false
+    },
+    "designer": {
+      "orphans": []
+    },
+    "zone": "<zone>.make.com"
+  },
+  "_portfolio": {
+    "export": "full",
+    "schedule": {
+      "type": "immediately",
+      "maximum_runs_per_minute": null
+    },
+    "interface": null,
+    "note": "Sanitized export: connection IDs, webhook IDs, file IDs, emails, names and secrets replaced with placeholders. Re-create connections after import."
+  }
+}

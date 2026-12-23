@@ -1,0 +1,314 @@
+{
+  "name": "Weekly Rematch Report Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "<GOOGLE_FILE_ID>",
+          "mode": "list",
+          "cachedResultName": "Weekly Rematch Request Count",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/<GOOGLE_FILE_ID>/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 457344979,
+          "mode": "list",
+          "cachedResultName": "Sample",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/<GOOGLE_FILE_ID>/edit#gid=457344979"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Request Date": "={{ $json['Request date'] }}",
+            "Founder Name": "={{ $json['Founder Name'] }}",
+            "Founder Type": "={{ $json['Founder Type'] }}",
+            "Founder Shift": "={{ $json['Founder Shift Type'] }}",
+            "Request Status": "={{ $json['Request Status'] }}",
+            "Reason for rematch": "={{ $json['Reason for Rematch'] }}",
+            "BB Sent Date": "={{ $json['BB Sent Date'] }}",
+            "Matched Date": "={{ $json['Matched Date'] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Weeknum - Created At",
+              "displayName": "Weeknum - Created At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Weeknum - Updated BB Sent",
+              "displayName": "Weeknum - Updated BB Sent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Weeknum - Matched",
+              "displayName": "Weeknum - Matched",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Request Date",
+              "displayName": "Request Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Founder Name",
+              "displayName": "Founder Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Founder Type",
+              "displayName": "Founder Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Founder Shift",
+              "displayName": "Founder Shift",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Request Status",
+              "displayName": "Request Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Reason for rematch",
+              "displayName": "Reason for rematch",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "BB Sent Date",
+              "displayName": "BB Sent Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Matched Date",
+              "displayName": "Matched Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "useAppend": true
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        320,
+        -192
+      ],
+      "id": "be331dff-ad4d-4557-9b25-ae5d747b1f11",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "6l4D32lU9fYtBVUG",
+          "name": "Drew for Allocation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "32ef0d5d-cb97-4fc8-8fae-68b73458bc61",
+              "name": "json",
+              "value": "={{ $json.body }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -288,
+        -192
+      ],
+      "id": "820d890e-f293-4137-b6dc-265c3a4c8aff",
+      "name": "Set"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "json.requests",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        64,
+        -192
+      ],
+      "id": "20b1f35b-8416-48bb-b217-958972f9a8a0",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "d92cdba4-c3e3-4639-bab1-d6c08661029b",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -768,
+        -192
+      ],
+      "id": "5eba938e-7e37-46ff-a4c0-66045106465e",
+      "name": "Webhook",
+      "webhookId": "d92cdba4-c3e3-4639-bab1-d6c08661029b"
+    },
+    {
+      "parameters": {
+        "operation": "clear",
+        "documentId": {
+          "__rl": true,
+          "value": "<GOOGLE_FILE_ID>",
+          "mode": "list",
+          "cachedResultName": "Weekly Rematch Request Count",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/<GOOGLE_FILE_ID>/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 457344979,
+          "mode": "list",
+          "cachedResultName": "Sample",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/<GOOGLE_FILE_ID>/edit#gid=457344979"
+        },
+        "clear": "specificRange",
+        "range": "D2:K"
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -544,
+        -192
+      ],
+      "id": "01181540-ab5f-4609-a092-28ed1beeb10f",
+      "name": "Clear sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "6l4D32lU9fYtBVUG",
+          "name": "Drew for Allocation"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Set": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Clear sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clear sheet": {
+      "main": [
+        [
+          {
+            "node": "Set",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "staticData": null,
+  "pinData": {},
+  "triggerCount": 1,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

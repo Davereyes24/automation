@@ -1,0 +1,711 @@
+{
+  "name": "[HR Disciplinary] 1 - IR to NTE draft (writes Case ID to tracker)",
+  "flow": [
+    {
+      "id": 36,
+      "module": "google-sheets:makeAPICall",
+      "version": 2,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Regenerate: read the case ID (training cases are CASE-9xxxxxx)"
+        }
+      },
+      "onerror": [
+        {
+          "id": 916,
+          "module": "builtin:Break",
+          "version": 1,
+          "parameters": {},
+          "mapper": {},
+          "metadata": {
+            "designer": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 37,
+      "module": "code:ExecuteCode",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Source: IR tracker or Training IRs tab"
+        }
+      }
+    },
+    {
+      "id": 1,
+      "module": "google-sheets:makeAPICall",
+      "version": 2,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Read IR rows (Form Responses 2)"
+        }
+      },
+      "onerror": [
+        {
+          "id": 901,
+          "module": "builtin:Break",
+          "version": 1,
+          "parameters": {},
+          "mapper": {},
+          "metadata": {
+            "designer": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "module": "google-sheets:makeAPICall",
+      "version": 2,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Read Zoho NOD log (prior NODs)"
+        }
+      },
+      "onerror": [
+        {
+          "id": 902,
+          "module": "builtin:Break",
+          "version": 1,
+          "parameters": {},
+          "mapper": {},
+          "metadata": {
+            "designer": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "module": "google-sheets:makeAPICall",
+      "version": 2,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Read 2025 FOR NOD (endorsed infractions)"
+        }
+      },
+      "onerror": [
+        {
+          "id": 903,
+          "module": "builtin:Break",
+          "version": 1,
+          "parameters": {},
+          "mapper": {},
+          "metadata": {
+            "designer": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "module": "google-sheets:makeAPICall",
+      "version": 2,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Read NTE templates tab (HR-editable template list)"
+        }
+      },
+      "onerror": [
+        {
+          "id": 914,
+          "module": "builtin:Break",
+          "version": 1,
+          "parameters": {},
+          "mapper": {},
+          "metadata": {
+            "designer": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "module": "google-sheets:makeAPICall",
+      "version": 2,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Read DC catalog tab (exact DC V4.0 wording)"
+        }
+      },
+      "onerror": [
+        {
+          "id": 915,
+          "module": "builtin:Break",
+          "version": 1,
+          "parameters": {},
+          "mapper": {},
+          "metadata": {
+            "designer": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "module": "code:ExecuteCode",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Template list + DC catalog text for the AI"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "module": "builtin:BasicRepeater",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Each IR"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "module": "google-sheets:filterRows",
+      "version": 2,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Find employee in Sprout tab"
+        }
+      },
+      "onerror": [
+        {
+          "id": 904,
+          "module": "builtin:Break",
+          "version": 1,
+          "parameters": {},
+          "mapper": {},
+          "metadata": {
+            "designer": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "module": "util:TextAggregator",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "DSL | status | Sprout supervisor | Doer email"
+        }
+      }
+    },
+    {
+      "id": 15,
+      "module": "google-sheets:filterRows",
+      "version": 2,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Find DSL in Sprout tab (by DSL ID)"
+        }
+      },
+      "onerror": [
+        {
+          "id": 905,
+          "module": "builtin:Break",
+          "version": 1,
+          "parameters": {},
+          "mapper": {},
+          "metadata": {
+            "designer": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "module": "util:TextAggregator",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "DSL email (blank if Unmatched)"
+        }
+      }
+    },
+    {
+      "id": 14,
+      "module": "code:ExecuteCode",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Prior records for this employee"
+        }
+      }
+    },
+    {
+      "id": 9,
+      "module": "anthropic-claude:createAMessage",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Claude: pick HR NTE template (from the NTE templates tab)"
+        }
+      },
+      "onerror": [
+        {
+          "id": 906,
+          "module": "builtin:Break",
+          "version": 1,
+          "parameters": {},
+          "mapper": {},
+          "metadata": {
+            "designer": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "module": "json:ParseJSON",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Parse template choice"
+        }
+      }
+    },
+    {
+      "id": 29,
+      "module": "code:ExecuteCode",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Look up the picked template (NTE templates tab)"
+        }
+      }
+    },
+    {
+      "id": 11,
+      "module": "google-drive:makeApiCall",
+      "version": 4,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Fetch HR template (shared drive copy, DC V4.0 version)"
+        }
+      },
+      "onerror": [
+        {
+          "id": 907,
+          "module": "builtin:Break",
+          "version": 1,
+          "parameters": {},
+          "mapper": {},
+          "metadata": {
+            "designer": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "module": "anthropic-claude:createAMessage",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Claude: fill HR template (exact DC catalog wording, prior records, HR redraft instructions)"
+        }
+      },
+      "onerror": [
+        {
+          "id": 908,
+          "module": "builtin:Break",
+          "version": 1,
+          "parameters": {},
+          "mapper": {},
+          "metadata": {
+            "designer": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "module": "json:ParseJSON",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Parse draft"
+        }
+      }
+    },
+    {
+      "id": 18,
+      "module": "code:ExecuteCode",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Clean chart (xxx -> N/A) + spacing"
+        }
+      }
+    },
+    {
+      "id": 24,
+      "module": "google-sheets:makeAPICall",
+      "version": 2,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Read the case's current Drafts row (regenerate only)"
+        }
+      },
+      "onerror": [
+        {
+          "id": 910,
+          "module": "builtin:Break",
+          "version": 1,
+          "parameters": {},
+          "mapper": {},
+          "metadata": {
+            "designer": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "module": "code:ExecuteCode",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Regenerate: update the case's row in place (if safe) or add a new row"
+        }
+      }
+    },
+    {
+      "id": 26,
+      "module": "builtin:BasicRouter",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "New row or update in place?"
+        }
+      },
+      "routes": [
+        {
+          "flow": [
+            {
+              "id": 7,
+              "module": "google-sheets:addRow",
+              "version": 2,
+              "parameters": {},
+              "mapper": {},
+              "filter": {
+                "name": "new row (first draft, or regenerate not safe in place)",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{25.result.mode}}",
+                      "b": "add",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Add draft to TEST sheet (new row)"
+                }
+              },
+              "onerror": [
+                {
+                  "id": 911,
+                  "module": "builtin:Break",
+                  "version": 1,
+                  "parameters": {},
+                  "mapper": {},
+                  "metadata": {
+                    "designer": {
+                      "x": 0,
+                      "y": 0
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": 17,
+              "module": "google-sheets:makeAPICall",
+              "version": 2,
+              "parameters": {},
+              "mapper": {},
+              "filter": {
+                "name": "Case ID blank in tracker",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{get(get(1.body.values; 2.i); 3)}}",
+                      "o": "notexist"
+                    }
+                  ]
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Write Case ID back to tracker (col C, only if blank)"
+                }
+              },
+              "onerror": [
+                {
+                  "id": 912,
+                  "module": "builtin:Break",
+                  "version": 1,
+                  "parameters": {},
+                  "mapper": {},
+                  "metadata": {
+                    "designer": {
+                      "x": 0,
+                      "y": 0
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 27,
+              "module": "google-sheets:makeAPICall",
+              "version": 2,
+              "parameters": {},
+              "mapper": {},
+              "filter": {
+                "name": "regenerate in place",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{25.result.mode}}",
+                      "b": "update",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Overwrite the case's row with the new draft (no new row)"
+                }
+              },
+              "onerror": [
+                {
+                  "id": 913,
+                  "module": "builtin:Break",
+                  "version": 1,
+                  "parameters": {},
+                  "mapper": {},
+                  "metadata": {
+                    "designer": {
+                      "x": 0,
+                      "y": 0
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "instant": false,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "sequential": false,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": false
+    },
+    "designer": {
+      "orphans": []
+    },
+    "zone": "<zone>.make.com"
+  },
+  "_portfolio": {
+    "export": "structure-only",
+    "schedule": {
+      "type": "on-demand"
+    },
+    "interface": {
+      "input": [
+        {
+          "name": "startRow",
+          "type": "number",
+          "required": true,
+          "description": "First row in 'Form Responses 2' to draft (sheet row number)"
+        },
+        {
+          "name": "endRow",
+          "type": "number",
+          "required": true,
+          "description": "Last row in 'Form Responses 2' to draft (keep to 10 or fewer per test run)"
+        },
+        {
+          "name": "regenNotes",
+          "type": "text",
+          "required": false,
+          "description": "Optional HR instructions for a redraft (from the dashboard's Regenerate box)"
+        },
+        {
+          "name": "targetRow",
+          "type": "number",
+          "required": false,
+          "description": "Drafts row to overwrite when regenerating (blank = add a new row)"
+        },
+        {
+          "name": "source",
+          "type": "text",
+          "required": false,
+          "description": "Optional: 'training' = read the Training IRs tab (failed-training cases) instead of the IR tracker"
+        }
+      ]
+    },
+    "note": "Sanitized export: connection IDs, webhook IDs, file IDs, emails, names and secrets replaced with placeholders. Re-create connections after import. Module settings omitted; flow, routing, filters and module labels kept."
+  }
+}

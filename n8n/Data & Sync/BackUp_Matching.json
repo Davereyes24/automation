@@ -1,0 +1,375 @@
+{
+  "name": "BackUp Matching",
+  "nodes": [
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "07c9a90d-76d4-4ce6-8c8a-02b87e0604ca",
+              "name": "founders",
+              "value": "={{ $json.body.founders }}",
+              "type": "array"
+            },
+            {
+              "id": "b87327f0-b141-47df-a565-89663791272f",
+              "name": "doers",
+              "value": "={{ $json.body.doers }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1744,
+        -96
+      ],
+      "id": "6ac60003-918b-4b40-9ea2-8450e447fdbf",
+      "name": "Set Data"
+    },
+    {
+      "parameters": {
+        "jsCode": "function uuidv4() {\n  return \"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx\".replace(/[xy]/g, (c) => {\n    const r = (Math.random() * 16) | 0;\n    const v = c === \"x\" ? r : (r & 0x3) | 0x8;\n    return v.toString(16);\n  });\n}\n\n// -------------------------\n// Config\n// -------------------------\nconst WOMEN_KEYWORDS = [\n  \"women\",\"woman\",\"female\",\"ladies\",\"girls\",\"moms\",\"mothers\",\"motherhood\",\n  \"prenatal\",\"pre-natal\",\"postnatal\",\"post-natal\",\"pre/postnatal\",\"child care\",\n  \"pregnancy\",\"beauty\",\"salon\",\"makeup\",\"bridal\",\"women's health\",\n  \"women empowerment\",\"women 40+\",\"sisterhood\",\"mentoring ministry for women\",\"she\",\n];\n\nconst MEN_KEYWORDS = [\n  \"men\",\"man\",\"male\",\"gentlemen\",\"boys\",\"dads\",\"fathers\",\"barber\",\n  \"grooming for men\",\"men's health\",\"bro\",\"gym bros\",\"he\",\n];\n\nconst INDUSTRY_SYNONYMS = {\n  law: [\"legal\", \"attorney\", \"paralegal\", \"law firm\", \"legal services\", \"litigation\"],\n  sports: [\"fitness\", \"athletics\", \"coaching\", \"training\", \"gym\", \"sports performance\"],\n  events: [\"event planning\", \"weddings\", \"conferences\", \"ceremonies\", \"event management\", \"party planning\"],\n  beauty: [\"salon\", \"makeup\", \"cosmetics\", \"skincare\", \"aesthetics\", \"beauty services\"],\n  health: [\"wellness\", \"mental health\", \"nutrition\", \"healthcare\", \"therapy\", \"holistic health\"],\n  tech: [\"software\", \"saas\", \"technology\", \"it\", \"software development\", \"information technology\"],\n  marketing: [\"advertising\", \"branding\", \"promotion\", \"digital marketing\", \"growth marketing\"],\n  \n  real_estate: [\"property\", \"realtor\", \"brokerage\", \"property management\", \"realty\"],\n  finance: [\"financial services\", \"accounting\", \"bookkeeping\", \"tax services\", \"wealth management\"],\n  education: [\"school\", \"learning\", \"training\", \"courses\", \"e-learning\", \"tutoring\"],\n  ecommerce: [\"online store\", \"online shop\", \"retail\", \"direct to consumer\", \"d2c\"],\n  hospitality: [\"hotel\", \"restaurant\", \"food service\", \"lodging\", \"resort\"],\n  construction: [\"contractor\", \"building\", \"architecture\", \"civil engineering\", \"home building\"],\n  manufacturing: [\"production\", \"factory\", \"industrial\", \"fabrication\"],\n  consulting: [\"advisory\", \"business consulting\", \"strategy consulting\", \"management consulting\"],\n  hr: [\"human resources\", \"talent management\", \"recruitment\", \"staffing\"],\n  nonprofit: [\"ngo\", \"charity\", \"foundation\", \"non profit\"],\n  media: [\"publishing\", \"broadcasting\", \"content creation\", \"digital media\"],\n  insurance: [\"insurance services\", \"insurance agency\", \"risk management\"],\n  logistics: [\"supply chain\", \"freight\", \"shipping\", \"transportation\"],\n};\n\nconst TOOL_SYNONYMS = {\n  \"google workspace\": [\"gsuite\", \"g suite\", \"google suite\", \"google workspace tools\"],\n  \"google sheets\": [\"sheets\", \"g sheets\", \"google spreadsheets\"],\n  \"google docs\": [\"docs\", \"g docs\", \"google documents\"],\n  \"google drive\": [\"g drive\", \"drive\", \"google cloud drive\"],\n  \"google calendar\": [\"g calendar\", \"calendar\"],\n  \"google slides\": [\"slides\", \"g slides\"],\n\n  \"microsoft excel\": [\"excel\", \"ms excel\", \"excel spreadsheet\"],\n  \"microsoft office\": [\"ms office\", \"office 365\", \"o365\", \"m365\", \"microsoft 365\"],\n  \"microsoft word\": [\"ms word\", \"word\"],\n  \"microsoft powerpoint\": [\"powerpoint\", \"ppt\", \"ms powerpoint\"],\n  \"microsoft teams\": [\"teams\", \"ms teams\"],\n\n  slack: [\"slack messaging\", \"slack workspace\"],\n  notion: [\"notion workspace\", \"notion docs\"],\n  airtable: [\"air table\", \"airtable database\"],\n  clickup: [\"click up\", \"clickup workspace\"],\n  asana: [\"asana project management\"],\n  trello: [\"trello boards\"],\n  monday: [\"monday.com\", \"monday workspace\"],\n\n  canva: [\"canva design\", \"canva graphics\"],\n  figma: [\"figma design\", \"figma prototyping\"],\n  adobe: [\"adobe creative cloud\", \"adobe suite\"],\n  photoshop: [\"adobe photoshop\", \"ps\"],\n  illustrator: [\"adobe illustrator\", \"ai design\"],\n\n  hubspot: [\"hubspot crm\", \"hub spot\"],\n  salesforce: [\"salesforce crm\"],\n  zoho: [\"zoho crm\", \"zoho suite\"],\n  pipedrive: [\"pipedrive crm\"],\n\n  shopify: [\"shopify store\", \"shopify ecommerce\"],\n  wordpress: [\"wp\", \"wordpress cms\"],\n  webflow: [\"webflow cms\", \"webflow builder\"],\n  wix: [\"wix website builder\"],\n\n  zapier: [\"zap automation\", \"zapier automation\"],\n  make: [\"make automation\", \"integromat\"],\n  stripe: [\"stripe payments\"],\n  paypal: [\"paypal payments\"],\n\n  chatgpt: [\"openai chatgpt\", \"gpt\"],\n};\n\n// -------------------------\n// Utility\n// -------------------------\nfunction toStr(x) {\n  return x === null || x === undefined ? \"\" : String(x);\n}\n\nfunction normCat(x) {\n  return toStr(x).trim().toUpperCase();\n}\n\n// Founder Type: expected \"DMVA\" or \"EC\"\nfunction getFounderType(founder) {\n  return normCat(founder[\"type\"]);\n}\n\n// Doer Category: expected \"DMVA\" or \"EC\"\nfunction getDoerCategory(doer) {\n  return normCat(doer[\"Doer Category\"]);\n}\n\nfunction cleanIndustries(strVal) {\n  if (!strVal) return new Set();\n  const s = toStr(strVal).replace(/[\\/;]/g, \",\");\n  return new Set(\n    s\n      .split(\",\")\n      .map((x) => x.trim().toLowerCase())\n      .filter(Boolean)\n  );\n}\n\nfunction expandIndustries(setIn) {\n  const expanded = new Set(setIn);\n  for (const [key, syns] of Object.entries(INDUSTRY_SYNONYMS)) {\n    if (expanded.has(key)) syns.forEach((s) => expanded.add(s));\n    for (const syn of syns) {\n      if (expanded.has(syn)) {\n        expanded.add(key);\n        syns.forEach((s) => expanded.add(s));\n      }\n    }\n  }\n  return expanded;\n}\n\nfunction normalizeTool(s) {\n  return toStr(s)\n    .toLowerCase()\n    .replace(/&/g, \" and \")\n    .replace(/[^a-z0-9\\s]/g, \" \")\n    .replace(/\\s+/g, \" \")\n    .trim();\n}\n\nfunction cleanToolsSet(strVal) {\n  if (!strVal) return new Set();\n  const s = toStr(strVal).replace(/[\\/;\\n]/g, \",\");\n  const raw = s\n    .split(\",\")\n    .map((x) => normalizeTool(x))\n    .filter(Boolean);\n\n  const set = new Set(raw);\n\n  for (const [canon, syns] of Object.entries(TOOL_SYNONYMS)) {\n    const canonN = normalizeTool(canon);\n    const synN = syns.map(normalizeTool);\n\n    if (set.has(canonN)) synN.forEach((v) => set.add(v));\n    for (const v of synN) if (set.has(v)) set.add(canonN);\n  }\n  return set;\n}\n\nfunction toolsMatchScore(founderToolsSet, doerToolsSet) {\n  if (!founderToolsSet || founderToolsSet.size === 0) return 100;\n\n  let matches = 0;\n\n  for (const ft of founderToolsSet) {\n    if (doerToolsSet.has(ft)) {\n      matches++;\n      continue;\n    }\n\n    let hit = false;\n    for (const dt of doerToolsSet) {\n      if (ft.length >= 4 && (dt.includes(ft) || ft.includes(dt))) {\n        hit = true;\n        break;\n      }\n    }\n    if (hit) matches++;\n  }\n\n  if (matches === founderToolsSet.size) return 100;\n  if (matches > 0) return 50;\n  return 0;\n}\n\nfunction parseScore(val) {\n  if (val === null || val === undefined) return 0;\n  let s = toStr(val).trim().replace(\"%\", \"\");\n  if (!s || s === \"-\") return 0;\n  const n = Number(s);\n  return Number.isFinite(n) ? n : 0;\n}\n\nfunction hasAny(text, keywords) {\n  const t = toStr(text).toLowerCase();\n  if (!t) return false;\n  return keywords.some((k) => t.includes(k));\n}\n\nfunction prefersFemale(text) {\n  return hasAny(text, WOMEN_KEYWORDS);\n}\nfunction prefersMale(text) {\n  return hasAny(text, MEN_KEYWORDS);\n}\n\nfunction normalizePronouns(p) {\n  return toStr(p).toLowerCase().replace(/[^a-z]/g, \"\");\n}\n\nfunction isMalePronouns(p) {\n  const s = normalizePronouns(p);\n  const male = s.includes(\"he\") || s.includes(\"him\") || s.includes(\"his\");\n  const female = s.includes(\"she\") || s.includes(\"her\");\n  return male && !female;\n}\n\nfunction isFemalePronouns(p) {\n  const s = normalizePronouns(p);\n  const female = s.includes(\"she\") || s.includes(\"her\");\n  const male = s.includes(\"he\") || s.includes(\"him\") || s.includes(\"his\");\n  return female && !male;\n}\n\nfunction eligibleByGender(founderOverview, pronouns) {\n  const femaleSignal = prefersFemale(founderOverview);\n  const maleSignal = prefersMale(founderOverview);\n\n  if (femaleSignal && maleSignal) return true;\n  if (femaleSignal && isMalePronouns(pronouns)) return false;\n  if (maleSignal && isFemalePronouns(pronouns)) return false;\n\n  return true;\n}\n\n// Similarity helpers\nfunction simpleTextSim(a, b) {\n  const ta = toStr(a).toLowerCase().match(/[a-z0-9]+/g) || [];\n  const tb = toStr(b).toLowerCase().match(/[a-z0-9]+/g) || [];\n  if (!ta.length || !tb.length) return 0;\n\n  const fa = new Map();\n  const fb = new Map();\n  for (const w of ta) fa.set(w, (fa.get(w) || 0) + 1);\n  for (const w of tb) fb.set(w, (fb.get(w) || 0) + 1);\n\n  let dot = 0;\n  let na = 0;\n  let nb = 0;\n\n  for (const [w, c] of fa.entries()) {\n    na += c * c;\n    dot += c * (fb.get(w) || 0);\n  }\n  for (const c of fb.values()) nb += c * c;\n\n  const denom = Math.sqrt(na) * Math.sqrt(nb);\n  return denom ? dot / denom : 0;\n}\n\nfunction roughStringSimilarity(a, b) {\n  a = toStr(a).toLowerCase();\n  b = toStr(b).toLowerCase();\n  if (!a || !b) return 0;\n  if (a === b) return 1;\n\n  let best = 0;\n  for (let i = 0; i < a.length; i++) {\n    for (let j = i + 1; j <= a.length; j++) {\n      const sub = a.slice(i, j);\n      if (sub.length < 3) continue;\n      if (b.includes(sub)) best = Math.max(best, sub.length);\n    }\n  }\n  const avg = (a.length + b.length) / 2;\n  return avg ? best / avg : 0;\n}\n\nfunction leadPriorityRank(val) {\n  const s = toStr(val).trim().toLowerCase();\n  const m = s.match(/\\bp\\s*([0-9]{1,2})\\b/);\n  if (!m) return 9999;\n  const rank = parseInt(m[1], 10);\n  return rank >= 1 && rank <= 15 ? rank : 9999;\n}\n\nfunction extractRelevantTestCols(founderTaskExp) {\n  const map = [\n    { key: \"marketing design\", col: \"Task/Output Experience - Blueprint Test Scores - Marketing Design\" },\n    { key: \"marketing funnels\", col: \"Task/Output Experience - Blueprint Test Scores - Marketing Funnels\" },\n    { key: \"email marketing\", col: \"Task/Output Experience - Blueprint Test Scores - Email Marketing\" },\n    { key: \"social media\", col: \"Task/Output Experience - Blueprint Test Scores - Social Media\" },\n    { key: \"virtual assistant\", col: \"Task/Output Experience - Blueprint Test Scores - Virtual Assistant Foundations\" },\n    { key: \"administration\", col: \"Task/Output Experience - Blueprint Test Scores - Administration Support\" },\n  ];\n  const s = toStr(founderTaskExp).toLowerCase();\n  return map.filter((x) => s.includes(x.key)).map((x) => x.col);\n}\n\n// -------------------------\n// Scoring\n// -------------------------\nfunction taskOutputMatchScore(doer, relevantCols) {\n  if (!relevantCols || relevantCols.length === 0) return 0;\n  let mx = 0;\n  let has = false;\n  for (const col of relevantCols) {\n    if (doer[col] !== undefined) {\n      has = true;\n      mx = Math.max(mx, parseScore(doer[col]));\n    }\n  }\n  if (!has) return 0;\n  if (mx >= 70) return 100;\n  if (mx >= 40) return 50;\n  return 0;\n}\n\nfunction industryMatchScore(founderIndSet, doerPrevSet, doerOpenSet) {\n  if (!founderIndSet || founderIndSet.size === 0) return 100;\n\n  const fExp = expandIndustries(founderIndSet);\n  const dUnion = new Set([...doerPrevSet, ...doerOpenSet]);\n  const dExp = expandIndustries(dUnion);\n\n  for (const f of fExp) if (dExp.has(f)) return 100;\n\n  for (const f of fExp) {\n    for (const d of dExp) {\n      if (roughStringSimilarity(f, d) > 0.75) return 100;\n    }\n  }\n  return 0;\n}\n\nfunction educationMatchScore(founderOverview, doerEduWork) {\n  const sim = simpleTextSim(founderOverview, doerEduWork);\n  if (sim >= 0.5) return 100;\n  if (sim >= 0.2) return 50;\n  return 0;\n}\n\nfunction workExperienceMatchScore(founderOverview, doerEduWork) {\n  const sim = simpleTextSim(founderOverview, doerEduWork);\n  if (sim >= 0.5) return 100;\n  if (sim >= 0.2) return 50;\n  return 0;\n}\n\nfunction genderPreferenceScore(founderOverview, pronouns) {\n  const o = toStr(founderOverview).toLowerCase();\n  const p = toStr(pronouns).toLowerCase();\n  if (!o || !p) return 0;\n\n  const womenHit = WOMEN_KEYWORDS.some((k) => o.includes(k));\n  const menHit = MEN_KEYWORDS.some((k) => o.includes(k));\n  if (womenHit && menHit) return 0;\n\n  if (womenHit) {\n    const female = (p.includes(\"she\") || p.includes(\"her\")) && !p.includes(\"he\");\n    const male = (p.includes(\"he\") || p.includes(\"him\") || p.includes(\"his\")) && !p.includes(\"she\");\n    if (female) return 10;\n    if (male) return -10;\n    return 0;\n  }\n\n  if (menHit) {\n    const male = (p.includes(\"he\") || p.includes(\"him\") || p.includes(\"his\")) && !p.includes(\"she\");\n    const female = (p.includes(\"she\") || p.includes(\"her\")) && !p.includes(\"he\");\n    if (male) return 10;\n    if (female) return -10;\n    return 0;\n  }\n\n  return 0;\n}\n\nfunction geniusZoneScore(founderOverview, doerGenius) {\n  const sim = simpleTextSim(founderOverview, doerGenius);\n  if (sim >= 0.5) return 100;\n  if (sim >= 0.2) return 50;\n  return 0;\n}\n\nfunction finalWeightedScore(t, x, i, e, w, g, gz) {\n  return t * 0.25 + x * 0.25 + i * 0.15 + e * 0.15 + w * 0.1 + g * 0.1 + gz * 0.1;\n}\n\nfunction generateRationale(scores) {\n  const r = [];\n  const t = [];\n\n  if (scores[\"Tools Score\"] === 100) r.push(\"Doer fully matches required tools.\");\n  else if (scores[\"Tools Score\"] === 50) {\n    r.push(\"Partial tool match.\");\n    t.push(\"Some tools missing.\");\n  } else {\n    t.push(\"No tool experience matched.\");\n  }\n\n  if (scores[\"Task Score\"] === 100) r.push(\"Strong task blueprint scores.\");\n  else if (scores[\"Task Score\"] === 50) {\n    r.push(\"Moderate blueprint scores.\");\n    t.push(\"May need task support.\");\n  } else {\n    t.push(\"No relevant task experience.\");\n  }\n\n  if (scores[\"Industry Score\"] === 100) r.push(\"Aligned industry experience.\");\n  else t.push(\"No matching industry background.\");\n\n  if (scores[\"Gender Score\"] === 10) r.push(\"Gender aligns with audience.\");\n  else if (scores[\"Gender Score\"] === -10) t.push(\"Potential gender mismatch.\");\n\n  if (scores[\"Genius Zone Score\"] === 100) r.push(\"Genius Zone highly aligned.\");\n  else if (scores[\"Genius Zone Score\"] === 50) r.push(\"Some Genius Zone relevance.\");\n  else t.push(\"No match in Genius Zone.\");\n\n  return { rationale: r.join(\"; \"), tradeoffs: t.join(\"; \") };\n}\n\nfunction computeSubscores(founder, doer) {\n  const fTools = cleanToolsSet(founder[\"Tools Experience Required\"]);\n  const fTaskCols = extractRelevantTestCols(founder[\"Task/Output experience: Blueprint\"]);\n  const fInds = cleanIndustries(founder[\"Business Industry Experience\"]);\n  const fOverview = toStr(founder[\"Business Overview\"]);\n\n  const dTools = cleanToolsSet(doer[\"Doer Tools Experience\"]);\n  const dPrev = cleanIndustries(doer[\"Previous Business Industry Experience\"]);\n  const dHob = toStr(doer[\"Hobbies\"]);\n  const dProud = toStr(doer[\"Proud Moment\"]);\n  const dOpen = cleanIndustries(doer[\"Open To Industry\"]);\n  const dEdu = toStr(doer[\"Educational Background and Work Experience\"]);\n  const pronouns = toStr(doer[\"Pronoun\"]);\n  const genius = toStr(\n    doer[\"Doer Genius Zone\"] ||\n      doer[\"Task/Output experience - Doer Self Assessment - Genius Zone\"] ||\n      \"\"\n  );\n\n  const t = toolsMatchScore(fTools, dTools);\n  const x = taskOutputMatchScore(doer, fTaskCols + fOverview);\n  const i = industryMatchScore(fInds, dPrev, dOpen + dHob);\n  const e = educationMatchScore(fOverview, dEdu);\n  const w = workExperienceMatchScore(fOverview,  dEdu + dPrev);\n  const g = genderPreferenceScore(fOverview, pronouns);\n  const gz = geniusZoneScore(fOverview + fTaskCols, genius + dProud);\n  const final = finalWeightedScore(t, x, i, e, w, g, gz);\n\n  return {\n    \"Tools Score\": t,\n    \"Task Score\": x,\n    \"Industry Score\": i,\n    \"Education Score\": e,\n    \"Work Score\": w,\n    \"Gender Score\": g,\n    \"Genius Zone Score\": gz,\n    \"Final Score\": final,\n  };\n}\n\n// -------------------------\n// Input\n// -------------------------\nconst inputItem = $input.first().json;\nconst founders = Array.isArray(inputItem.founders) ? inputItem.founders : [];\nconst doers = Array.isArray(inputItem.doers) ? inputItem.doers : [];\nconst run_id = inputItem.run_id || uuidv4();\n\n// Sort founders by Lead score P1..P15\nconst sortedFounders = [...founders]\n  .map((f) => ({ ...f, __priority: leadPriorityRank(f[\"priority_score\"]) }))\n  .sort((a, b) => a.__priority - b.__priority);\n\nfunction founderKey(f) {\n  return toStr(f.founder_id || f[\"founder_name\"]);\n}\nfunction doerKey(d) {\n  return toStr(d.doer_id || d[\"DOER NAME\"]);\n}\n\nfunction isTenured(d) {\n  return toStr(d[\"Doer Type\"]).toLowerCase() === \"tenured\";\n}\n\n\nfunction normalizeContract(val) {\n  const s = toStr(val).trim().toLowerCase();\n  if (!s) return \"\";\n  const m = s.match(/(\\d+)\\s*months?/i);\n  return m ? `${m[1]} months` : s;\n}\n\nfunction backupCountForFounder(founder) {\n  const c = normalizeContract(founder[\"contract\"]);\n  return c === \"12 months\" ? 2 : 1;\n}\n\n// -------------------------\n// Build candidate lists per founder\n// Category restriction + gender eligibility + full scoring\n// -------------------------\nconst candidatesByFounder = new Map();\n\nfor (const f of sortedFounders) {\n  const fk = founderKey(f);\n  const fType = getFounderType(f);\n  const fOverview = toStr(f[\"business_overview\"]);\n\n  const list = [];\n  for (const d of doers) {\n    if (getDoerCategory(d) !== fType) continue;\n\n    const pron = toStr(d[\"Pronoun\"]);\n    if (!eligibleByGender(fOverview, pron)) continue;\n\n    const scores = computeSubscores(f, d);\n    const score = scores[\"Final Score\"];\n    list.push({ doer: d, score, scores });\n  }\n\n  list.sort((a, b) => b.score - a.score);\n  candidatesByFounder.set(fk, list);\n}\n\n// -------------------------\n// Assign backups only\n// One doer can be used for only one founder (globally)\n// -------------------------\nconst assignedFounderByDoer = new Map(); // doerKey -> founderKey\n\nfunction doerIsFree(d) {\n  const dk = doerKey(d);\n  if (!dk) return false;\n  return !assignedFounderByDoer.has(dk);\n}\n\nfunction reserveDoerForFounder(d, f) {\n  const dk = doerKey(d);\n  const fk = founderKey(f);\n  if (!dk || !fk) return false;\n  if (assignedFounderByDoer.has(dk)) return false;\n  assignedFounderByDoer.set(dk, fk);\n  return true;\n}\n\nfunction packDoerRow(d, score, scores) {\n  return {\n    doer_id: d.doer_id || null,\n    \"DOER NAME\": d[\"DOER NAME\"] || null,\n    \"Doer Tenure\": d[\"Doer Type\"] || null,\n    \"Doer Category\": d[\"Doer Category\"] || null,\n    \"Matching Score\": Math.round((score || 0) * 100) / 100,\n    ...(scores || {}),\n  };\n}\n\n// -------------------------\n// Build output results (same shape, but no Alternatives and max 2 backups)\n// \"Matched Doer\" = Backup Doer 1 (if any)\n// -------------------------\nconst results = [];\n\nfor (const f of sortedFounders) {\n  const fk = founderKey(f);\n  const needed = backupCountForFounder(f);\n\n  const candList = candidatesByFounder.get(fk) || [];\n  const picks = [];\n\n  for (const c of candList) {\n    if (picks.length >= needed) break;\n    if (!doerIsFree(c.doer)) continue;\n    if (!reserveDoerForFounder(c.doer, f)) continue;\n    picks.push(c);\n  }\n\n  const backups = picks.map((c) => packDoerRow(c.doer, c.score, c.scores));\n\n  const primary = picks[0] || null;\n  const doerObj = primary ? primary.doer : null;\n  const scores = primary\n    ? primary.scores\n    : {\n        \"Tools Score\": 0,\n        \"Task Score\": 0,\n        \"Industry Score\": 0,\n        \"Education Score\": 0,\n        \"Work Score\": 0,\n        \"Gender Score\": 0,\n        \"Genius Zone Score\": 0,\n        \"Final Score\": 0,\n      };\n\n  const rationaleObj = generateRationale(scores);\n  const hasMatch = Boolean(primary);\n\n  const b1 = backups[0] || null;\n  const b2 = backups[1] || null;\n\n  results.push({\n    run_id,\n    match_id: run_id + \"_\" + (f.founder_id || fk),\n    founder_id: f.founder_id || null,\n    doer_id: doerObj ? doerObj.doer_id || null : null,\n\n    \"Founder Name\": f[\"founder_name\"],\n    \"Type (Founder)\": f[\"type\"] || null,\n\n    \"Matched Doer\": b1 ? b1[\"DOER NAME\"] : null,\n    \"Type (Doer)\": b1 ? b1[\"Doer Category\"] : null,\n\n    \"Matching Score\": hasMatch ? Math.round((scores[\"Final Score\"] || 0) * 100) / 100 : 0,\n    ...scores,\n\n    Rationale: hasMatch\n      ? rationaleObj.rationale\n      : \"No eligible doer under category and gender filter or no available candidates.\",\n    \"Trade-offs\": hasMatch\n      ? rationaleObj.tradeoffs\n      : \"No eligible doer under category and gender filter or no available candidates.\",\n\n    // explicitly no alternatives now\n\n    \"Backup Doers\": backups,\n    \"Backup Doer 1\": b1,\n    \"Backup Doer 2\": b2,\n\n    ai_summary_input: {\n      founder: {\n        id: f.founder_id || null,\n        lead_score: f[\"Priority Level\"] || null,\n        business_overview: f[\"business_overview\"] || null,\n        tools_required: f[\"Tools Experience Required\"] || null,\n        task_blueprint: f[\"Task/Output experience: Blueprint\"] || null,\n        industries: f[\"Business Industry Experience\"] || null,\n        type: f[\"Type\"] || null,\n        contract: f[\"Contract\"] || null,\n        category: f[\"Category\"] || null,\n      },\n      doer: doerObj\n        ? {\n            id: doerObj.doer_id || null,\n            name: doerObj[\"DOER NAME\"] || null,\n            doer_type: doerObj[\"Doer Category\"] || null,\n            doer_tenure: doerObj[\"Doer Type\"] || null,\n            pronouns: doerObj[\"Pronoun\"] || null,\n            tools: doerObj[\"Doer Tools Experience\"] || null,\n            industries_prev: doerObj[\"Previous Business Industry Experience\"] || null,\n            industries_open: doerObj[\"Open To Industry\"] || null,\n            edu_work: doerObj[\"Educational Background and Work Experience\"] || null,\n            genius_zone:\n              doerObj[\"Doer Genius Zone\"] ||\n              doerObj[\"Task/Output experience - Doer Self Assessment - Genius Zone\"] ||\n              null,\n            hobbies: doerObj[\"Hobbies\"] || null,\n            proud_moment: doerObj[\"Proud Moment\"] || null,\n          }\n        : null,\n      scores,\n      rationale: hasMatch\n        ? rationaleObj.rationale\n        : \"No eligible doer under category and gender filter or no available candidates.\",\n      tradeoffs: hasMatch\n        ? rationaleObj.tradeoffs\n        : \"No eligible doer under category and gender filter or no available candidates.\",\n      backups,\n    },\n  });\n}\n\n// -------------------------\n// Unmatched lists\n// -------------------------\nconst unmatched_founders = results\n  .filter((r) => !r[\"Matched Doer\"])\n  .map((r) => ({\n    run_id,\n    founder_id: r.founder_id || null,\n    \"Founder Name\": r[\"Founder Name\"] || null,\n    reason: r.Rationale || \"No eligible doer under category and gender filter or no available candidates.\",\n  }));\n\nconst unmatched_doers = doers\n  .filter((d) => !assignedFounderByDoer.has(doerKey(d)))\n  .map((d) => ({\n    run_id,\n    doer_id: d.doer_id || null,\n    \"DOER NAME\": d[\"DOER NAME\"] || null,\n    \"Doer Tenure\": d[\"Doer Type\"] || null,\n    \"Doer Type\": d[\"Doer Category\"] || null,\n    reason: \"Not selected. Either lower score than selected doers, filtered out, or not needed.\",\n  }));\n\nconst tenured_unmatched = doers\n  .filter((d) => isTenured(d) && !assignedFounderByDoer.has(doerKey(d)))\n  .map((d) => ({\n    run_id,\n    doer_id: d.doer_id || null,\n    \"DOER NAME\": d[\"DOER NAME\"],\n    \"Doer Category\": d[\"Doer Category\"] || null,\n    reason: \"Unmatched: either filtered out or insufficient founders.\",\n  }));\n\nreturn [\n  {\n    json: {\n      run_id,\n      results,\n      unmatched_founders,\n      unmatched_doers,\n      tenured_unmatched,\n      stats: {\n        founders_total: founders.length,\n        doers_total: doers.length,\n        matched_total: results.filter((r) => r[\"Matched Doer\"]).length,\n        unmatched_founders_total: unmatched_founders.length,\n        unmatched_doers_total: unmatched_doers.length,\n        tenured_unmatched_total: tenured_unmatched.length,\n        backup_used_total: assignedFounderByDoer.size,\n        backup_remaining_total: unmatched_doers.length,\n      },\n    },\n  },\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1504,
+        -96
+      ],
+      "id": "9550619e-2b5b-4cdb-8c3e-d8aea14740e1",
+      "name": "New Matching",
+      "notes": "v 6.1"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "<GOOGLE_FILE_ID>",
+          "mode": "list",
+          "cachedResultName": "Week Match",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/<GOOGLE_FILE_ID>/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1822160110,
+          "mode": "list",
+          "cachedResultName": "C7 Backup",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/<GOOGLE_FILE_ID>/edit#gid=1822160110"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {
+            "run_id": "={{ $json.run_id }}",
+            "founder": "={{ $json.founder.founder_name }}",
+            "doer": "={{ $json.doer.doer_name }}",
+            "match_score": "={{ $json.scores.matching_score }}",
+            "rationale": "={{ $json.rationale }}",
+            "tradeoff": "={{ $json.tradeoffs }}",
+            "Summary": "={{ $json.ai.summary }}",
+            "Factors": "={{ $json.ai.factors }}",
+            "Opportunity": "={{ $json.ai.risks }}",
+            "Recommendation": "={{ $json.ai.next_steps }}",
+            "Alternative Match 2": "={{\n(() => {\n  const alt = $json.alternatives.alt2;\n  if (!alt) return \"\";\n\n  const m = alt.match || alt;   \n  const ai = alt.ai || {};\n\n  const factors = Array.isArray(ai.factors)\n    ? ai.factors.map(f => `- ${f.factor}: ${f.score}. ${f.explanation}`).join('\\n')\n    : \"\";\n\n  const risks = Array.isArray(ai.risks) ? ai.risks.map(r => `- ${r}`).join('\\n') : \"\";\n  const steps = Array.isArray(ai.next_steps) ? ai.next_steps.map(s => `- ${s}`).join('\\n') : \"\";\n\n  return [\n    `Doer: ${m[\"DOER NAME\"] || \"\"} (ID: ${m.doer_id || \"\"})`,\n    `Tenure: ${m[\"Doer Tenure\"] || m[\"Doer Type\"] || \"\"}. Type: ${m[\"Doer Type\"] || \"\"}`,\n    `Matching Score: ${m[\"Matching Score\"] ?? \"\"}. Final Score: ${m[\"Final Score\"] ?? \"\"}`,\n    `Rationale: ${m[\"Rationale\"] || \"\"}`,\n    `Trade-offs: ${m[\"Trade-offs\"] || \"\"}`,\n    ai.summary ? `Summary: ${ai.summary}` : \"\",\n    factors ? `Factors:\\n${factors}` : \"\",\n    risks ? `Risks:\\n${risks}` : \"\",\n    steps ? `Next steps:\\n${steps}` : \"\",\n  ].filter(Boolean).join('\\n\\n');\n})()\n}}\n",
+            "Alternative Match 1": "={{\n(() => {\n  const alt = $json.alternatives.alt1;\n  if (!alt) return \"\";\n\n  const m = alt.match || alt;    \n  const ai = alt.ai || {};\n\n  const factors = Array.isArray(ai.factors)\n    ? ai.factors.map(f => `- ${f.factor}: ${f.score}. ${f.explanation}`).join('\\n')\n    : \"\";\n\n  const risks = Array.isArray(ai.risks) ? ai.risks.map(r => `- ${r}`).join('\\n') : \"\";\n  const steps = Array.isArray(ai.next_steps) ? ai.next_steps.map(s => `- ${s}`).join('\\n') : \"\";\n\n  return [\n    `Doer: ${m[\"DOER NAME\"] || \"\"} (ID: ${m.doer_id || \"\"})`,\n    `Tenure: ${m[\"Doer Tenure\"] || m[\"Doer Type\"] || \"\"}. Type: ${m[\"Doer Type\"] || \"\"}`,\n    `Matching Score: ${m[\"Matching Score\"] ?? \"\"}. Final Score: ${m[\"Final Score\"] ?? \"\"}`,\n    `Rationale: ${m[\"Rationale\"] || \"\"}`,\n    `Trade-offs: ${m[\"Trade-offs\"] || \"\"}`,\n    ai.summary ? `Summary: ${ai.summary}` : \"\",\n    factors ? `Factors:\\n${factors}` : \"\",\n    risks ? `Risks:\\n${risks}` : \"\",\n    steps ? `Next steps:\\n${steps}` : \"\",\n  ].filter(Boolean).join('\\n\\n');\n})()\n}}\n"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "run_id",
+              "displayName": "run_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "founder",
+              "displayName": "founder",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "doer",
+              "displayName": "doer",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "match_score",
+              "displayName": "match_score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "rationale",
+              "displayName": "rationale",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "tradeoff",
+              "displayName": "tradeoff",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Alternative Match 1",
+              "displayName": "Alternative Match 1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Alternative Match 2",
+              "displayName": "Alternative Match 2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Summary",
+              "displayName": "Summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Factors",
+              "displayName": "Factors",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Opportunity",
+              "displayName": "Opportunity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Recommendation",
+              "displayName": "Recommendation",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Backup",
+              "displayName": "Backup",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "useAppend": true
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -848,
+        112
+      ],
+      "id": "29949dff-6dd4-452f-b07c-d81625049f0b",
+      "name": "Append row in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "6l4D32lU9fYtBVUG",
+          "name": "Drew for Allocation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://your-project-ref.supabase.co/functions/v1/n8n-backup-results",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "x-api-key",
+              "value": "REDACTED_X_API_KEY"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -864,
+        -192
+      ],
+      "id": "d6ea230b-3659-4e92-9356-faa3da37f2e9",
+      "name": "Supabase Append"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "results",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -1040,
+        112
+      ],
+      "id": "d62ecff7-8ede-42e0-982d-3a1e292635ec",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "5f709b2f-4fa2-41f6-9750-06ef08726642",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1984,
+        -96
+      ],
+      "id": "8c0955cf-2ac6-4431-8e7d-5acc1107f125",
+      "name": "Webhook",
+      "webhookId": "5f709b2f-4fa2-41f6-9750-06ef08726642"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nfunction safeJsonParseMaybe(v) {\n\n  if (typeof v !== \"string\") return v;\n  const s = v.trim();\n  if (!s) return v;\n  if (!(s.startsWith(\"{\") || s.startsWith(\"[\"))) return v;\n  try { return JSON.parse(s); } catch { return v; }\n}\n\nconst input = $input.first()?.json ?? {};\n\n// 2) Normalize in case anything is a JSON string\nconst normalized = safeJsonParseMaybe(input) || {};\nconst run_id = normalized.run_id ?? input.run_id ?? null;\nconst results = safeJsonParseMaybe(normalized.results ?? input.results) ?? [];\nconst unmatched_doers = safeJsonParseMaybe(normalized.unmatched_doers ?? input.unmatched_doers) ?? [];\n\n\nreturn [\n  {\n    json: {\n      run_id,\n      results,\n      unmatched_doers,\n    },\n  },\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1296,
+        -96
+      ],
+      "id": "e0ef8d0f-893b-4d8a-b54e-4b584977a384",
+      "name": "Finalize"
+    }
+  ],
+  "connections": {
+    "Set Data": {
+      "main": [
+        [
+          {
+            "node": "New Matching",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "New Matching": {
+      "main": [
+        [
+          {
+            "node": "Finalize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Set Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Finalize": {
+      "main": [
+        [
+          {
+            "node": "Supabase Append",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "staticData": null,
+  "pinData": {},
+  "triggerCount": 1,
+  "meta": null
+}

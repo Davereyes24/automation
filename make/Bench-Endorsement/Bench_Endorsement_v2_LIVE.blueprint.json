@@ -1,0 +1,2061 @@
+{
+  "name": "Bench Endorsement v2 (LIVE)",
+  "flow": [
+    {
+      "id": 7,
+      "module": "zoho-desk:makeApiCall",
+      "version": 1,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "qs": [
+          {
+            "key": "departmentId",
+            "value": "<ID>"
+          },
+          {
+            "key": "viewId",
+            "value": "<ID>"
+          }
+        ],
+        "url": "/v1/tickets",
+        "method": "GET",
+        "headers": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "orgId",
+            "value": "783934475"
+          }
+        ]
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 13,
+      "module": "http:MakeRequest",
+      "version": 4,
+      "parameters": {
+        "tlsType": "",
+        "authenticationType": "noAuth"
+      },
+      "mapper": {
+        "url": "https://api.sprout.ph/auth/connect/token",
+        "method": "post",
+        "headers": [
+          {
+            "name": "Ocp-Apim-Subscription-Key",
+            "value": "<OCP_APIM_SUBSCRIPTION_KEY>"
+          },
+          {
+            "name": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "contentType": "urlEncoded",
+        "shareCookies": false,
+        "parseResponse": true,
+        "allowRedirects": true,
+        "stopOnHttpError": true,
+        "urlEncodedBodyContent": [
+          {
+            "name": "Client_Id",
+            "value": "<SECRET>"
+          },
+          {
+            "name": "Client_Secret",
+            "value": "<CLIENT_SECRET>"
+          },
+          {
+            "name": "grant_type",
+            "value": "client_credentials"
+          }
+        ],
+        "requestCompressedContent": true
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 12,
+      "module": "builtin:BasicFeeder",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "array": "{{7.body.data}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 74,
+      "module": "zoho-desk:getObject",
+      "version": 1,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "id": "{{12.id}}",
+        "selectModule": "tickets"
+      },
+      "filter": {
+        "name": "BE tickets only (subject 'Bench Endorsement -', no test tickets)",
+        "conditions": [
+          [
+            {
+              "a": "{{12.layoutId}}",
+              "b": "<ID>",
+              "o": "text:equal"
+            },
+            {
+              "a": "{{12.subject}}",
+              "b": "Bench Endorsement -",
+              "o": "text:contain:ci"
+            },
+            {
+              "a": "{{12.subject}}",
+              "b": "Think Tank Test",
+              "o": "text:notcontain:ci"
+            }
+          ]
+        ]
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 150,
+      "module": "zoho-desk:makeApiCall",
+      "version": 1,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "url": "v1/tickets/{{12.id}}/blueprint",
+        "method": "GET",
+        "headers": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "orgId",
+            "value": "783934475"
+          }
+        ]
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 92,
+      "module": "zoho-desk:makeApiCall",
+      "version": 1,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "url": "v1/tickets/{{74.id}}/comments",
+        "method": "GET",
+        "headers": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "filter": {
+        "name": "Has 'Endorsed to Allocation' transition",
+        "conditions": [
+          [
+            {
+              "a": "{{first(map(150.body.transitions; \"id\"; \"toState\"; \"Endorsed to Allocation\"))}}",
+              "o": "exist"
+            }
+          ]
+        ]
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 16,
+      "module": "google-sheets:filterRows",
+      "version": 2,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "from": "drive",
+        "filter": [
+          [
+            {
+              "a": "F",
+              "b": "{{replace(12.email; \"@<company>.com\"; \"@example.com\")}}",
+              "o": "text:equal"
+            }
+          ],
+          [
+            {
+              "a": "F",
+              "b": "{{replace(74.description; \"/[\\s\\S]*<b>Doer Email<\\/b>:\\s*([^<]+)[\\s\\S]*/\"; \"$1\")}}",
+              "o": "text:equal"
+            }
+          ]
+        ],
+        "sheetId": "Master List Draft",
+        "sortOrder": "asc",
+        "spreadsheetId": "<GOOGLE_FILE_ID>",
+        "tableFirstRow": "A1:CZ1",
+        "includesHeaders": true,
+        "valueRenderOption": "FORMATTED_VALUE",
+        "dateTimeRenderOption": "FORMATTED_STRING"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 72,
+      "module": "builtin:BasicAggregator",
+      "version": 1,
+      "parameters": {
+        "feeder": 16
+      },
+      "mapper": {
+        "0": "{{16.`0`}}",
+        "1": "{{16.`1`}}",
+        "2": "{{16.`2`}}",
+        "3": "{{16.`3`}}",
+        "4": "{{16.`4`}}",
+        "5": "{{16.`5`}}",
+        "6": "{{16.`6`}}",
+        "7": "{{16.`7`}}",
+        "8": "{{16.`8`}}",
+        "9": "{{16.`9`}}",
+        "10": "{{16.`10`}}",
+        "11": "{{16.`11`}}",
+        "12": "{{16.`12`}}",
+        "13": "{{16.`13`}}",
+        "14": "{{16.`14`}}",
+        "15": "{{16.`15`}}",
+        "16": "{{16.`16`}}",
+        "17": "{{16.`17`}}",
+        "18": "{{16.`18`}}",
+        "19": "{{16.`19`}}",
+        "20": "{{16.`20`}}",
+        "21": "{{16.`21`}}",
+        "22": "{{16.`22`}}",
+        "23": "{{16.`23`}}",
+        "24": "{{16.`24`}}",
+        "25": "{{16.`25`}}",
+        "26": "{{16.`26`}}",
+        "27": "{{16.`27`}}",
+        "28": "{{16.`28`}}",
+        "29": "{{16.`29`}}",
+        "30": "{{16.`30`}}",
+        "31": "{{16.`31`}}",
+        "32": "{{16.`32`}}",
+        "33": "{{16.`33`}}",
+        "34": "{{16.`34`}}",
+        "35": "{{16.`35`}}",
+        "36": "{{16.`36`}}",
+        "37": "{{16.`37`}}",
+        "38": "{{16.`38`}}",
+        "39": "{{16.`39`}}",
+        "40": "{{16.`40`}}",
+        "41": "{{16.`41`}}",
+        "42": "{{16.`42`}}",
+        "43": "{{16.`43`}}",
+        "44": "{{16.`44`}}",
+        "45": "{{16.`45`}}",
+        "46": "{{16.`46`}}",
+        "47": "{{16.`47`}}",
+        "48": "{{16.`48`}}",
+        "49": "{{16.`49`}}",
+        "50": "{{16.`50`}}",
+        "51": "{{16.`51`}}",
+        "52": "{{16.`52`}}",
+        "53": "{{16.`53`}}",
+        "54": "{{16.`54`}}",
+        "55": "{{16.`55`}}",
+        "56": "{{16.`56`}}",
+        "57": "{{16.`57`}}",
+        "58": "{{16.`58`}}",
+        "59": "{{16.`59`}}",
+        "60": "{{16.`60`}}",
+        "61": "{{16.`61`}}",
+        "62": "{{16.`62`}}",
+        "63": "{{16.`63`}}",
+        "64": "{{16.`64`}}",
+        "65": "{{16.`65`}}",
+        "66": "{{16.`66`}}",
+        "67": "{{16.`67`}}",
+        "68": "{{16.`68`}}",
+        "69": "{{16.`69`}}",
+        "70": "{{16.`70`}}",
+        "71": "{{16.`71`}}",
+        "72": "{{16.`72`}}",
+        "73": "{{16.`73`}}",
+        "74": "{{16.`74`}}",
+        "75": "{{16.`75`}}",
+        "76": "{{16.`76`}}",
+        "77": "{{16.`77`}}",
+        "78": "{{16.`78`}}",
+        "79": "{{16.`79`}}",
+        "80": "{{16.`80`}}",
+        "81": "{{16.`81`}}",
+        "82": "{{16.`82`}}",
+        "83": "{{16.`83`}}",
+        "84": "{{16.`84`}}",
+        "85": "{{16.`85`}}",
+        "86": "{{16.`86`}}",
+        "87": "{{16.`87`}}",
+        "88": "{{16.`88`}}",
+        "89": "{{16.`89`}}",
+        "90": "{{16.`90`}}",
+        "91": "{{16.`91`}}",
+        "92": "{{16.`92`}}",
+        "93": "{{16.`93`}}",
+        "94": "{{16.`94`}}",
+        "95": "{{16.`95`}}",
+        "96": "{{16.`96`}}",
+        "97": "{{16.`97`}}",
+        "98": "{{16.`98`}}",
+        "99": "{{16.`99`}}",
+        "100": "{{16.`100`}}",
+        "101": "{{16.`101`}}",
+        "102": "{{16.`102`}}",
+        "103": "{{16.`103`}}",
+        "__SHEET__": "{{16.`__SHEET__`}}",
+        "__IMTINDEX__": "{{16.`__IMTINDEX__`}}",
+        "__IMTLENGTH__": "{{16.`__IMTLENGTH__`}}",
+        "__ROW_NUMBER__": "{{16.`__ROW_NUMBER__`}}",
+        "__SPREADSHEET_ID__": "{{16.`__SPREADSHEET_ID__`}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 60,
+      "module": "google-sheets:filterRows",
+      "version": 2,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "from": "drive",
+        "limit": "10",
+        "filter": [
+          [
+            {
+              "a": "N",
+              "b": "{{get(split(get(split(72.array[].`46`; \"id=\"); 2); \"&\"); 1)}}",
+              "o": "text:equal"
+            },
+            {
+              "a": "O",
+              "b": "Leave",
+              "o": "text:equal"
+            }
+          ]
+        ],
+        "orderBy": "A",
+        "sheetId": "Sheet1",
+        "fieldType": "string",
+        "sortOrder": "asc",
+        "spreadsheetId": "<GOOGLE_FILE_ID>",
+        "tableFirstRow": "A1:CZ1",
+        "includesHeaders": true,
+        "valueRenderOption": "FORMATTED_VALUE",
+        "dateTimeRenderOption": "FORMATTED_STRING"
+      },
+      "filter": {
+        "name": "",
+        "conditions": [
+          [
+            {
+              "a": "{{72.array}}",
+              "b": "1",
+              "o": "array:greaterorequal"
+            }
+          ]
+        ]
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 105,
+      "module": "builtin:BasicAggregator",
+      "version": 1,
+      "parameters": {
+        "feeder": 60
+      },
+      "mapper": {
+        "0": "{{60.`0`}}",
+        "1": "{{60.`1`}}",
+        "2": "{{60.`2`}}",
+        "3": "{{60.`3`}}",
+        "4": "{{60.`4`}}",
+        "5": "{{60.`5`}}",
+        "6": "{{60.`6`}}",
+        "7": "{{60.`7`}}",
+        "8": "{{60.`8`}}",
+        "9": "{{60.`9`}}",
+        "10": "{{60.`10`}}",
+        "11": "{{60.`11`}}",
+        "12": "{{60.`12`}}",
+        "13": "{{60.`13`}}",
+        "14": "{{60.`14`}}",
+        "15": "{{60.`15`}}",
+        "16": "{{60.`16`}}",
+        "17": "{{60.`17`}}",
+        "18": "{{60.`18`}}",
+        "19": "{{60.`19`}}",
+        "20": "{{60.`20`}}",
+        "21": "{{60.`21`}}",
+        "23": "{{60.`23`}}",
+        "24": "{{60.`24`}}",
+        "25": "{{60.`25`}}",
+        "__SHEET__": "{{60.`__SHEET__`}}",
+        "__IMTINDEX__": "{{60.`__IMTINDEX__`}}",
+        "__IMTLENGTH__": "{{60.`__IMTLENGTH__`}}",
+        "__ROW_NUMBER__": "{{60.`__ROW_NUMBER__`}}",
+        "__SPREADSHEET_ID__": "{{60.`__SPREADSHEET_ID__`}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 302,
+      "module": "google-sheets:filterRows",
+      "version": 2,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "from": "drive",
+        "limit": "50",
+        "filter": [
+          [
+            {
+              "a": "D",
+              "b": "{{72.array[].`5`}}",
+              "o": "text:equal"
+            }
+          ]
+        ],
+        "sheetId": "Sheet1",
+        "sortOrder": "asc",
+        "spreadsheetId": "<GOOGLE_FILE_ID>",
+        "tableFirstRow": "A1:CZ1",
+        "includesHeaders": true,
+        "valueRenderOption": "FORMATTED_VALUE",
+        "dateTimeRenderOption": "FORMATTED_STRING"
+      },
+      "filter": {
+        "name": "Doer found in Master List",
+        "conditions": [
+          [
+            {
+              "a": "{{72.array[].`5`}}",
+              "o": "exist"
+            }
+          ]
+        ]
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Previous BE form rows for this Doer"
+        }
+      }
+    },
+    {
+      "id": 303,
+      "module": "builtin:BasicAggregator",
+      "version": 1,
+      "parameters": {
+        "feeder": 302
+      },
+      "mapper": {
+        "0": "{{302.`0`}}",
+        "1": "{{302.`1`}}",
+        "2": "{{302.`2`}}",
+        "3": "{{302.`3`}}",
+        "4": "{{302.`4`}}",
+        "5": "{{302.`5`}}",
+        "6": "{{302.`6`}}",
+        "7": "{{302.`7`}}",
+        "8": "{{302.`8`}}",
+        "9": "{{302.`9`}}",
+        "10": "{{302.`10`}}",
+        "11": "{{302.`11`}}",
+        "__ROW_NUMBER__": "{{302.`__ROW_NUMBER__`}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 300,
+      "module": "http:MakeRequest",
+      "version": 4,
+      "parameters": {
+        "tlsType": "",
+        "authenticationType": "noAuth"
+      },
+      "mapper": {
+        "url": "https://api.sprout.ph/timeattendance/api/v1/Schedules?DateFrom={{formatDate(addDays(now; -7); \"YYYY-MM-DD\"; \"Asia/Manila\")}}&DateTo={{formatDate(addDays(now; 92); \"YYYY-MM-DD\"; \"Asia/Manila\")}}&EmployeeId={{ifempty(get(split(get(split(72.array[].`46`; \"id=\"); 2); \"&\"); 1); \"20225\")}}&PageNumber=1&RowsPerPage=100",
+        "method": "get",
+        "headers": [
+          {
+            "name": "Authorization",
+            "value": "{{13.data.token_type}} {{13.data.access_token}}"
+          },
+          {
+            "name": "Ocp-Apim-Subscription-Key",
+            "value": "<OCP_APIM_SUBSCRIPTION_KEY>"
+          }
+        ],
+        "shareCookies": false,
+        "parseResponse": true,
+        "allowRedirects": true,
+        "stopOnHttpError": false,
+        "requestCompressedContent": true
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Read Sprout holidays (next ~3 months)"
+        }
+      }
+    },
+    {
+      "id": 64,
+      "module": "code:ExecuteCode",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "input": [
+          {
+            "name": "doerName",
+            "value": "{{72.array[].`4`}}"
+          },
+          {
+            "name": "doerEmail",
+            "value": "{{72.array[].`5`}}"
+          },
+          {
+            "name": "founderName",
+            "value": "{{72.array[].`38`}}"
+          },
+          {
+            "name": "doerType",
+            "value": "{{72.array[].`9`}}"
+          },
+          {
+            "name": "description",
+            "value": "{{92.body.data}}{{74.description}}"
+          },
+          {
+            "name": "ticketDescription",
+            "value": "{{74.description}}"
+          },
+          {
+            "name": "customFields",
+            "value": "{{74.customFields}}"
+          },
+          {
+            "name": "masterListCount",
+            "value": "{{length(72.array)}}"
+          },
+          {
+            "name": "sproutId",
+            "value": "{{get(split(get(split(72.array[].`46`; \"id=\"); 2); \"&\"); 1)}}"
+          },
+          {
+            "name": "sproutHolidays",
+            "value": "{{300.data}}"
+          },
+          {
+            "name": "sproutHolidaysStatus",
+            "value": "{{300.statusCode}}"
+          },
+          {
+            "name": "founderNamesAll",
+            "value": "{{join(map(72.array; \"10\"); \"||\")}}"
+          },
+          {
+            "name": "founderNamesUnmatched",
+            "value": "{{join(map(72.array; \"10\"; \"33\"; \"PT - Unmatched\"); \"||\")}}"
+          },
+          {
+            "name": "prevBeStartDates",
+            "value": "{{join(map(303.array; \"6\"); \"||\")}}"
+          },
+          {
+            "name": "prevBePtStartDates",
+            "value": "{{join(map(303.array; \"10\"); \"||\")}}"
+          }
+        ],
+        "language": "javascript",
+        "inputFormat": "editor",
+        "dependencies": [],
+        "codeEditorJavascript": "// ==========================================\n// PART 1: READ INPUTS & SETUP\n// ==========================================\nlet mappedData = {};\n\nif (typeof input !== 'undefined' && Array.isArray(input)) {\n    input.forEach(item => {\n        if (item && item.name) {\n            mappedData[item.name] = item.value;\n        }\n    });\n} else if (typeof input !== 'undefined' && typeof input === 'object') {\n    mappedData = input;\n}\n\nconst description = String(mappedData.description || \"\");\nconst customFields = mappedData.customFields || {};\n\nconst masterListCount = Number(mappedData.masterListCount) || 0;\nconst leavesCount = Number(mappedData.leavesCount) || 0;\nconst leaveFrom = mappedData.leaveFrom || \"\";\nconst leaveTo = mappedData.leaveTo || \"\";\nconst sproutId = String(mappedData.sproutId || \"\").trim();\n\n// ==========================================\n// PART 2: ZOHO DESK LOGIC (HTML Extraction + Fallbacks)\n// ==========================================\nconst cleanHTMLToText = (str) => {\n    if (!str) return \"\";\n    let cleaned = String(str)\n        .replace(/<br\\s*\\/?>/gi, '\\n')\n        .replace(/<\\/p>/gi, '\\n')\n        .replace(/<\\/li>/gi, '\\n')\n        .replace(/<\\/div>/gi, '\\n')\n        .replace(/<li[^>]*>/gi, '\\n- ')\n        .replace(/<[^>]*>?/gm, '')\n        .trim();\n\n    cleaned = cleaned.replace(/&amp;/g, '&').replace(/&quot;/g, '\"').replace(/&lt;/g, '<')\n                     .replace(/&gt;/g, '>').replace(/&#39;/g, \"'\").replace(/&apos;/g, \"'\")\n                     .replace(/&nbsp;/g, ' ');\n\n    cleaned = cleaned.replace(/[ \\t]+/g, ' ');\n    return cleaned.replace(/\\n+/g, '\\n').trim();\n};\n\nconst descriptionText = cleanHTMLToText(description);\n\nconst irTemplateRegex = /\\(?provide details of the doer.*?s infractions using the the format.*?Outcome;?\\)?/gi;\nconst recTemplateRegex = /For Rematch \\/ For Termination/gi;\nconst shiftTemplateRegex = /None - Doer can any shift \\/ There are existing restrictions.*?\\((Must provide details)\\)/gi;\n\nconst sectionHeaders = [\n    \"Recommendation\", \"Shift Restriction\", \"Vacation Leaves\", \"RESIGNATION\",\n    \"Expectations Setting\", \"Summary\", \"Reason for Rematching\", \"Reason for Cancellation\",\n    \"IR History\", \"R History\", \"Doer Name\", \"Doer Email\", \"Founder Name\", \"End Date\", \"Training Date\",\n    \"DSL Checklist\", \"DS Admin Checklist\", \"Allocation Checklist\", \"Bench Process\"\n].join(\"|\");\n\nconst nextSection = `(?=\\\\n[ \\\\t]*(?:-[ \\\\t]*)?(?:(?:${sectionHeaders})\\\\b|={3,})|$)`;\n\nfunction extractFieldRobust(regexPatternString, fallbackKey, templatesToRemoveRegex = []) {\n    let extracted = \"\";\n    const regex = new RegExp(`(?:^|\\\\n)[ \\\\t]*(?:-[ \\\\t]*)?${regexPatternString}[ \\\\t]*([\\\\s\\\\S]*?)${nextSection}`, \"i\");\n    const match = descriptionText.match(regex);\n    if (match) {\n        extracted = match[1].trim();\n    } else if (customFields && customFields[fallbackKey]) {\n        extracted = cleanHTMLToText(customFields[fallbackKey]);\n    }\n    if (!extracted) return \"\";\n    templatesToRemoveRegex.forEach(rx => {\n        extracted = extracted.replace(rx, \"\").trim();\n    });\n    extracted = extracted.replace(/={3,}/g, '').trim();\n    extracted = extracted.replace(/^[-:;.,=]\\s*/, '').trim();\n    return extracted || \"\";\n}\n\nconst zohoDoerName = extractFieldRobust(\"Doer Name:?\", \"Current Doer Name\");\nconst zohoDoerEmail = extractFieldRobust(\"Doer Email:?\", \"Doer Email\");\nconst zohoFounderName = extractFieldRobust(\"Founder Name:?\", \"Founder's Name\");\n// End Date: read ONLY from the ticket description (not comments / AI summaries), and only accept a real date\nconst _ticketDescText = cleanHTMLToText(mappedData.ticketDescription || \"\");\nconst _edm = _ticketDescText.match(/End Date\\s*:\\s*([^\\n]+)/i);\nconst _edRaw = _edm ? _edm[1].trim() : (customFields && customFields[\"Training Date\"] ? String(customFields[\"Training Date\"]) : \"\");\nconst zohoEndDate = (_edRaw && !isNaN(new Date(_edRaw).getTime())) ? _edRaw : \"\";\n\nconst zohoReason = extractFieldRobust(\"Reason for (?:Rematching|Cancellation):?\", \"Detailed Reason for Sanction\");\nconst zohoIrHistory = extractFieldRobust(\"(?:IR|R) History:?\", \"IR History\", [irTemplateRegex]);\nconst zohoRecommendation = extractFieldRobust(\"Recommendation:?\", \"Recommendation: For Rematch / For Termination\", [recTemplateRegex]);\nconst zohoShiftRestriction = extractFieldRobust(\"Shift Restriction:?\", \"Shift Restriction\", [shiftTemplateRegex]);\n\nconst vacTemplateRegex = /List of pre-approved leave dates and reason for the leaves;?/gi;\nconst zohoVacationLeaves = extractFieldRobust(\"Vacation Leaves:?\", \"Vacation Leaves\", [vacTemplateRegex]);\n\nconst safeJsonString = (str) => {\n    if (!str) return \"N/A\";\n    return str.replace(/\\r?\\n/g, '\\\\n').replace(/\"/g, '\\\\\"');\n};\n\nlet combinedDslFeedback = `IR History: ${safeJsonString(zohoIrHistory)}\\\\nRecommendation: ${safeJsonString(zohoRecommendation)}\\\\nShift Restriction: ${safeJsonString(zohoShiftRestriction)}`;\n\n// ==========================================\n// PART 3: COMBINE DATA & APPLY FALLBACKS\n// ==========================================\nconst finalDoerName = mappedData.doerName || zohoDoerName || \"N/A\";\nconst finalDoerEmail = mappedData.doerEmail || zohoDoerEmail || \"N/A\";\nconst finalFounderName = zohoFounderName || mappedData.founderName || \"N/A\";\nconst finalEndDateString = mappedData.doerEndDate || zohoEndDate || \"\";\n\n// ==========================================\n// PART 4: DATE & SHEET LOGIC\n// ==========================================\nconst rawDoerType = String(mappedData.doerType || \"\");\nconst isPartTimeDoer = rawDoerType.toLowerCase().replace(\"-\", \" \").includes(\"part time\");\n\nconst finalDoerType = isPartTimeDoer\n    ? \"Part-time Doer (DMVA - e-Commerce)\"\n    : \"Full time Doer (DMVA, e-Commerce)\";\n\n// v2.1 (2026-12-09): \"still matched\" = another Master List row with a real founder (Asana Founder Name filled,\n// Stage not \"PT - Unmatched\") that is NOT the founder on this BE ticket. Empty PTFD2 slots no longer count.\nfunction _splitList(v){ if (Array.isArray(v)) return v.map(x=>String(x==null?\"\":x)); const s=String(v==null?\"\":v); return s===\"\"?[]:s.split(\"||\"); }\nfunction _normName(s){ return String(s||\"\").toLowerCase().replace(/\\(.*?\\)/g,\" \").replace(/[^a-z ]/g,\" \").replace(/\\s+/g,\" \").trim(); }\nfunction _sameFounder(a,b){ const x=_normName(a), y=_normName(b); if(!x||!y) return false; if(x===y||x.includes(y)||y.includes(x)) return true;\n  const xs=x.split(\" \"), ys=y.split(\" \"); return xs[0]===ys[0] && xs[xs.length-1]===ys[ys.length-1]; }\nconst _hasFounderInputs = mappedData.founderNamesAll !== undefined;\nconst _unmatchedPool = _splitList(mappedData.founderNamesUnmatched).map(s=>s.trim()).filter(Boolean);\nconst _activeFounders = _splitList(mappedData.founderNamesAll).map(s=>s.trim()).filter(Boolean)\n  .filter(n => { const i=_unmatchedPool.findIndex(u=>_normName(u)===_normName(n)); if(i>=0){ _unmatchedPool.splice(i,1); return false; } return true; });\nconst _ticketFounder = zohoFounderName || mappedData.founderName || \"\";\nconst _ticketFounderInList = _activeFounders.some(n => _sameFounder(n, _ticketFounder));\nconst otherActiveFounders = _ticketFounderInList\n  ? _activeFounders.filter(n => !_sameFounder(n, _ticketFounder))\n  : _activeFounders.slice(1); // ticket founder name didn't match any row: assume one of the rows is the endorsed founder\nconst hasMultipleMatches = _hasFounderInputs ? otherActiveFounders.length > 0 : masterListCount >= 2;\nconst isStillMatchedOnOtherPTFounder = isPartTimeDoer ? (hasMultipleMatches ? \"Yes\" : \"No\") : \"No\";\n\nconst PH_HOLIDAYS_2026 = [\n  { date: \"2026-01-01\", name: \"New Year's Day\" },\n  { date: \"2026-02-17\", name: \"EDSA Revolution Anniversary\" },\n  { date: \"2026-02-25\", name: \"People Power Anniversary (Working Holiday)\", working: true },\n  { date: \"2026-03-16\", name: \"Start of Ramadan (tentative)\" },\n  { date: \"2026-03-20\", name: \"Araw ng Kagitingan (moved, tentative)\" },\n  { date: \"2026-04-02\", name: \"Maundy Thursday\" },\n  { date: \"2026-04-03\", name: \"Good Friday\" },\n  { date: \"2026-04-04\", name: \"Black Saturday\" },\n  { date: \"2026-04-09\", name: \"Araw ng Kagitingan\" },\n  { date: \"2026-05-01\", name: \"Labor Day\" },\n  { date: \"2026-05-27\", name: \"Eid'l Fitr (tentative)\" },\n  { date: \"2026-06-12\", name: \"Independence Day\" },\n  { date: \"2026-08-14\", name: \"Eid'l Adha (tentative)\" },\n  { date: \"2026-08-21\", name: \"Ninoy Aquino Day\" },\n  { date: \"2026-08-31\", name: \"National Heroes Day\" },\n  { date: \"2026-11-01\", name: \"All Saints' Day\" },\n  { date: \"2026-11-02\", name: \"All Souls' Day\" },\n  { date: \"2026-11-30\", name: \"Bonifacio Day\" },\n  { date: \"2026-12-08\", name: \"Feast of the Immaculate Conception\" },\n  { date: \"2026-12-24\", name: \"Christmas Eve\" },\n  { date: \"2026-12-25\", name: \"Christmas Day\" },\n  { date: \"2026-12-30\", name: \"Rizal Day\" },\n  { date: \"2026-12-31\", name: \"Last Day of the Year\" },\n];\n\n// Holidays now come from Sprout (Schedules API, module \"Read Sprout holidays\"): any day whose holidays[] has a\n// Non-Working Holiday (special WORKING days are ignored). PH_HOLIDAYS_2026 above is only a fallback, used when the\n// Sprout call failed or the date is outside the range that was read.\nconst SPROUT_HOL = new Set();\nconst SPROUT_DAYS = new Set();\nlet holidaySource = \"fallback list (Sprout holidays not read)\";\ntry {\n    let sd = mappedData.sproutHolidays;\n    if (typeof sd === 'string' && sd.trim()) sd = JSON.parse(sd);\n    const days = (sd && Array.isArray(sd.data)) ? sd.data : (Array.isArray(sd) ? sd : []);\n    if (String(mappedData.sproutHolidaysStatus || '200') === '200' && days.length) {\n        days.forEach(d => {\n            const ds = String((d && d.date) || '').slice(0, 10);\n            if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(ds)) return;\n            SPROUT_DAYS.add(ds);\n            const hs = Array.isArray(d.holidays) ? d.holidays : [];\n            if (hs.some(h => h && !/special\\s*working/i.test(String(h.type || '') + ' ' + String(h.premium || '')))) SPROUT_HOL.add(ds);\n        });\n        holidaySource = `Sprout (${SPROUT_HOL.size} holiday/s in ${SPROUT_DAYS.size} days read)`;\n    }\n} catch (e) { holidaySource = \"fallback list (Sprout holidays unreadable)\"; }\n\nfunction isNonWorkingHoliday(dateObj) {\n    const year = dateObj.getFullYear();\n    const month = String(dateObj.getMonth() + 1).padStart(2, '0');\n    const day = String(dateObj.getDate()).padStart(2, '0');\n    const dateString = `${year}-${month}-${day}`;\n    if (SPROUT_DAYS.has(dateString)) return SPROUT_HOL.has(dateString);\n    return PH_HOLIDAYS_2026.some(h => h.date === dateString && !h.working);\n}\n\nlet nextWorkingDayString = \"N/A\";\nif (finalEndDateString) {\n    let nextDay = new Date(finalEndDateString);\n    if (!isNaN(nextDay.getTime())) {\n        nextDay.setDate(nextDay.getDate() + 1);\n        while (nextDay.getDay() === 0 || nextDay.getDay() === 6 || isNonWorkingHoliday(nextDay)) {\n            nextDay.setDate(nextDay.getDate() + 1);\n        }\n        const yyyy = nextDay.getFullYear();\n        const mm = String(nextDay.getMonth() + 1).padStart(2, '0');\n        const dd = String(nextDay.getDate()).padStart(2, '0');\n        nextWorkingDayString = `${yyyy}-${mm}-${dd}`;\n    }\n}\n\nconst todayPHT = new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString().slice(0, 10);\nconst rawStartDateString = nextWorkingDayString; // before any \"in the past\" adjustment (used for duplicate check)\nlet startDateWasAdjusted = false;\nif (nextWorkingDayString !== \"N/A\" && nextWorkingDayString < todayPHT) {\n    let adj = new Date(todayPHT);\n    adj.setDate(adj.getDate() + 1);\n    while (adj.getDay() === 0 || adj.getDay() === 6 || isNonWorkingHoliday(adj)) {\n        adj.setDate(adj.getDate() + 1);\n    }\n    nextWorkingDayString = `${adj.getFullYear()}-${String(adj.getMonth() + 1).padStart(2, '0')}-${String(adj.getDate()).padStart(2, '0')}`;\n    startDateWasAdjusted = true;\n}\n\nlet startDateWithRetraining = \"N/A\";\nlet ptSelfStudyStartDate = \"N/A\";\n\nif (isStillMatchedOnOtherPTFounder === \"Yes\") {\n    ptSelfStudyStartDate = nextWorkingDayString;\n} else {\n    startDateWithRetraining = nextWorkingDayString;\n}\n\nlet preApprovedLeavesText = \"N/A\";\nif (zohoVacationLeaves && !/^n\\/?a$|^none$/i.test(zohoVacationLeaves.trim())) {\n    preApprovedLeavesText = safeJsonString(zohoVacationLeaves);\n} else if (leavesCount > 0) {\n    preApprovedLeavesText = `Yes (${leavesCount} leave/s: ${leaveFrom} to ${leaveTo})`;\n}\n\n// ==========================================\n// PART 4B: SCHEDULE DECISION (v2)\n// ==========================================\nfunction _to24h(t){const m=String(t).trim().match(/^(\\d{1,2})(?::(\\d{2}))?\\s*([ap]\\.?m\\.?)$/i);if(!m)return null;let h=+m[1];const min=m[2]||\"00\";const mer=m[3].toLowerCase().replace(/\\./g,\"\");if(mer===\"pm\"&&h!==12)h+=12;if(mer===\"am\"&&h===12)h=0;return String(h).padStart(2,\"0\")+\":\"+min;}\nfunction _parseReqSched(txt){const T=\"(\\\\d{1,2}(?::\\\\d{2})?\\\\s*[ap]\\\\.?m\\\\.?)\";const re=new RegExp(\"schedule\\\\b[^.\\\\n]*?\\\\bto\\\\b\\\\s*\"+T+\"\\\\s*(?:to|-|\\u2013|\\u2014|until)\\\\s*\"+T,\"i\");const m=txt.match(re);if(!m)return null;const f=_to24h(m[1]),t=_to24h(m[2]);return (f&&t)?{from:f,to:t}:null;}\nfunction _midBreak(from,to){const q=s=>{const[a,b]=s.split(\":\").map(Number);return a*60+b;};let s=q(from),e=q(to),d=(e-s+1440)%1440;if(d===0)d=1440;let mid=(s+Math.floor(d/2))%1440;const f=x=>String(Math.floor(x/60)).padStart(2,\"0\")+\":\"+String(x%60).padStart(2,\"0\");return{bStart:f(mid),bEnd:f((mid+30)%1440)};}\nfunction _addMin(t,m){const[a,b]=t.split(\":\").map(Number);const x=((a*60+b+m)%1440+1440)%1440;return String(Math.floor(x/60)).padStart(2,\"0\")+\":\"+String(x%60).padStart(2,\"0\");}\nfunction _nthSundayUTC(y,m,n){const f=new Date(Date.UTC(y,m,1));const off=(7-f.getUTCDay())%7;return new Date(Date.UTC(y,m,1+off+7*(n-1)));}\nfunction _isUsDst(dateStr){const d=new Date(dateStr+\"T00:00:00Z\");if(isNaN(d.getTime()))return true;const y=d.getUTCFullYear();return d>=_nthSundayUTC(y,2,2)&&d<_nthSundayUTC(y,10,1);}\n\n// Standard bench shift follows US DST: PDT = 23:00-07:00, PST = 23:59-07:59 (by effectivity date)\nconst _effDate = (nextWorkingDayString && nextWorkingDayString !== \"N/A\") ? nextWorkingDayString : todayPHT;\nconst _dst = _isUsDst(_effDate);\n// From Nov 23, 2026: 9-hour bench shift, 1-hour break starting 4 hours in\nconst NINE_HR_FROM = \"2026-11-23\";\nconst _nineHr = _effDate >= NINE_HR_FROM;\nconst STD_FROM = _dst ? \"23:00\" : \"23:59\";\nconst STD_TO   = _nineHr ? (_dst ? \"08:00\" : \"08:59\") : (_dst ? \"07:00\" : \"07:59\");\n\nconst _text = descriptionText || \"\";\n// Ignore the pasted AI meeting summary (\"Full Discussion: AI Summary Notes\") when scanning for resigning / custom hours / retraction\nconst _scanText = _text.replace(/Full Discussion[\\s\\S]*?(?=DSL Checklist|DS Admin Checklist|Allocation Checklist|Doer Schedule Updated|Bench Endorsement Details|$)/gi, \" \");\nconst _dslFilled   = !!(zohoRecommendation || zohoIrHistory || zohoShiftRestriction);\n// Retraction / duplicate: only explicit wording, never 'Retracted NOD/IR/warning' or AI-summary talk\nconst _retractText = _scanText.replace(/\\bretract(ed|ion)?\\s+(nod|ir|nte|warning|written|verbal|infraction|offen[cs]e)\\w*/gi, \" \");\nconst _isRetracted = /\\brequest(ed|s|ing)?\\s+(to\\s+|for\\s+(a\\s+|the\\s+)?)?retract|\\bretract(ed|ing|ion of)?\\s+(the\\s+|this\\s+)?(ticket|endorsement|cancellation|rematch|bench|request|be)\\b|\\b(ticket|endorsement|cancellation|rematch|request)\\s+(is\\s+|was\\s+|has\\s+been\\s+|have\\s+been\\s+)?retracted\\b|\\b(founder|fd|client)\\s+(has\\s+)?retracted\\b/i.test(_retractText);\n// v2.2 (2026-12-09): a ticket is a DUPLICATE only if a BE form row already exists for the same Doer with the same\n// start date (i.e. same End Date). The word \"duplicate\" in comments is no longer used, so a changed End Date gets processed.\nfunction _normD(v){ v=String(v||\"\").trim(); let m=v.match(/^(\\d{4})-(\\d{2})-(\\d{2})/); if(m) return m[1]+\"-\"+m[2]+\"-\"+m[3];\n  m=v.match(/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})/); if(m) return m[3]+\"-\"+m[2].padStart(2,\"0\")+\"-\"+m[1].padStart(2,\"0\"); return \"\"; }\nconst _prevBeDates = [].concat(_splitList(mappedData.prevBeStartDates), _splitList(mappedData.prevBePtStartDates)).map(_normD).filter(Boolean);\nconst _dupMatch = (rawStartDateString && rawStartDateString !== \"N/A\")\n  ? _prevBeDates.find(d => d >= rawStartDateString && d <= nextWorkingDayString) : undefined;\nconst _isDupTicket = !!_dupMatch;\nconst duplicateNote = _isDupTicket ? `a BE form for this Doer with the same start date (${_dupMatch}) was already submitted` : \"\";\nconst _isDuplicate = _isRetracted || _isDupTicket;\nconst _noRematch = /\\b(do\\s+not|don'?t|not\\s+for)\\s+rematch\\b/i.test(zohoRecommendation);\nconst _dslNoUpdate = /do\\s+not\\s+update\\s+(the\\s+)?doer'?s?\\s+schedule/i.test(_text);\nconst _resText = _scanText\n    .replace(/\\bno\\s+(intention|intent|plans?)\\s+(of|to)\\s+(resign\\w*|leav\\w*)[^.\\n]*/gi, \" \")\n    .replace(/\\bnot\\s+(resigning|resign)\\b/gi, \" \");\nconst _recSaysRematch = /\\bfor\\s+rematch\\b/i.test(zohoRecommendation) && !/not\\s+for\\s+rematch|resign/i.test(zohoRecommendation);\nconst _affirmResign = /\\b(is|are|was|has|have|had|will\\s+be)\\s+(already\\s+)?(resigning|resigned)\\b|\\b(tendered|submitted|filed|sent|handed\\s+in)\\s+(a\\s+|his\\s+|her\\s+|their\\s+|the\\s+)?(letter\\s+of\\s+)?resignation\\b|\\bresign(ed|ation)\\s+effective\\b|\\bdoer\\s+resigned\\b/i.test(_resText);\nconst _isResigning = /resign/i.test(zohoRecommendation) || /resign/i.test(zohoReason) || (!_recSaysRematch && _affirmResign);\n\nlet scheduleAction, scheduleReason = \"\", schedFrom = \"\", schedTo = \"\", schedBreakStart = \"\", schedBreakEnd = \"\", schedNote = \"\";\nif (_isDuplicate)                          { scheduleAction = \"skip\"; scheduleReason = \"Duplicate / retracted ticket\"; }\nelse if (!_dslFilled)                      { scheduleAction = \"skip\"; scheduleReason = \"DSL checklist not filled in\"; }\nelse if (_dslNoUpdate)                     { scheduleAction = \"skip\"; scheduleReason = \"DSL requested no schedule change\"; }\nelse if (_isResigning)                     { scheduleAction = \"skip\"; scheduleReason = \"Doer is resigning / resigned\"; }\nelse if (_noRematch)                       { scheduleAction = \"skip\"; scheduleReason = \"DSL recommends do not rematch for now \\u2014 schedule not changed\"; }\nelse if (!sproutId)                        { scheduleAction = \"skip\"; scheduleReason = \"Doer not found in Master List (no Sprout ID) \\u2014 set schedule manually if needed\"; }\nelse if (isPartTimeDoer && isStillMatchedOnOtherPTFounder === \"Yes\") { scheduleAction = \"skip\"; scheduleReason = \"Part-time Doer still matched with another founder (\" + otherActiveFounders.join(\", \") + \") \\u2014 schedule not changed\"; }\nelse if (startDateWithRetraining === \"N/A\"){ scheduleAction = \"skip\"; scheduleReason = \"No End Date found \\u2014 set schedule manually\"; }\nelse {\n    scheduleAction = \"update\";\n    const p = _parseReqSched(_scanText);\n    if (p) { schedFrom = p.from; schedTo = p.to; schedNote = \"custom hours from DSL\"; }\n    else   { schedFrom = STD_FROM; schedTo = STD_TO; schedNote = \"standard bench shift\"; }\n    if (_nineHr) { schedTo = _addMin(schedFrom, 540); schedBreakStart = _addMin(schedFrom, 240); schedBreakEnd = _addMin(schedFrom, 300); }\n    else { const b = _midBreak(schedFrom, schedTo); schedBreakStart = b.bStart; schedBreakEnd = b.bEnd; }\n}\n\nconst scheduleResultComment = (scheduleAction === \"update\")\n    ? `**Doer Schedule Updated:** Yes \\u2014 ${schedFrom}\\u2013${schedTo} (${schedNote})\\\\n\\\\n**Vacation Leaves:** ${preApprovedLeavesText}\\\\n\\\\n*Moving ticket to Allocation*`\n    : `**Doer Schedule Updated:** No \\u2014 ${scheduleReason}\\\\n\\\\n**Vacation Leaves:** ${preApprovedLeavesText}\\\\n\\\\n*Moving ticket to Allocation*`;\n\n// ==========================================\n// PART 5: FINAL OUTPUT\n// ==========================================\nconst currentTimestamp = new Date().toLocaleString('en-GB', {\n    day: '2-digit', month: '2-digit', year: 'numeric',\n    hour: '2-digit', minute: '2-digit', second: '2-digit'\n}).replace(',', '');\n\nconst finalOutput = {\n    \"Timestamp\": currentTimestamp,\n    \"Doer Name\": finalDoerName,\n    \"Doer Email\": finalDoerEmail,\n    \"Founder Name\": finalFounderName,\n    \"Doer Type\": finalDoerType,\n    \"Doer's Start Date with Retraining\": startDateWithRetraining,\n    \"Does the Doer have any pre-approved leaves?\": preApprovedLeavesText,\n    \"DSL / DS Admin Feedback\": combinedDslFeedback,\n    \"Does the Doer still have a remaining Part-time Founder in Production?\": isStillMatchedOnOtherPTFounder,\n    \"Part-time Self-study Training Start Date\": ptSelfStudyStartDate,\n    \"Start Date Adjusted (was in the past)\": startDateWasAdjusted ? \"Yes\" : \"No\",\n    \"Schedule Action\": scheduleAction,\n    \"Schedule Reason\": scheduleReason,\n    \"Schedule From\": schedFrom,\n    \"Schedule To\": schedTo,\n    \"Schedule Break Start\": schedBreakStart,\n    \"Schedule Break End\": schedBreakEnd,\n    \"Schedule Result Comment\": scheduleResultComment,\n    \"DSL Filled\": _dslFilled ? \"Yes\" : \"No\",\n    \"Is Resigning\": _isResigning ? \"Yes\" : \"No\",\n    \"Holiday Source\": holidaySource,\n    \"Is Retracted\": _isRetracted ? \"Yes\" : \"No\",\n    \"Is Duplicate\": _isDupTicket ? \"Yes\" : \"No\",\n    \"Duplicate Note\": duplicateNote\n};\n\nreturn [ finalOutput ];\n"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 127,
+      "module": "builtin:BasicRouter",
+      "version": 1,
+      "parameters": {},
+      "mapper": null,
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      "routes": [
+        {
+          "flow": [
+            {
+              "id": 123,
+              "module": "builtin:BasicRouter",
+              "version": 1,
+              "parameters": {},
+              "mapper": null,
+              "filter": {
+                "name": "Not duplicate / retracted",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{64.result[].`Is Retracted`}}",
+                      "b": "No",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{64.result[].`Is Duplicate`}}",
+                      "b": "No",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0
+                }
+              },
+              "routes": [
+                {
+                  "flow": [
+                    {
+                      "id": 76,
+                      "module": "builtin:BasicRouter",
+                      "version": 1,
+                      "parameters": {},
+                      "mapper": null,
+                      "filter": {
+                        "name": "DSL filled, not resigning, not NFR",
+                        "conditions": [
+                          [
+                            {
+                              "a": "{{64.result[].`DSL Filled`}}",
+                              "b": "Yes",
+                              "o": "text:equal"
+                            },
+                            {
+                              "a": "{{64.result[].`Is Resigning`}}",
+                              "b": "No",
+                              "o": "text:equal"
+                            },
+                            {
+                              "a": "{{64.result[].`DSL / DS Admin Feedback`}}",
+                              "b": "NOT FOR REMATCH",
+                              "o": "text:notcontain:ci"
+                            }
+                          ]
+                        ]
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0
+                        }
+                      },
+                      "routes": [
+                        {
+                          "flow": [
+                            {
+                              "id": 180,
+                              "module": "http:MakeRequest",
+                              "version": 4,
+                              "parameters": {
+                                "tlsType": "",
+                                "authenticationType": "noAuth"
+                              },
+                              "mapper": {
+                                "url": "https://api.sprout.ph/timeattendance/api/v1/Schedules?DateFrom={{64.result[].`Doer's Start Date with Retraining`}}&DateTo={{formatDate(addDays(parseDate(64.result[].`Doer's Start Date with Retraining`; \"YYYY-MM-DD\"); 6); \"YYYY-MM-DD\")}}&EmployeeId={{get(split(get(split(72.array[].`46`; \"id=\"); 2); \"&\"); 1)}}&PageNumber=1&RowsPerPage=10",
+                                "method": "get",
+                                "headers": [
+                                  {
+                                    "name": "Authorization",
+                                    "value": "{{13.data.token_type}} {{13.data.access_token}}"
+                                  },
+                                  {
+                                    "name": "Ocp-Apim-Subscription-Key",
+                                    "value": "<OCP_APIM_SUBSCRIPTION_KEY>"
+                                  }
+                                ],
+                                "shareCookies": false,
+                                "parseResponse": true,
+                                "allowRedirects": true,
+                                "stopOnHttpError": false,
+                                "requestCompressedContent": true
+                              },
+                              "filter": {
+                                "name": "Schedule update",
+                                "conditions": [
+                                  [
+                                    {
+                                      "a": "{{64.result[].`Schedule Action`}}",
+                                      "b": "update",
+                                      "o": "text:equal"
+                                    }
+                                  ]
+                                ]
+                              },
+                              "metadata": {
+                                "designer": {
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "Read current Sprout schedule"
+                                }
+                              }
+                            },
+                            {
+                              "id": 185,
+                              "module": "builtin:BasicRouter",
+                              "version": 1,
+                              "parameters": {},
+                              "mapper": null,
+                              "metadata": {
+                                "designer": {
+                                  "x": 0,
+                                  "y": 0
+                                }
+                              },
+                              "routes": [
+                                {
+                                  "flow": [
+                                    {
+                                      "id": 14,
+                                      "module": "http:MakeRequest",
+                                      "version": 4,
+                                      "parameters": {
+                                        "tlsType": "",
+                                        "authenticationType": "noAuth"
+                                      },
+                                      "mapper": {
+                                        "url": "https://api.sprout.ph/empservice/api/v1/Employees/{{get(split(get(split(72.array[].`46`; \"id=\"); 2); \"&\"); 1)}}/WorkSchedule",
+                                        "method": "put",
+                                        "headers": [
+                                          {
+                                            "name": "Authorization",
+                                            "value": "{{13.data.token_type}} {{13.data.access_token}}"
+                                          },
+                                          {
+                                            "name": "Ocp-Apim-Subscription-Key",
+                                            "value": "<OCP_APIM_SUBSCRIPTION_KEY>"
+                                          }
+                                        ],
+                                        "contentType": "json",
+                                        "inputMethod": "jsonString",
+                                        "shareCookies": false,
+                                        "parseResponse": true,
+                                        "allowRedirects": true,
+                                        "stopOnHttpError": true,
+                                        "jsonStringBodyContent": "{\n  \"Sundaytimefrom\": \"REST DAY\",\n  \"Sundaytimeto\": \"REST DAY\",\n  \"SundayBreakStart\": \"REST DAY\",\n  \"SundayBreakEnd\": \"REST DAY\",\n  \"SundayIsRestday\": true,\n\n  \"Mondaytimefrom\": \"{{64.result[].`Schedule From`}}\",\n  \"Mondaytimeto\": \"{{64.result[].`Schedule To`}}\",\n  \"MondayBreakStart\": \"{{64.result[].`Schedule Break Start`}}\",\n  \"MondayBreakEnd\": \"{{64.result[].`Schedule Break End`}}\",\n  \"MondayIsRestday\": false,\n\n  \"Tuesdaytimefrom\": \"{{64.result[].`Schedule From`}}\",\n  \"Tuesdaytimeto\": \"{{64.result[].`Schedule To`}}\",\n  \"TuesdayBreakStart\": \"{{64.result[].`Schedule Break Start`}}\",\n  \"TuesdayBreakEnd\": \"{{64.result[].`Schedule Break End`}}\",\n  \"TuesdayIsRestday\": false,\n\n  \"Wednesdaytimefrom\": \"{{64.result[].`Schedule From`}}\",\n  \"Wednesdaytimeto\": \"{{64.result[].`Schedule To`}}\",\n  \"WednesdayBreakStart\": \"{{64.result[].`Schedule Break Start`}}\",\n  \"WednesdayBreakEnd\": \"{{64.result[].`Schedule Break End`}}\",\n  \"WednesdayIsRestday\": false,\n\n  \"Thursdaytimefrom\": \"{{64.result[].`Schedule From`}}\",\n  \"Thursdaytimeto\": \"{{64.result[].`Schedule To`}}\",\n  \"ThursdayBreakStart\": \"{{64.result[].`Schedule Break Start`}}\",\n  \"ThursdayBreakEnd\": \"{{64.result[].`Schedule Break End`}}\",\n  \"ThursdayIsRestday\": false,\n\n  \"Fridaytimefrom\": \"{{64.result[].`Schedule From`}}\",\n  \"Fridaytimeto\": \"{{64.result[].`Schedule To`}}\",\n  \"FridayBreakStart\": \"{{64.result[].`Schedule Break Start`}}\",\n  \"FridayBreakEnd\": \"{{64.result[].`Schedule Break End`}}\",\n  \"FridayIsRestday\": false,\n\n  \"Saturdaytimefrom\": \"REST DAY\",\n  \"Saturdaytimeto\": \"REST DAY\",\n  \"SaturdayBreakStart\": \"REST DAY\",\n  \"SaturdayBreakEnd\": \"REST DAY\",\n  \"SaturdayIsRestday\": true,\n\n  \"scheduleTypeId\": 1,\n  \"scheduleType\": \"Normal Shift\",\n  \"Noofhourstowork\": 9,\n  \"effectivityDate\": \"{{64.result[].`Doer's Start Date with Retraining`}}\",\n  \"isCompressedWorkweek\": false\n}",
+                                        "requestCompressedContent": true
+                                      },
+                                      "filter": {
+                                        "name": "Not already set in Sprout",
+                                        "conditions": [
+                                          [
+                                            {
+                                              "a": "{{join(map(180.data.data; \"shiftStart\"); \",\")}}",
+                                              "b": "T{{64.result[].`Schedule From`}}:00",
+                                              "o": "text:notcontain"
+                                            }
+                                          ],
+                                          [
+                                            {
+                                              "a": "{{join(map(180.data.data; \"shiftEnd\"); \",\")}}",
+                                              "b": "T{{64.result[].`Schedule To`}}:00",
+                                              "o": "text:notcontain"
+                                            }
+                                          ]
+                                        ]
+                                      },
+                                      "metadata": {
+                                        "designer": {
+                                          "x": 0,
+                                          "y": 0,
+                                          "name": "Update Sprout schedule (attempt 1)"
+                                        }
+                                      },
+                                      "onerror": [
+                                        {
+                                          "id": 190,
+                                          "module": "util:FunctionSleep",
+                                          "version": 1,
+                                          "parameters": {},
+                                          "mapper": {
+                                            "duration": 15
+                                          },
+                                          "metadata": {
+                                            "designer": {
+                                              "x": 0,
+                                              "y": 0,
+                                              "name": "Wait 15s"
+                                            }
+                                          }
+                                        },
+                                        {
+                                          "id": 191,
+                                          "module": "http:MakeRequest",
+                                          "version": 4,
+                                          "parameters": {
+                                            "tlsType": "",
+                                            "authenticationType": "noAuth"
+                                          },
+                                          "mapper": {
+                                            "url": "https://api.sprout.ph/empservice/api/v1/Employees/{{get(split(get(split(72.array[].`46`; \"id=\"); 2); \"&\"); 1)}}/WorkSchedule",
+                                            "method": "put",
+                                            "headers": [
+                                              {
+                                                "name": "Authorization",
+                                                "value": "{{13.data.token_type}} {{13.data.access_token}}"
+                                              },
+                                              {
+                                                "name": "Ocp-Apim-Subscription-Key",
+                                                "value": "<OCP_APIM_SUBSCRIPTION_KEY>"
+                                              }
+                                            ],
+                                            "contentType": "json",
+                                            "inputMethod": "jsonString",
+                                            "shareCookies": false,
+                                            "parseResponse": true,
+                                            "allowRedirects": true,
+                                            "stopOnHttpError": true,
+                                            "jsonStringBodyContent": "{\n  \"Sundaytimefrom\": \"REST DAY\",\n  \"Sundaytimeto\": \"REST DAY\",\n  \"SundayBreakStart\": \"REST DAY\",\n  \"SundayBreakEnd\": \"REST DAY\",\n  \"SundayIsRestday\": true,\n\n  \"Mondaytimefrom\": \"{{64.result[].`Schedule From`}}\",\n  \"Mondaytimeto\": \"{{64.result[].`Schedule To`}}\",\n  \"MondayBreakStart\": \"{{64.result[].`Schedule Break Start`}}\",\n  \"MondayBreakEnd\": \"{{64.result[].`Schedule Break End`}}\",\n  \"MondayIsRestday\": false,\n\n  \"Tuesdaytimefrom\": \"{{64.result[].`Schedule From`}}\",\n  \"Tuesdaytimeto\": \"{{64.result[].`Schedule To`}}\",\n  \"TuesdayBreakStart\": \"{{64.result[].`Schedule Break Start`}}\",\n  \"TuesdayBreakEnd\": \"{{64.result[].`Schedule Break End`}}\",\n  \"TuesdayIsRestday\": false,\n\n  \"Wednesdaytimefrom\": \"{{64.result[].`Schedule From`}}\",\n  \"Wednesdaytimeto\": \"{{64.result[].`Schedule To`}}\",\n  \"WednesdayBreakStart\": \"{{64.result[].`Schedule Break Start`}}\",\n  \"WednesdayBreakEnd\": \"{{64.result[].`Schedule Break End`}}\",\n  \"WednesdayIsRestday\": false,\n\n  \"Thursdaytimefrom\": \"{{64.result[].`Schedule From`}}\",\n  \"Thursdaytimeto\": \"{{64.result[].`Schedule To`}}\",\n  \"ThursdayBreakStart\": \"{{64.result[].`Schedule Break Start`}}\",\n  \"ThursdayBreakEnd\": \"{{64.result[].`Schedule Break End`}}\",\n  \"ThursdayIsRestday\": false,\n\n  \"Fridaytimefrom\": \"{{64.result[].`Schedule From`}}\",\n  \"Fridaytimeto\": \"{{64.result[].`Schedule To`}}\",\n  \"FridayBreakStart\": \"{{64.result[].`Schedule Break Start`}}\",\n  \"FridayBreakEnd\": \"{{64.result[].`Schedule Break End`}}\",\n  \"FridayIsRestday\": false,\n\n  \"Saturdaytimefrom\": \"REST DAY\",\n  \"Saturdaytimeto\": \"REST DAY\",\n  \"SaturdayBreakStart\": \"REST DAY\",\n  \"SaturdayBreakEnd\": \"REST DAY\",\n  \"SaturdayIsRestday\": true,\n\n  \"scheduleTypeId\": 1,\n  \"scheduleType\": \"Normal Shift\",\n  \"Noofhourstowork\": 9,\n  \"effectivityDate\": \"{{64.result[].`Doer's Start Date with Retraining`}}\",\n  \"isCompressedWorkweek\": false\n}",
+                                            "requestCompressedContent": true
+                                          },
+                                          "metadata": {
+                                            "designer": {
+                                              "x": 0,
+                                              "y": 0,
+                                              "name": "Update Sprout schedule (attempt 2)"
+                                            }
+                                          },
+                                          "onerror": [
+                                            {
+                                              "id": 192,
+                                              "module": "util:FunctionSleep",
+                                              "version": 1,
+                                              "parameters": {},
+                                              "mapper": {
+                                                "duration": 30
+                                              },
+                                              "metadata": {
+                                                "designer": {
+                                                  "x": 0,
+                                                  "y": 0,
+                                                  "name": "Wait 30s"
+                                                }
+                                              }
+                                            },
+                                            {
+                                              "id": 193,
+                                              "module": "http:MakeRequest",
+                                              "version": 4,
+                                              "parameters": {
+                                                "tlsType": "",
+                                                "authenticationType": "noAuth"
+                                              },
+                                              "mapper": {
+                                                "url": "https://api.sprout.ph/empservice/api/v1/Employees/{{get(split(get(split(72.array[].`46`; \"id=\"); 2); \"&\"); 1)}}/WorkSchedule",
+                                                "method": "put",
+                                                "headers": [
+                                                  {
+                                                    "name": "Authorization",
+                                                    "value": "{{13.data.token_type}} {{13.data.access_token}}"
+                                                  },
+                                                  {
+                                                    "name": "Ocp-Apim-Subscription-Key",
+                                                    "value": "<OCP_APIM_SUBSCRIPTION_KEY>"
+                                                  }
+                                                ],
+                                                "contentType": "json",
+                                                "inputMethod": "jsonString",
+                                                "shareCookies": false,
+                                                "parseResponse": true,
+                                                "allowRedirects": true,
+                                                "stopOnHttpError": true,
+                                                "jsonStringBodyContent": "{\n  \"Sundaytimefrom\": \"REST DAY\",\n  \"Sundaytimeto\": \"REST DAY\",\n  \"SundayBreakStart\": \"REST DAY\",\n  \"SundayBreakEnd\": \"REST DAY\",\n  \"SundayIsRestday\": true,\n\n  \"Mondaytimefrom\": \"{{64.result[].`Schedule From`}}\",\n  \"Mondaytimeto\": \"{{64.result[].`Schedule To`}}\",\n  \"MondayBreakStart\": \"{{64.result[].`Schedule Break Start`}}\",\n  \"MondayBreakEnd\": \"{{64.result[].`Schedule Break End`}}\",\n  \"MondayIsRestday\": false,\n\n  \"Tuesdaytimefrom\": \"{{64.result[].`Schedule From`}}\",\n  \"Tuesdaytimeto\": \"{{64.result[].`Schedule To`}}\",\n  \"TuesdayBreakStart\": \"{{64.result[].`Schedule Break Start`}}\",\n  \"TuesdayBreakEnd\": \"{{64.result[].`Schedule Break End`}}\",\n  \"TuesdayIsRestday\": false,\n\n  \"Wednesdaytimefrom\": \"{{64.result[].`Schedule From`}}\",\n  \"Wednesdaytimeto\": \"{{64.result[].`Schedule To`}}\",\n  \"WednesdayBreakStart\": \"{{64.result[].`Schedule Break Start`}}\",\n  \"WednesdayBreakEnd\": \"{{64.result[].`Schedule Break End`}}\",\n  \"WednesdayIsRestday\": false,\n\n  \"Thursdaytimefrom\": \"{{64.result[].`Schedule From`}}\",\n  \"Thursdaytimeto\": \"{{64.result[].`Schedule To`}}\",\n  \"ThursdayBreakStart\": \"{{64.result[].`Schedule Break Start`}}\",\n  \"ThursdayBreakEnd\": \"{{64.result[].`Schedule Break End`}}\",\n  \"ThursdayIsRestday\": false,\n\n  \"Fridaytimefrom\": \"{{64.result[].`Schedule From`}}\",\n  \"Fridaytimeto\": \"{{64.result[].`Schedule To`}}\",\n  \"FridayBreakStart\": \"{{64.result[].`Schedule Break Start`}}\",\n  \"FridayBreakEnd\": \"{{64.result[].`Schedule Break End`}}\",\n  \"FridayIsRestday\": false,\n\n  \"Saturdaytimefrom\": \"REST DAY\",\n  \"Saturdaytimeto\": \"REST DAY\",\n  \"SaturdayBreakStart\": \"REST DAY\",\n  \"SaturdayBreakEnd\": \"REST DAY\",\n  \"SaturdayIsRestday\": true,\n\n  \"scheduleTypeId\": 1,\n  \"scheduleType\": \"Normal Shift\",\n  \"Noofhourstowork\": 9,\n  \"effectivityDate\": \"{{64.result[].`Doer's Start Date with Retraining`}}\",\n  \"isCompressedWorkweek\": false\n}",
+                                                "requestCompressedContent": true
+                                              },
+                                              "metadata": {
+                                                "designer": {
+                                                  "x": 0,
+                                                  "y": 0,
+                                                  "name": "Update Sprout schedule (attempt 3)"
+                                                }
+                                              },
+                                              "onerror": [
+                                                {
+                                                  "id": 151,
+                                                  "module": "zoho-desk:makeApiCall",
+                                                  "version": 1,
+                                                  "parameters": {
+                                                    "__IMTCONN__": null
+                                                  },
+                                                  "mapper": {
+                                                    "url": "/v1/tickets/{{12.id}}/transitions/{{first(map(150.body.transitions; \"id\"; \"toState\"; \"Endorsed to Allocation\"))}}/perform",
+                                                    "body": "{\n  \"COMMENT\": {\n    \"isPublicComment\": false,\n    \"content\": \"**Doer Schedule Updated:** FAILED after 3 attempts — Sprout rejected the schedule update, please set it manually\\n\\n**Vacation Leaves:** {{64.result[].`Does the Doer have any pre-approved leaves?`}}\\n\\n*Moving ticket to Allocation*\"\n  }\n}",
+                                                    "method": "POST",
+                                                    "headers": [
+                                                      {
+                                                        "key": "Content-Type",
+                                                        "value": "application/json"
+                                                      },
+                                                      {
+                                                        "key": "orgId",
+                                                        "value": "783934475"
+                                                      }
+                                                    ]
+                                                  },
+                                                  "metadata": {
+                                                    "designer": {
+                                                      "x": 0,
+                                                      "y": 0
+                                                    }
+                                                  }
+                                                },
+                                                {
+                                                  "id": 198,
+                                                  "module": "http:MakeRequest",
+                                                  "version": 4,
+                                                  "parameters": {
+                                                    "tlsType": "",
+                                                    "authenticationType": "noAuth"
+                                                  },
+                                                  "mapper": {
+                                                    "url": "https://<your-n8n>.app.n8n.cloud/webhook/<WEBHOOK_PATH>",
+                                                    "method": "post",
+                                                    "headers": [],
+                                                    "timeout": 30,
+                                                    "contentType": "json",
+                                                    "inputMethod": "jsonString",
+                                                    "shareCookies": false,
+                                                    "parseResponse": true,
+                                                    "allowRedirects": true,
+                                                    "stopOnHttpError": false,
+                                                    "jsonStringBodyContent": "{\n  \"type\": \"schedule_failed\",\n  \"text\": \":warning: *BE schedule update FAILED after 3 attempts* - please set it manually in Sprout\\n• *Doer:* {{64.result[].`Doer Name`}} (Sprout ID {{get(split(get(split(72.array[].`46`; \"id=\"); 2); \"&\"); 1)}})\\n• *Schedule to set:* {{64.result[].`Schedule From`}}–{{64.result[].`Schedule To`}}, break {{64.result[].`Schedule Break Start`}}–{{64.result[].`Schedule Break End`}}, Sat/Sun rest day\\n• *Effective:* {{64.result[].`Doer's Start Date with Retraining`}}\\n• *Ticket:* <https://desk.zoho.com/agent/<portal>/bench-endorsements/tickets/details/{{12.id}}|#{{12.ticketNumber}}>\",\n  \"doer\": \"{{64.result[].`Doer Name`}}\",\n  \"sproutId\": \"{{get(split(get(split(72.array[].`46`; \"id=\"); 2); \"&\"); 1)}}\",\n  \"schedule\": \"{{64.result[].`Schedule From`}}–{{64.result[].`Schedule To`}}\",\n  \"break\": \"{{64.result[].`Schedule Break Start`}}–{{64.result[].`Schedule Break End`}}\",\n  \"effective\": \"{{64.result[].`Doer's Start Date with Retraining`}}\",\n  \"attempts\": 3,\n  \"ticketNumber\": \"{{12.ticketNumber}}\",\n  \"ticketUrl\": \"https://desk.zoho.com/agent/<portal>/bench-endorsements/tickets/details/{{12.id}}\"\n}",
+                                                    "requestCompressedContent": true
+                                                  },
+                                                  "metadata": {
+                                                    "designer": {
+                                                      "x": 0,
+                                                      "y": 0,
+                                                      "name": "Alert Slack via n8n (schedule)"
+                                                    }
+                                                  }
+                                                },
+                                                {
+                                                  "id": 152,
+                                                  "module": "builtin:Ignore",
+                                                  "version": 1,
+                                                  "parameters": {},
+                                                  "mapper": null,
+                                                  "metadata": {
+                                                    "designer": {
+                                                      "x": 0,
+                                                      "y": 0
+                                                    }
+                                                  }
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "id": 194,
+                                              "module": "zoho-desk:makeApiCall",
+                                              "version": 1,
+                                              "parameters": {
+                                                "__IMTCONN__": null
+                                              },
+                                              "mapper": {
+                                                "url": "/v1/tickets/{{12.id}}/transitions/{{first(map(150.body.transitions; \"id\"; \"toState\"; \"Endorsed to Allocation\"))}}/perform",
+                                                "body": "{\n  \"COMMENT\": {\n    \"isPublicComment\": false,\n    \"content\": \"**Doer Schedule Updated:** Yes — Sprout confirmed the update on attempt 3 (HTTP {{193.statusCode}})\\n- Sprout ID: {{get(split(get(split(72.array[].`46`; \"id=\"); 2); \"&\"); 1)}}\\n- Mon–Fri {{64.result[].`Schedule From`}}–{{64.result[].`Schedule To`}}, break {{64.result[].`Schedule Break Start`}}–{{64.result[].`Schedule Break End`}}, Sat/Sun rest day\\n- Effective: {{64.result[].`Doer's Start Date with Retraining`}}\\n\\n**Vacation Leaves:** {{64.result[].`Does the Doer have any pre-approved leaves?`}}\\n\\n*Moving ticket to Allocation*\"\n  }\n}",
+                                                "method": "POST",
+                                                "headers": [
+                                                  {
+                                                    "key": "Content-Type",
+                                                    "value": "application/json"
+                                                  },
+                                                  {
+                                                    "key": "orgId",
+                                                    "value": "783934475"
+                                                  }
+                                                ]
+                                              },
+                                              "metadata": {
+                                                "designer": {
+                                                  "x": 0,
+                                                  "y": 0
+                                                }
+                                              }
+                                            },
+                                            {
+                                              "id": 195,
+                                              "module": "builtin:Ignore",
+                                              "version": 1,
+                                              "parameters": {},
+                                              "mapper": null,
+                                              "metadata": {
+                                                "designer": {
+                                                  "x": 0,
+                                                  "y": 0
+                                                }
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "id": 196,
+                                          "module": "zoho-desk:makeApiCall",
+                                          "version": 1,
+                                          "parameters": {
+                                            "__IMTCONN__": null
+                                          },
+                                          "mapper": {
+                                            "url": "/v1/tickets/{{12.id}}/transitions/{{first(map(150.body.transitions; \"id\"; \"toState\"; \"Endorsed to Allocation\"))}}/perform",
+                                            "body": "{\n  \"COMMENT\": {\n    \"isPublicComment\": false,\n    \"content\": \"**Doer Schedule Updated:** Yes — Sprout confirmed the update on attempt 2 (HTTP {{191.statusCode}})\\n- Sprout ID: {{get(split(get(split(72.array[].`46`; \"id=\"); 2); \"&\"); 1)}}\\n- Mon–Fri {{64.result[].`Schedule From`}}–{{64.result[].`Schedule To`}}, break {{64.result[].`Schedule Break Start`}}–{{64.result[].`Schedule Break End`}}, Sat/Sun rest day\\n- Effective: {{64.result[].`Doer's Start Date with Retraining`}}\\n\\n**Vacation Leaves:** {{64.result[].`Does the Doer have any pre-approved leaves?`}}\\n\\n*Moving ticket to Allocation*\"\n  }\n}",
+                                            "method": "POST",
+                                            "headers": [
+                                              {
+                                                "key": "Content-Type",
+                                                "value": "application/json"
+                                              },
+                                              {
+                                                "key": "orgId",
+                                                "value": "783934475"
+                                              }
+                                            ]
+                                          },
+                                          "metadata": {
+                                            "designer": {
+                                              "x": 0,
+                                              "y": 0
+                                            }
+                                          }
+                                        },
+                                        {
+                                          "id": 197,
+                                          "module": "builtin:Ignore",
+                                          "version": 1,
+                                          "parameters": {},
+                                          "mapper": null,
+                                          "metadata": {
+                                            "designer": {
+                                              "x": 0,
+                                              "y": 0
+                                            }
+                                          }
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "id": 160,
+                                      "module": "builtin:BasicRouter",
+                                      "version": 1,
+                                      "parameters": {},
+                                      "mapper": null,
+                                      "metadata": {
+                                        "designer": {
+                                          "x": 0,
+                                          "y": 0
+                                        }
+                                      },
+                                      "routes": [
+                                        {
+                                          "flow": [
+                                            {
+                                              "id": 41,
+                                              "module": "zoho-desk:makeApiCall",
+                                              "version": 1,
+                                              "parameters": {
+                                                "__IMTCONN__": null
+                                              },
+                                              "mapper": {
+                                                "url": "/v1/tickets/{{12.id}}/transitions/{{first(map(150.body.transitions; \"id\"; \"toState\"; \"Endorsed to Allocation\"))}}/perform",
+                                                "body": "{\n  \"COMMENT\": {\n    \"isPublicComment\": false,\n    \"content\": \"**Doer Schedule Updated:** Yes — Sprout confirmed the update (HTTP {{14.statusCode}})\\n- Sprout ID: {{get(split(get(split(72.array[].`46`; \"id=\"); 2); \"&\"); 1)}}\\n- Mon–Fri {{64.result[].`Schedule From`}}–{{64.result[].`Schedule To`}}, break {{64.result[].`Schedule Break Start`}}–{{64.result[].`Schedule Break End`}}, Sat/Sun rest day\\n- Effective: {{64.result[].`Doer's Start Date with Retraining`}}\\n\\n**Vacation Leaves:** {{64.result[].`Does the Doer have any pre-approved leaves?`}}\\n\\n*Moving ticket to Allocation*\"\n  }\n}",
+                                                "method": "POST",
+                                                "headers": [
+                                                  {
+                                                    "key": "Content-Type",
+                                                    "value": "application/json"
+                                                  },
+                                                  {
+                                                    "key": "orgId",
+                                                    "value": "783934475"
+                                                  }
+                                                ]
+                                              },
+                                              "filter": {
+                                                "name": "Sprout confirmed (HTTP 200)",
+                                                "conditions": [
+                                                  [
+                                                    {
+                                                      "a": "{{14.statusCode}}",
+                                                      "b": "200",
+                                                      "o": "number:equal"
+                                                    }
+                                                  ]
+                                                ]
+                                              },
+                                              "metadata": {
+                                                "designer": {
+                                                  "x": 0,
+                                                  "y": 0
+                                                }
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "flow": [
+                                            {
+                                              "id": 161,
+                                              "module": "zoho-desk:makeApiCall",
+                                              "version": 1,
+                                              "parameters": {
+                                                "__IMTCONN__": null
+                                              },
+                                              "mapper": {
+                                                "url": "/v1/tickets/{{12.id}}/transitions/{{first(map(150.body.transitions; \"id\"; \"toState\"; \"Endorsed to Allocation\"))}}/perform",
+                                                "body": "{\n  \"COMMENT\": {\n    \"isPublicComment\": false,\n    \"content\": \"**Doer Schedule Updated:** UNCONFIRMED — Sprout returned HTTP {{14.statusCode}} instead of 200, please verify the schedule in Sprout\\n\\n**Vacation Leaves:** {{64.result[].`Does the Doer have any pre-approved leaves?`}}\\n\\n*Moving ticket to Allocation*\"\n  }\n}",
+                                                "method": "POST",
+                                                "headers": [
+                                                  {
+                                                    "key": "Content-Type",
+                                                    "value": "application/json"
+                                                  },
+                                                  {
+                                                    "key": "orgId",
+                                                    "value": "783934475"
+                                                  }
+                                                ]
+                                              },
+                                              "filter": {
+                                                "name": "Sprout not confirmed",
+                                                "conditions": [
+                                                  [
+                                                    {
+                                                      "a": "{{14.statusCode}}",
+                                                      "b": "200",
+                                                      "o": "number:notequal"
+                                                    }
+                                                  ]
+                                                ]
+                                              },
+                                              "metadata": {
+                                                "designer": {
+                                                  "x": 0,
+                                                  "y": 0
+                                                }
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "flow": [
+                                    {
+                                      "id": 182,
+                                      "module": "zoho-desk:makeApiCall",
+                                      "version": 1,
+                                      "parameters": {
+                                        "__IMTCONN__": null
+                                      },
+                                      "mapper": {
+                                        "url": "/v1/tickets/{{12.id}}/transitions/{{first(map(150.body.transitions; \"id\"; \"toState\"; \"Endorsed to Allocation\"))}}/perform",
+                                        "body": "{\n  \"COMMENT\": {\n    \"isPublicComment\": false,\n    \"content\": \"**Doer Schedule Updated:** No — Sprout already has this schedule ({{64.result[].`Schedule From`}}–{{64.result[].`Schedule To`}}) from {{64.result[].`Doer's Start Date with Retraining`}}, so no new schedule was created\\n\\n**Vacation Leaves:** {{64.result[].`Does the Doer have any pre-approved leaves?`}}\\n\\n*Moving ticket to Allocation*\"\n  }\n}",
+                                        "method": "POST",
+                                        "headers": [
+                                          {
+                                            "key": "Content-Type",
+                                            "value": "application/json"
+                                          },
+                                          {
+                                            "key": "orgId",
+                                            "value": "783934475"
+                                          }
+                                        ]
+                                      },
+                                      "filter": {
+                                        "name": "Already set in Sprout",
+                                        "conditions": [
+                                          [
+                                            {
+                                              "a": "{{join(map(180.data.data; \"shiftStart\"); \",\")}}",
+                                              "b": "T{{64.result[].`Schedule From`}}:00",
+                                              "o": "text:contain"
+                                            },
+                                            {
+                                              "a": "{{join(map(180.data.data; \"shiftEnd\"); \",\")}}",
+                                              "b": "T{{64.result[].`Schedule To`}}:00",
+                                              "o": "text:contain"
+                                            }
+                                          ]
+                                        ]
+                                      },
+                                      "metadata": {
+                                        "designer": {
+                                          "x": 0,
+                                          "y": 0
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "flow": [
+                            {
+                              "id": 140,
+                              "module": "zoho-desk:makeApiCall",
+                              "version": 1,
+                              "parameters": {
+                                "__IMTCONN__": null
+                              },
+                              "mapper": {
+                                "url": "/v1/tickets/{{12.id}}/transitions/{{first(map(150.body.transitions; \"id\"; \"toState\"; \"Endorsed to Allocation\"))}}/perform",
+                                "body": "{\n  \"COMMENT\": {\n    \"isPublicComment\": false,\n    \"content\": \"{{64.result[].`Schedule Result Comment`}}\"\n  }\n}",
+                                "method": "POST",
+                                "headers": [
+                                  {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                  },
+                                  {
+                                    "key": "orgId",
+                                    "value": "783934475"
+                                  }
+                                ]
+                              },
+                              "filter": {
+                                "name": "Schedule skipped",
+                                "conditions": [
+                                  [
+                                    {
+                                      "a": "{{64.result[].`Schedule Action`}}",
+                                      "b": "skip",
+                                      "o": "text:equal"
+                                    }
+                                  ]
+                                ]
+                              },
+                              "metadata": {
+                                "designer": {
+                                  "x": 0,
+                                  "y": 0
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "flow": [
+                            {
+                              "id": 108,
+                              "module": "builtin:BasicFeeder",
+                              "version": 1,
+                              "parameters": {},
+                              "mapper": {
+                                "array": "{{105.array}}"
+                              },
+                              "metadata": {
+                                "designer": {
+                                  "x": 0,
+                                  "y": 0
+                                }
+                              }
+                            },
+                            {
+                              "id": 176,
+                              "module": "builtin:BasicRouter",
+                              "version": 1,
+                              "parameters": {},
+                              "mapper": null,
+                              "metadata": {
+                                "designer": {
+                                  "x": 0,
+                                  "y": 0
+                                }
+                              },
+                              "routes": [
+                                {
+                                  "flow": [
+                                    {
+                                      "id": 107,
+                                      "module": "http:MakeRequest",
+                                      "version": 4,
+                                      "parameters": {
+                                        "tlsType": "",
+                                        "authenticationType": "noAuth"
+                                      },
+                                      "mapper": {
+                                        "url": "https://api.sprout.ph/timeattendance/api/v1/Approvals",
+                                        "method": "post",
+                                        "headers": [
+                                          {
+                                            "name": "Authorization",
+                                            "value": "{{13.data.token_type}} {{13.data.access_token}}"
+                                          },
+                                          {
+                                            "name": "Ocp-Apim-Subscription-Key",
+                                            "value": "<OCP_APIM_SUBSCRIPTION_KEY>"
+                                          }
+                                        ],
+                                        "timeout": "40",
+                                        "contentType": "json",
+                                        "inputMethod": "jsonString",
+                                        "shareCookies": false,
+                                        "parseResponse": true,
+                                        "allowRedirects": true,
+                                        "stopOnHttpError": true,
+                                        "jsonStringBodyContent": "{\n  \"requestType\": \"Leave\",\n  \"actionType\": \"Cancel\",\n  \"transactionId\": \"{{108.`0`}}\",\n  \"approverId\": \"<ID>\",\n  \"orderNo\": \"1\",\n  \"reason\": \"Canceled by automation due to bench endorsement (BE ticket #{{12.ticketNumber}})\",\n  \"cancelType\": \"3\",\n  \"employeeId\": \"{{108.`13`}}\"\n}",
+                                        "requestCompressedContent": true
+                                      },
+                                      "filter": {
+                                        "name": "Approved upcoming leave, NOT approved by Allocation",
+                                        "conditions": [
+                                          [
+                                            {
+                                              "a": "{{108.`0`}}",
+                                              "o": "exist"
+                                            },
+                                            {
+                                              "a": "{{108.`13`}}",
+                                              "o": "exist"
+                                            },
+                                            {
+                                              "a": "{{108.`7`}}",
+                                              "b": "APPROVED",
+                                              "o": "text:equal:ci"
+                                            },
+                                            {
+                                              "a": "{{parseDate(substring(108.`4`; 0; 10); \"YYYY-MM-DD\"; \"Asia/Manila\")}}",
+                                              "b": "{{parseDate(formatDate(now; \"YYYY-MM-DD\"; \"Asia/Manila\"); \"YYYY-MM-DD\"; \"Asia/Manila\")}}",
+                                              "o": "date:greaterorequal"
+                                            },
+                                            {
+                                              "a": "{{108.`8`}}",
+                                              "b": "approved by allocation",
+                                              "o": "text:notcontain:ci"
+                                            },
+                                            {
+                                              "a": "{{108.`18`}}",
+                                              "b": "approved by allocation",
+                                              "o": "text:notcontain:ci"
+                                            }
+                                          ]
+                                        ]
+                                      },
+                                      "metadata": {
+                                        "designer": {
+                                          "x": 0,
+                                          "y": 0,
+                                          "name": "Cancel leaves"
+                                        }
+                                      },
+                                      "onerror": [
+                                        {
+                                          "id": 170,
+                                          "module": "zoho-desk:makeApiCall",
+                                          "version": 1,
+                                          "parameters": {
+                                            "__IMTCONN__": null
+                                          },
+                                          "mapper": {
+                                            "url": "/v1/tickets/{{12.id}}/comments",
+                                            "body": "{\n  \"isPublic\": false,\n  \"contentType\": \"plainText\",\n  \"content\": \"⚠️ LEAVE NOT CANCELLED — please cancel manually in Sprout\\n- Doer: {{108.`1`}} (Sprout ID {{108.`13`}})\\n- Leave: {{108.`2`}}, {{substring(108.`4`; 0; 10)}} to {{substring(108.`5`; 0; 10)}}\\n- Request ID: {{108.`0`}} / Transaction ID: {{108.`15`}}\\n- Reason: Sprout API could not cancel this leave automatically\"\n}",
+                                            "method": "POST",
+                                            "headers": [
+                                              {
+                                                "key": "Content-Type",
+                                                "value": "application/json"
+                                              },
+                                              {
+                                                "key": "orgId",
+                                                "value": "783934475"
+                                              }
+                                            ]
+                                          },
+                                          "metadata": {
+                                            "designer": {
+                                              "x": 0,
+                                              "y": 0
+                                            }
+                                          }
+                                        },
+                                        {
+                                          "id": 199,
+                                          "module": "http:MakeRequest",
+                                          "version": 4,
+                                          "parameters": {
+                                            "tlsType": "",
+                                            "authenticationType": "noAuth"
+                                          },
+                                          "mapper": {
+                                            "url": "https://<your-n8n>.app.n8n.cloud/webhook/<WEBHOOK_PATH>",
+                                            "method": "post",
+                                            "headers": [],
+                                            "timeout": 30,
+                                            "contentType": "json",
+                                            "inputMethod": "jsonString",
+                                            "shareCookies": false,
+                                            "parseResponse": true,
+                                            "allowRedirects": true,
+                                            "stopOnHttpError": false,
+                                            "jsonStringBodyContent": "{\n  \"type\": \"leave_not_cancelled\",\n  \"text\": \":warning: *BE leave NOT cancelled* - please cancel manually in Sprout\\n• *Doer:* {{108.`1`}} (Sprout ID {{108.`13`}})\\n• *Leave:* {{108.`2`}}, {{substring(108.`4`; 0; 10)}} to {{substring(108.`5`; 0; 10)}}\\n• *Request ID:* {{108.`0`}} / Transaction ID: {{108.`15`}}\\n• *Ticket:* <https://desk.zoho.com/agent/<portal>/bench-endorsements/tickets/details/{{12.id}}|#{{12.ticketNumber}}>\",\n  \"doer\": \"{{108.`1`}}\",\n  \"sproutId\": \"{{108.`13`}}\",\n  \"ticketNumber\": \"{{12.ticketNumber}}\"\n}",
+                                            "requestCompressedContent": true
+                                          },
+                                          "metadata": {
+                                            "designer": {
+                                              "x": 0,
+                                              "y": 0,
+                                              "name": "Alert Slack via n8n (leave)"
+                                            }
+                                          }
+                                        },
+                                        {
+                                          "id": 172,
+                                          "module": "builtin:Ignore",
+                                          "version": 1,
+                                          "parameters": {},
+                                          "mapper": null,
+                                          "metadata": {
+                                            "designer": {
+                                              "x": 0,
+                                              "y": 0
+                                            }
+                                          }
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "id": 171,
+                                      "module": "zoho-desk:makeApiCall",
+                                      "version": 1,
+                                      "parameters": {
+                                        "__IMTCONN__": null
+                                      },
+                                      "mapper": {
+                                        "url": "/v1/tickets/{{12.id}}/comments",
+                                        "body": "{\n  \"isPublic\": false,\n  \"contentType\": \"plainText\",\n  \"content\": \"✅ Leave cancelled in Sprout\\n- Doer: {{108.`1`}} (Sprout ID {{108.`13`}})\\n- Leave: {{108.`2`}}, {{substring(108.`4`; 0; 10)}} to {{substring(108.`5`; 0; 10)}}\\n- Request ID: {{108.`0`}}\\n- Reason recorded in Sprout: Canceled by automation due to bench endorsement (BE ticket #{{12.ticketNumber}})\"\n}",
+                                        "method": "POST",
+                                        "headers": [
+                                          {
+                                            "key": "Content-Type",
+                                            "value": "application/json"
+                                          },
+                                          {
+                                            "key": "orgId",
+                                            "value": "783934475"
+                                          }
+                                        ]
+                                      },
+                                      "metadata": {
+                                        "designer": {
+                                          "x": 0,
+                                          "y": 0
+                                        }
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "flow": [
+                                    {
+                                      "id": 175,
+                                      "module": "zoho-desk:makeApiCall",
+                                      "version": 1,
+                                      "parameters": {
+                                        "__IMTCONN__": null
+                                      },
+                                      "mapper": {
+                                        "url": "/v1/tickets/{{12.id}}/comments",
+                                        "body": "{\n  \"isPublic\": false,\n  \"contentType\": \"plainText\",\n  \"content\": \"ℹ️ Leave approved by Allocation — NOT cancelled\\n- Doer: {{108.`1`}} (Sprout ID {{108.`13`}})\\n- Leave: {{108.`2`}}, {{substring(108.`4`; 0; 10)}} to {{substring(108.`5`; 0; 10)}}\\n- Request ID: {{108.`0`}}\"\n}",
+                                        "method": "POST",
+                                        "headers": [
+                                          {
+                                            "key": "Content-Type",
+                                            "value": "application/json"
+                                          },
+                                          {
+                                            "key": "orgId",
+                                            "value": "783934475"
+                                          }
+                                        ]
+                                      },
+                                      "filter": {
+                                        "name": "Approved by Allocation — keep",
+                                        "conditions": [
+                                          [
+                                            {
+                                              "a": "{{108.`7`}}",
+                                              "b": "APPROVED",
+                                              "o": "text:equal:ci"
+                                            },
+                                            {
+                                              "a": "{{parseDate(substring(108.`4`; 0; 10); \"YYYY-MM-DD\"; \"Asia/Manila\")}}",
+                                              "b": "{{parseDate(formatDate(now; \"YYYY-MM-DD\"; \"Asia/Manila\"); \"YYYY-MM-DD\"; \"Asia/Manila\")}}",
+                                              "o": "date:greaterorequal"
+                                            },
+                                            {
+                                              "a": "{{108.`8`}}",
+                                              "b": "approved by allocation",
+                                              "o": "text:contain:ci"
+                                            }
+                                          ],
+                                          [
+                                            {
+                                              "a": "{{108.`7`}}",
+                                              "b": "APPROVED",
+                                              "o": "text:equal:ci"
+                                            },
+                                            {
+                                              "a": "{{parseDate(substring(108.`4`; 0; 10); \"YYYY-MM-DD\"; \"Asia/Manila\")}}",
+                                              "b": "{{parseDate(formatDate(now; \"YYYY-MM-DD\"; \"Asia/Manila\"); \"YYYY-MM-DD\"; \"Asia/Manila\")}}",
+                                              "o": "date:greaterorequal"
+                                            },
+                                            {
+                                              "a": "{{108.`18`}}",
+                                              "b": "approved by allocation",
+                                              "o": "text:contain:ci"
+                                            }
+                                          ]
+                                        ]
+                                      },
+                                      "metadata": {
+                                        "designer": {
+                                          "x": 0,
+                                          "y": 0,
+                                          "name": "Note Allocation-approved leave (keep)"
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "flow": [
+                            {
+                              "id": 69,
+                              "module": "google-sheets:addRow",
+                              "version": 2,
+                              "parameters": {
+                                "__IMTCONN__": null
+                              },
+                              "mapper": {
+                                "mode": "fromAll",
+                                "values": {
+                                  "0": "{{64.result[].`Timestamp`}}",
+                                  "1": "Admin Bench Endorsement AI",
+                                  "2": "{{64.result[].`Doer Name`}}",
+                                  "3": "{{64.result[].`Doer Email`}}",
+                                  "4": "{{64.result[].`Founder Name`}}",
+                                  "5": "{{64.result[].`Doer Type`}}",
+                                  "6": "{{64.result[].`Doer's Start Date with Retraining`}}",
+                                  "7": "{{64.result[].`Does the Doer have any pre-approved leaves?`}}",
+                                  "8": "{{64.result[].`DSL / DS Admin Feedback`}}",
+                                  "9": "{{64.result[].`Does the Doer still have a remaining Part-time Founder in Production?`}}",
+                                  "10": "{{64.result[].`Part-time Self-study Training Start Date`}}"
+                                },
+                                "sheetId": "Sheet1",
+                                "spreadsheetId": "<GOOGLE_FILE_ID>",
+                                "includesHeaders": true,
+                                "insertDataOption": "INSERT_ROWS",
+                                "useColumnHeaders": false,
+                                "valueInputOption": "RAW",
+                                "insertUnformatted": false
+                              },
+                              "filter": {
+                                "name": "",
+                                "conditions": [
+                                  [
+                                    {
+                                      "a": "{{64.result.`Doer Name`}}",
+                                      "b": "Unknown",
+                                      "o": "text:notequal"
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "a": "{{join(map(92.body.data; \"content\"); )}}",
+                                      "b": "Bench Process (Script): Yes",
+                                      "o": "text:contain:ci"
+                                    }
+                                  ]
+                                ]
+                              },
+                              "metadata": {
+                                "designer": {
+                                  "x": 0,
+                                  "y": 0
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "flow": [
+                            {
+                              "id": 201,
+                              "module": "http:MakeRequest",
+                              "version": 4,
+                              "parameters": {
+                                "tlsType": "",
+                                "authenticationType": "noAuth"
+                              },
+                              "mapper": {
+                                "url": "https://<your-n8n>.app.n8n.cloud/webhook/<WEBHOOK_PATH>",
+                                "method": "post",
+                                "headers": [],
+                                "timeout": 30,
+                                "contentType": "json",
+                                "inputMethod": "jsonString",
+                                "shareCookies": false,
+                                "parseResponse": true,
+                                "allowRedirects": true,
+                                "stopOnHttpError": false,
+                                "jsonStringBodyContent": "{\n  \"type\": \"schedule_manual\",\n  \"text\": \":calendar: *BE schedule NOT set by automation* - please review and set it manually in Sprout if needed\\n• *Doer:* {{64.result[].`Doer Name`}} ({{64.result[].`Doer Type`}}){{if(get(split(get(split(72.array[].`46`; \"id=\"); 2); \"&\"); 1); \" - Sprout ID \" + get(split(get(split(72.array[].`46`; \"id=\"); 2); \"&\"); 1); \"\")}}\\n• *Reason:* {{64.result[].`Schedule Reason`}}\\n• *Start date:* {{if(64.result[].`Doer's Start Date with Retraining` = \"N/A\"; 64.result[].`Part-time Self-study Training Start Date`; 64.result[].`Doer's Start Date with Retraining`)}}\\n• *Ticket:* <https://desk.zoho.com/agent/<portal>/bench-endorsements/tickets/details/{{12.id}}|#{{12.ticketNumber}}>\",\n  \"doer\": \"{{64.result[].`Doer Name`}}\",\n  \"reason\": \"{{64.result[].`Schedule Reason`}}\",\n  \"ticketNumber\": \"{{12.ticketNumber}}\"\n}",
+                                "requestCompressedContent": true
+                              },
+                              "filter": {
+                                "name": "Schedule needs manual action (part-time / no Sprout ID / no End Date)",
+                                "conditions": [
+                                  [
+                                    {
+                                      "a": "{{64.result[].`Schedule Action`}}",
+                                      "b": "skip",
+                                      "o": "text:equal"
+                                    },
+                                    {
+                                      "a": "{{64.result[].`Schedule Reason`}}",
+                                      "b": "manually",
+                                      "o": "text:contain:ci"
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "a": "{{64.result[].`Schedule Action`}}",
+                                      "b": "skip",
+                                      "o": "text:equal"
+                                    },
+                                    {
+                                      "a": "{{64.result[].`Schedule Reason`}}",
+                                      "b": "Part-time Doer",
+                                      "o": "text:contain:ci"
+                                    }
+                                  ]
+                                ]
+                              },
+                              "metadata": {
+                                "designer": {
+                                  "x": 0,
+                                  "y": 0,
+                                  "name": "Alert Slack: schedule needs manual action"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "flow": [
+                    {
+                      "id": 125,
+                      "module": "zoho-desk:makeApiCall",
+                      "version": 1,
+                      "parameters": {
+                        "__IMTCONN__": null
+                      },
+                      "mapper": {
+                        "url": "/v1/tickets/{{12.id}}/transitions/{{first(map(150.body.transitions; \"id\"; \"toState\"; \"Endorsed to Allocation\"))}}/perform",
+                        "body": "{\n  \"COMMENT\": {\n    \"isPublicComment\": false,\n    \"content\": \"{{64.result[].`Schedule Result Comment`}}\"\n  }\n}",
+                        "method": "POST",
+                        "headers": [
+                          {
+                            "key": "Content-Type",
+                            "value": "application/json"
+                          },
+                          {
+                            "key": "orgId",
+                            "value": "783934475"
+                          }
+                        ]
+                      },
+                      "filter": {
+                        "name": "Resigning",
+                        "conditions": [
+                          [
+                            {
+                              "a": "{{64.result[].`Is Resigning`}}",
+                              "b": "Yes",
+                              "o": "text:equal"
+                            }
+                          ]
+                        ]
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0
+                        }
+                      }
+                    },
+                    {
+                      "id": 124,
+                      "module": "google-sheets:addRow",
+                      "version": 2,
+                      "parameters": {
+                        "__IMTCONN__": null
+                      },
+                      "mapper": {
+                        "mode": "fromAll",
+                        "values": {
+                          "0": "{{64.result[].`Timestamp`}}",
+                          "1": "Admin Bench Endorsement AI",
+                          "2": "{{64.result[].`Doer Name`}}",
+                          "3": "{{64.result[].`Doer Email`}}",
+                          "4": "{{64.result[].`Founder Name`}}",
+                          "5": "{{64.result[].`Doer Type`}}",
+                          "6": "{{64.result[].`Doer's Start Date with Retraining`}}",
+                          "7": "{{64.result[].`Does the Doer have any pre-approved leaves?`}}",
+                          "8": "{{64.result[].`DSL / DS Admin Feedback`}}",
+                          "9": "{{64.result[].`Does the Doer still have a remaining Part-time Founder in Production?`}}",
+                          "10": "{{64.result[].`Part-time Self-study Training Start Date`}}"
+                        },
+                        "sheetId": "Sheet1",
+                        "spreadsheetId": "<GOOGLE_FILE_ID>",
+                        "includesHeaders": true,
+                        "insertDataOption": "INSERT_ROWS",
+                        "useColumnHeaders": false,
+                        "valueInputOption": "RAW",
+                        "insertUnformatted": false
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "flow": [
+                    {
+                      "id": 200,
+                      "module": "http:MakeRequest",
+                      "version": 4,
+                      "parameters": {
+                        "tlsType": "",
+                        "authenticationType": "noAuth"
+                      },
+                      "mapper": {
+                        "url": "https://<your-n8n>.app.n8n.cloud/webhook/<WEBHOOK_PATH>",
+                        "method": "post",
+                        "headers": [],
+                        "timeout": 30,
+                        "contentType": "json",
+                        "inputMethod": "jsonString",
+                        "shareCookies": false,
+                        "parseResponse": true,
+                        "allowRedirects": true,
+                        "stopOnHttpError": false,
+                        "jsonStringBodyContent": "{\n  \"type\": \"dsl_checklist_missing\",\n  \"text\": \":hourglass_flowing_sand: *BE ticket waiting for the DSL checklist* (pending since {{formatDate(12.createdTime; \"MMM D\"; \"Asia/Manila\")}})\\n• *Doer:* {{64.result[].`Doer Name`}}\\n• *Ticket:* <https://desk.zoho.com/agent/<portal>/bench-endorsements/tickets/details/{{12.id}}|#{{12.ticketNumber}}>\\n• The automation cannot process this ticket until the DSL checklist (IR History, Recommendation, Shift Restriction, Vacation Leaves, RESIGNATION) is filled in on the ticket itself. Notes kept only in a linked Google Doc are not read.\",\n  \"ticketNumber\": \"{{12.ticketNumber}}\"\n}",
+                        "requestCompressedContent": true
+                      },
+                      "filter": {
+                        "name": "Checklist missing >24h (6 AM run only)",
+                        "conditions": [
+                          [
+                            {
+                              "a": "{{64.result[].`DSL Filled`}}",
+                              "b": "No",
+                              "o": "text:equal"
+                            },
+                            {
+                              "a": "{{12.createdTime}}",
+                              "b": "{{addHours(now; -24)}}",
+                              "o": "date:less"
+                            },
+                            {
+                              "a": "{{formatDate(now; \"HH\"; \"Asia/Manila\")}}",
+                              "b": "06",
+                              "o": "text:equal"
+                            }
+                          ]
+                        ]
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Alert Slack: DSL checklist missing"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 131,
+              "module": "zoho-desk:makeApiCall",
+              "version": 1,
+              "parameters": {
+                "__IMTCONN__": null
+              },
+              "mapper": {
+                "url": "/v1/tickets/{{12.id}}/transitions/{{first(map(150.body.transitions; \"id\"; \"toState\"; \"Endorsed to Allocation\"))}}/perform",
+                "body": "{\n  \"COMMENT\": {\n    \"isPublicComment\": false,\n    \"content\": \"{{if(64.result[].`Is Retracted` = \"Yes\"; \"Retracted ticket — no schedule change and no leave cancellation made\"; \"Duplicate ticket — \" + 64.result[].`Duplicate Note` + \". No schedule change, no leave cancellation and no new BE form made\")}}\"\n  }\n}",
+                "method": "POST",
+                "headers": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "orgId",
+                    "value": "783934475"
+                  }
+                ]
+              },
+              "filter": {
+                "name": "Duplicate or retracted",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{64.result[].`Is Retracted`}}",
+                      "b": "Yes",
+                      "o": "text:equal"
+                    }
+                  ],
+                  [
+                    {
+                      "a": "{{64.result[].`Is Duplicate`}}",
+                      "b": "Yes",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0
+                }
+              }
+            },
+            {
+              "id": 133,
+              "module": "zoho-desk:closeTickets",
+              "version": 1,
+              "parameters": {
+                "__IMTCONN__": null
+              },
+              "mapper": {
+                "listTickets": [
+                  "{{12.id}}"
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "instant": false,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "sequential": false,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": false
+    },
+    "designer": {
+      "orphans": []
+    },
+    "zone": "<zone>.make.com"
+  },
+  "_portfolio": {
+    "export": "full",
+    "schedule": {
+      "type": "indefinitely",
+      "interval": 900,
+      "restrict": [
+        {
+          "days": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            0
+          ],
+          "time": [
+            "09:00",
+            "09:01"
+          ]
+        },
+        {
+          "days": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            0
+          ],
+          "time": [
+            "12:00",
+            "12:01"
+          ]
+        },
+        {
+          "days": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            0
+          ],
+          "time": [
+            "10:00",
+            "10:01"
+          ]
+        },
+        {
+          "days": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            0
+          ],
+          "time": [
+            "13:00",
+            "13:01"
+          ]
+        }
+      ]
+    },
+    "interface": null,
+    "note": "Sanitized export: connection IDs, webhook IDs, file IDs, emails, names and secrets replaced with placeholders. Re-create connections after import."
+  }
+}

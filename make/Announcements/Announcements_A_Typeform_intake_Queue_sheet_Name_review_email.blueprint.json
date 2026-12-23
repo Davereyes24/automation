@@ -1,0 +1,407 @@
+{
+  "name": "Announcements A – Typeform intake → Queue sheet → <Name> review email",
+  "flow": [
+    {
+      "id": 1,
+      "module": "gateway:CustomWebHook",
+      "version": 1,
+      "parameters": {
+        "hook": null,
+        "maxResults": 1
+      },
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 2,
+      "module": "util:SetVariables",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "scope": "roundtrip",
+        "variables": [
+          {
+            "name": "title",
+            "value": "{{first(map(1.form_response.answers; \"text\"; \"field.ref\"; \"82b2892f-2ccf-475f-8ee5-f8e76dd56cbc\"))}}"
+          },
+          {
+            "name": "type",
+            "value": "{{first(map(1.form_response.answers; \"choice.label\"; \"field.ref\"; \"32ea8ab8-b7e3-4bd8-94a7-41ba4774a044\"))}}"
+          },
+          {
+            "name": "message",
+            "value": "{{first(map(1.form_response.answers; \"text\"; \"field.ref\"; \"d6d95532-45ff-40e0-85a0-b897d697961d\"))}}"
+          },
+          {
+            "name": "poster",
+            "value": "{{first(map(1.form_response.answers; \"text\"; \"field.ref\"; \"bfb6fae3-9269-46d6-9cd5-35541068b952\"))}}"
+          },
+          {
+            "name": "posterfiles",
+            "value": "{{join(map(1.form_response.answers; \"file_url\"; \"field.type\"; \"file_upload\"); \",\")}}"
+          },
+          {
+            "name": "channels",
+            "value": "{{join(first(map(1.form_response.answers; \"choices.labels\"; \"field.ref\"; \"c6d52ba8-cb1b-4364-9a4f-f54aa4616444\")); \", \")}}"
+          },
+          {
+            "name": "timing",
+            "value": "{{first(map(1.form_response.answers; \"choice.label\"; \"field.ref\"; \"9d0b0cd4-452d-41a5-a4fc-595e260444dd\"))}}"
+          },
+          {
+            "name": "sdate",
+            "value": "{{first(map(1.form_response.answers; \"date\"; \"field.ref\"; \"<GOOGLE_FILE_ID>\"))}}"
+          },
+          {
+            "name": "stime",
+            "value": "{{first(map(1.form_response.answers; \"text\"; \"field.ref\"; \"922054be-28f2-4419-8a93-7f50157754ea\"))}}"
+          },
+          {
+            "name": "submitter",
+            "value": "{{first(map(1.form_response.answers; \"email\"; \"field.ref\"; \"2aec03e0-1dc9-454d-a702-6bd824ebc5d2\"))}}"
+          },
+          {
+            "name": "notes",
+            "value": "{{first(map(1.form_response.answers; \"text\"; \"field.ref\"; \"ae2dd409-5eb2-408b-975f-0cea677d85fa\"))}}"
+          }
+        ]
+      },
+      "filter": {
+        "name": "Completed submissions only (skip partials)",
+        "conditions": [
+          [
+            {
+              "a": "{{1.event_type}}",
+              "b": "form_response",
+              "o": "text:equal"
+            },
+            {
+              "a": "{{1.form_response.submitted_at}}",
+              "o": "exist"
+            }
+          ]
+        ]
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 10,
+      "module": "builtin:BasicRouter",
+      "version": 1,
+      "parameters": {},
+      "mapper": null,
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      "routes": [
+        {
+          "flow": [
+            {
+              "id": 15,
+              "module": "builtin:BasicFeeder",
+              "version": 1,
+              "parameters": {},
+              "mapper": {
+                "array": "{{split(2.posterfiles; \",\")}}"
+              },
+              "filter": {
+                "name": "Has uploaded poster(s)",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{2.posterfiles}}",
+                      "b": "https://",
+                      "o": "text:contain"
+                    }
+                  ]
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0
+                }
+              }
+            },
+            {
+              "id": 11,
+              "module": "typeform:GetResponseFile",
+              "version": 2,
+              "parameters": {
+                "__IMTCONN__": null
+              },
+              "mapper": {
+                "url": "{{15.value}}",
+                "inputType": "url"
+              },
+              "filter": {
+                "name": "Real file only",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{15.value}}",
+                      "b": "https://",
+                      "o": "text:startwith"
+                    }
+                  ]
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0
+                }
+              },
+              "onerror": [
+                {
+                  "id": 17,
+                  "module": "builtin:Ignore",
+                  "version": 1,
+                  "parameters": {},
+                  "mapper": null,
+                  "metadata": {
+                    "designer": {
+                      "x": 0,
+                      "y": 0
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": 12,
+              "module": "google-drive:uploadAFile",
+              "version": 4,
+              "parameters": {
+                "__IMTCONN__": null
+              },
+              "mapper": {
+                "data": "{{11.data}}",
+                "select": "map",
+                "filename": "{{1.form_response.token}}-{{15.`__IMTINDEX__`}}-{{11.filename}}",
+                "folderId": "<GOOGLE_FILE_ID>"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0
+                }
+              },
+              "onerror": [
+                {
+                  "id": 18,
+                  "module": "builtin:Ignore",
+                  "version": 1,
+                  "parameters": {},
+                  "mapper": null,
+                  "metadata": {
+                    "designer": {
+                      "x": 0,
+                      "y": 0
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": 16,
+              "module": "builtin:BasicAggregator",
+              "version": 1,
+              "parameters": {
+                "feeder": 15
+              },
+              "mapper": {
+                "link": "https://drive.google.com/file/d/{{12.id}}/view"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0
+                }
+              }
+            },
+            {
+              "id": 3,
+              "module": "google-sheets:addRow",
+              "version": 2,
+              "parameters": {
+                "__IMTCONN__": null
+              },
+              "mapper": {
+                "mode": "map",
+                "values": {
+                  "0": "{{1.form_response.token}}",
+                  "1": "{{formatDate(1.form_response.submitted_at; \"YYYY-MM-DD HH:mm\"; \"Asia/Manila\")}}",
+                  "2": "{{2.title}}",
+                  "3": "{{2.type}}",
+                  "4": "{{2.message}}",
+                  "5": "{{join(map(16.array; \"link\"); newline)}}",
+                  "6": "{{2.channels}}",
+                  "7": "{{if(contains(2.channels; \"Slack\"); \"TRUE\"; \"FALSE\")}}",
+                  "8": "{{if(contains(2.channels; \"Keap\"); \"TRUE\"; \"FALSE\")}}",
+                  "9": "{{if(contains(2.channels; \"Community\"); \"TRUE\"; \"FALSE\")}}",
+                  "10": "{{2.timing}}",
+                  "11": "{{if(2.timing = \"Post now\"; formatDate(now; \"YYYY-MM-DD HH:mm\"; \"Asia/Manila\"); trim(2.sdate + \" \" + 2.stime))}}",
+                  "12": "{{2.submitter}}",
+                  "13": "{{2.notes}}",
+                  "14": "Pending",
+                  "21": "{{1.form_response.response_url}}"
+                },
+                "sheetId": "Queue",
+                "spreadsheetId": "<GOOGLE_FILE_ID>",
+                "tableFirstRow": "A1:Z1",
+                "valueInputOption": "USER_ENTERED",
+                "insertUnformatted": false
+              },
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0
+                }
+              }
+            },
+            {
+              "id": 4,
+              "module": "google-email:sendAnEmail",
+              "version": 4,
+              "parameters": {
+                "__IMTCONN__": null
+              },
+              "mapper": {
+                "to": [
+                  "user@example.com"
+                ],
+                "content": "<p>Hi <Name>,</p><p>A new announcement was submitted and is waiting for your approval.</p><table cellpadding='4'><tr><td><b>Title</b></td><td>{{2.title}}</td></tr><tr><td><b>Type</b></td><td>{{2.type}}</td></tr><tr><td><b>Channels</b></td><td>{{2.channels}}</td></tr><tr><td><b>When</b></td><td>{{if(2.timing = \"Post now\"; \"Post now (once approved)\"; 2.sdate + \" \" + 2.stime)}}</td></tr><tr><td><b>Posters</b></td><td>{{ifempty(join(map(16.array; \"link\"); \"<br>\"); \"(upload failed — none saved)\")}}</td></tr><tr><td><b>Submitted by</b></td><td>{{2.submitter}}</td></tr><tr><td><b>Notes</b></td><td>{{2.notes}}</td></tr></table><p><b>Message:</b><br>{{replace(2.message; \"/\\n/g\"; \"<br>\")}}</p><p><a href='https://docs.google.com/spreadsheets/d/<GOOGLE_FILE_ID>/edit#gid=0&range=A{{3.rowNumber}}'>Open the row in the Announcement Queue</a> and set <b>Approval</b> to Approved or Rejected. You can edit the message in the sheet before approving.</p>",
+                "subject": "[Approval needed] Announcement: {{2.title}}",
+                "bodyType": "rawHtml"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0
+                }
+              }
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 13,
+              "module": "google-sheets:addRow",
+              "version": 2,
+              "parameters": {
+                "__IMTCONN__": null
+              },
+              "mapper": {
+                "mode": "map",
+                "values": {
+                  "0": "{{1.form_response.token}}",
+                  "1": "{{formatDate(1.form_response.submitted_at; \"YYYY-MM-DD HH:mm\"; \"Asia/Manila\")}}",
+                  "2": "{{2.title}}",
+                  "3": "{{2.type}}",
+                  "4": "{{2.message}}",
+                  "5": "{{2.poster}}",
+                  "6": "{{2.channels}}",
+                  "7": "{{if(contains(2.channels; \"Slack\"); \"TRUE\"; \"FALSE\")}}",
+                  "8": "{{if(contains(2.channels; \"Keap\"); \"TRUE\"; \"FALSE\")}}",
+                  "9": "{{if(contains(2.channels; \"Community\"); \"TRUE\"; \"FALSE\")}}",
+                  "10": "{{2.timing}}",
+                  "11": "{{if(2.timing = \"Post now\"; formatDate(now; \"YYYY-MM-DD HH:mm\"; \"Asia/Manila\"); trim(2.sdate + \" \" + 2.stime))}}",
+                  "12": "{{2.submitter}}",
+                  "13": "{{2.notes}}",
+                  "14": "Pending",
+                  "21": "{{1.form_response.response_url}}"
+                },
+                "sheetId": "Queue",
+                "spreadsheetId": "<GOOGLE_FILE_ID>",
+                "tableFirstRow": "A1:Z1",
+                "valueInputOption": "USER_ENTERED",
+                "insertUnformatted": false
+              },
+              "filter": {
+                "name": "No uploaded poster",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{2.posterfiles}}",
+                      "b": "https://",
+                      "o": "text:notcontain"
+                    }
+                  ]
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0
+                }
+              }
+            },
+            {
+              "id": 14,
+              "module": "google-email:sendAnEmail",
+              "version": 4,
+              "parameters": {
+                "__IMTCONN__": null
+              },
+              "mapper": {
+                "to": [
+                  "user@example.com"
+                ],
+                "content": "<p>Hi <Name>,</p><p>A new announcement was submitted and is waiting for your approval.</p><table cellpadding='4'><tr><td><b>Title</b></td><td>{{2.title}}</td></tr><tr><td><b>Type</b></td><td>{{2.type}}</td></tr><tr><td><b>Channels</b></td><td>{{2.channels}}</td></tr><tr><td><b>When</b></td><td>{{if(2.timing = \"Post now\"; \"Post now (once approved)\"; 2.sdate + \" \" + 2.stime)}}</td></tr><tr><td><b>Poster</b></td><td>{{ifempty(2.poster; \"(none)\")}}</td></tr><tr><td><b>Submitted by</b></td><td>{{2.submitter}}</td></tr><tr><td><b>Notes</b></td><td>{{2.notes}}</td></tr></table><p><b>Message:</b><br>{{replace(2.message; \"/\\n/g\"; \"<br>\")}}</p><p><a href='https://docs.google.com/spreadsheets/d/<GOOGLE_FILE_ID>/edit#gid=0&range=A{{13.rowNumber}}'>Open the row in the Announcement Queue</a> and set <b>Approval</b> to Approved or Rejected. You can edit the message in the sheet before approving.</p>",
+                "subject": "[Approval needed] Announcement: {{2.title}}",
+                "bodyType": "rawHtml"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "instant": true,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "sequential": false,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": false
+    },
+    "designer": {
+      "orphans": []
+    },
+    "zone": "<zone>.make.com"
+  },
+  "_portfolio": {
+    "export": "full",
+    "schedule": {
+      "type": "immediately",
+      "maximum_runs_per_minute": 100
+    },
+    "interface": null,
+    "note": "Sanitized export: connection IDs, webhook IDs, file IDs, emails, names and secrets replaced with placeholders. Re-create connections after import."
+  }
+}

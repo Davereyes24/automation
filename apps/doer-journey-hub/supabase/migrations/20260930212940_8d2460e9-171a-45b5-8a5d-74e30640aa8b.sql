@@ -1,0 +1,2 @@
+UPDATE public.profiles SET role = 'learner' WHERE user_id = 'db6ebae8-2f8f-442f-bd4c-157255ecc73a';
+UPDATE public.user_roles SET role = 'learner' WHERE user_id = 'db6ebae8-2f8f-442f-bd4c-157255ecc73a';

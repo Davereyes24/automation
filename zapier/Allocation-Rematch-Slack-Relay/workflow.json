@@ -1,0 +1,22 @@
+{
+  "name": "Allocation #23 Rematch Request Process: Slack post",
+  "platform": "Zapier (Next Gen Zap / durable workflow, TypeScript)",
+  "description": "Catches a rematch Slack post from the Example Co platform API ({ text, channel }; env ALLOCATION_SLACK_ZAPIER_HOOK_URL) and posts it to Slack via the TDW/OD workspace as the bot \"Allocation\". Test mode (LIVE = false in workflow.ts): every post goes only to <Name> DM; the team channel stays off until <Name> confirms the channel and template.",
+  "trigger": {
+    "app": "WebHookCLIAPI@1.2.2",
+    "event": "hook_v2",
+    "webhook_url": "https://hooks.zapier.com/hooks/catch/<HOOK_ID>/"
+  },
+  "connections": {
+    "slack_tdw_od": {
+      "connection_id": "<CONNECTION_ID>"
+    }
+  },
+  "dependencies": {
+    "zod": "4.6.7",
+    "@zapier/zapier-sdk": "0.128.1"
+  },
+  "_portfolio": {
+    "note": "Sanitized export: Slack user/channel IDs, names, hook URL and connection IDs replaced with placeholders."
+  }
+}

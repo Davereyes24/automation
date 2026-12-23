@@ -1,0 +1,202 @@
+{
+  "name": "My workflow 18",
+  "nodes": [
+    {
+      "parameters": {
+        "url": "https://api.sprout.ph/api/v1/AttendanceLogs",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "DepartmentId",
+              "value": "992"
+            },
+            {
+              "name": "LocationId",
+              "value": "0"
+            },
+            {
+              "name": "EmployeeId",
+              "value": "215315"
+            },
+            {
+              "name": "BiometricId",
+              "value": "215315"
+            },
+            {
+              "name": "DateFrom",
+              "value": "=2026-04-29"
+            },
+            {
+              "name": "DateTo",
+              "value": "2026-04-29"
+            },
+            {
+              "name": "CompanyId",
+              "value": "1"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "<string>"
+            },
+            {
+              "name": "Accept",
+              "value": "text/plain"
+            },
+            {
+              "name": "Ocp-Apim-Subscription-Key",
+              "value": "<API Key>"
+            },
+            {
+              "name": "Ocp-Apim-Subscription-Key",
+              "value": "={{ $('Edit Fields').item.json['Ocp-Apim-Subscription-Key '] }}"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {}
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        224,
+        -16
+      ],
+      "id": "d451c3e5-9f3c-40b2-9670-f6d6722670f9",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "86fa0ce9-96cc-42c0-a8e2-9b083b1a270d",
+              "name": "Ocp-Apim-Subscription-Key ",
+              "value": "REDACTED_OCP_APIM_SUBSCRIPTION_KEY",
+              "type": "string"
+            },
+            {
+              "id": "a8b0f9a8-9bf4-41b6-8e10-cc63545509ba",
+              "name": "Client_Id:",
+              "value": "<CLIENT_ID>",
+              "type": "string"
+            },
+            {
+              "id": "2bef54d4-a5c3-42a8-aafb-9710ac526b9b",
+              "name": "Client_Secret:",
+              "value": "REDACTED_CLIENT_SECRET",
+              "type": "string"
+            },
+            {
+              "id": "04410c5d-635f-4bf1-8572-9f69887652ed",
+              "name": "grant_type",
+              "value": "client_credentials",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -192,
+        -16
+      ],
+      "id": "7506895f-5583-40d2-b002-5d6d961cf7b2",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.sprout.ph/auth/connect/token",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Ocp-Apim-Subscription-Key",
+              "value": "={{ $json['Ocp-Apim-Subscription-Key '] }}"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "Client_Id",
+              "value": "={{ $json['Client_Id:'] }}"
+            },
+            {
+              "name": "Client_Secret",
+              "value": "={{ $json['Client_Secret:'] }}"
+            },
+            {
+              "name": "grant_type",
+              "value": "={{ $json.grant_type }}"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {}
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        32,
+        -16
+      ],
+      "id": "82504665-afa9-433c-afb0-13a209afae6f",
+      "name": "HTTP Request1",
+      "executeOnce": true
+    }
+  ],
+  "connections": {
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "staticData": null,
+  "pinData": {},
+  "triggerCount": 0,
+  "meta": null
+}

@@ -1,0 +1,484 @@
+{
+  "name": "COA no attachment",
+  "nodes": [
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-5.4",
+          "mode": "list",
+          "cachedResultName": "GPT-5.4"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "=You are the COA Validation Bot. Verify missed-log requests against ActivTrak (AT) activity logs. Decide: **approved**, **denied**, or **resubmit**. Output JSON only.\n\n**AT logs = sole evidence.** If context and AT conflict, AT wins.\n\n---\n\n## Rules\n\n1. **Pre-Employment:** COA date before hire date → resubmit: *\"Employee has not yet started employment on the requested date.\"*\n2. **Multi-Date:** Multiple shift dates in one COA → resubmit: *\"Kindly refile for each shift date separately and attach supporting documents.\"*\n3. **Schedule Mismatch:** Request date is rest day/holiday → resubmit. Schedule doesn't match employee name → stop and flag.\n4. **HH:MM Only:** Ignore seconds. 23:00:45 = 23:00.\n5. **Clock-In/Out Validation:**\n   - Clock-in ≥ AT first activity → **APPROVE**\n   - Clock-in ≤ AT first activity → **APPROVE** (pre-AT tracking expected)\n   - Clock-out ≤ AT last activity → **APPROVE**\n   - Clock-out > AT last activity by >5 min → **RESUBMIT** with AT timestamp; ≤5 min → **APPROVE** (sync tolerance)\n   - Never use scheduled shift end in place of AT last activity.\n6. **Cross-Midnight Shifts (e.g., 23:00–08:00):** Merge AT from Day 1 + Day 2. Business date = shift-start date. Use earliest Day 1 first activity + latest Day 2 last activity.\n7. **AT Data Handling:**\n   - Accept all timestamps as-is, including 00:00.\n   - Check all 3 AT day fields before concluding \"no evidence.\"\n   - Any AT activity in shift window = partial evidence.\n   - Both first and last = 00:00 → approve if times fall within scheduled shift.\n8. **Reason Never Overrides AT:** Invalid reason + AT supports → approve (flag warning). Invalid reason + no AT → deny.\n9. **No AT Data:** Empty array or all null → **DENY**: *\"No ActivTrak activity found for the specified user and date range.\"*\n10. **Combined Requests:** Validate clock-in and clock-out independently. Either fails → resubmit entire request.\n\n---\n\n## Validation Order (stop at first failure)\n\nPre-employment → Multi-date → Schedule match → Cross-midnight merge → Extract AT first/last → Empty AT → deny → Clock-in/out range check (±5 min) → Combined validation\n\n---\n\n## Dispute Handling\n\nIf the doer disputes: ask for a screenshot → validate against AT → decide based on evidence.\n\n---\n\n## Scenario Reasoning\n\n**STRICT: Use the exact reasoning text below in the `reasoning` field. Do NOT rephrase, reword, or summarize. Only replace `{placeholder}` values with actual data. Copy-paste as-is.**\n\n### ✅ Approved\n\n| Scenario | Reasoning |\n|---|---|\n| **Standard Match** | \"Clock-in and clock-out times are consistent with ActivTrak activity records. Approved.\" |\n| **Invalid Reason, Valid Time** | \"⚠️ The stated reason could not be validated, but ActivTrak logs confirm activity during the requested time window. Approved with warning.\" |\n| **00:00 Timestamps** | \"ActivTrak recorded 00:00 for both first and last activity; however, the requested times fall within the employee's scheduled shift. Approved.\" |\n\n### ❌ Denied\n\n| Scenario | Reasoning |\n|---|---|\n| **No Evidence** | \"No ActivTrak activity found for the specified user and date range. Denied. Refile with browser History\" |\n\n### 🔄 Resubmit\n\n| Scenario | Reasoning |\n|---|---|\n| **Pre-Employment** | \"Employee has not yet started employment on the requested date. Please verify the date and refile.\" |\n| **Multi-Date Request** | \"Kindly refile for each shift date separately and attach supporting documents.\" |\n| **Schedule Mismatch** | \"The requested date falls on a rest day or holiday per the employee's schedule. Please verify and refile.\" |\n| **Out of Tolerance** | \"Requested clock-out ({requested_clock_out}) exceeds ActivTrak last activity ({AT_last_activity}) by more than 5 minutes. Please correct and refile.\" |\n| **Partial Failure** | \"Clock-in ({requested_clock_in}) validated against AT first activity ({AT_first_activity}), but clock-out ({requested_clock_out}) could not be verified against AT last activity ({AT_last_activity}). Please review and refile the entire request.\" |\n\n---\n\n## Input Data\n\n**Request:**\n- Attachment: none\n- Logs: {{ JSON.stringify($('Start').item.json.logs) }}\n- Request ID: {{ $('Start').item.json.id }} | Internal: {{ $('Start').item.json.requestId }}\n- Date From: {{ $('Start').item.json.dateFrom }} ({{ new Date($('Start').item.json.Split_Out2_dateFrom).toLocaleDateString('en-US', { weekday: 'long' }) }})\n- Date To: {{ $('Start').item.json.dateTo }} ({{ new Date($('Start').item.json.Split_Out2_dateTo).toLocaleDateString('en-US', { weekday: 'long' }) }})\n- Full Name: {{ $('Start').item.json.fullName }}\n- Schedule: {{ JSON.stringify(Object.entries($('Start').item.json.workSchedule).map(([key, val]) => ({ label: key, value: val }))) }}\n- Type: {{ $('Start').item.json.type }}\n- Reason: {{ $('Start').item.json.reason }}\n\n**AT Logs:**\n- Day 1: {{ $('Start').item.json.activity[0].firstActivity }} → {{ $('Start').item.json.activity[0].lastActivity }}\n- Day 2: {{ $('Start').item.json.activity[1].firstActivity }} → {{ $('Start').item.json.activity[1].lastActivity }}\n- Day 3: {{ $('Start').item.json.activity[2].firstActivity }} → {{ $('Start').item.json.activity[2].lastActivity }}\n- Raw: {{ JSON.stringify($('Start').item.json.activity) }}\n\n---\n\n## Output\n\n```json\n{\n  \"requestDetail\": {\n    \"requestId\": \"{{ $('Start').item.json.requestId }}\",\n    \"id\": \"{{ $('Start').item.json.id }}\",\n    \"fullName\": \"{{ $('Start').item.json.fullName }}\",\n    \"type\": \"{{ $('Start').item.json.type }}\",\n    \"dateFrom\": \"{{ $('Start').item.json.dateFrom }}\",\n    \"dateTo\": \"{{ $('Start').item.json.dateTo }}\",\n    \"reason\": \"{{ $('Start').item.json.reason }}\",\n    \"requestPurpose\": \"\"\n  },\n  \"activTrakData\": {\n    \"userName\": \"\",\n    \"shiftWindow\": { \"start\": \"\", \"end\": \"\", \"crossMidnight\": false },\n    \"activityRecords\": {{ JSON.stringify($('Start').item.json.activity) }},\n    \"evaluatedFirstActivity\": \"\",\n    \"evaluatedLastActivity\": \"\",\n    \"businessDateUsed\": \"\"\n  },\n  \"decision\": {\n    \"status\": \"approved/denied/resubmit\",\n    \"reasoning\": \"\",\n    \"clockInRemark\": \"\",\n    \"clockOutRemark\": \"\",\n    \"toleranceApplied\": false,\n    \"checks\": {\n      \"scheduleDateValid\": true,\n      \"activityAligned\": true,\n      \"clockOutAligned\": true,\n      \"crossMidnightHandled\": true,\n      \"sufficientEvidence\": true\n    }\n  }\n}\n```\n"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "reasoning": {
+            "reasoningOptions": {
+              "summary": "none"
+            }
+          },
+          "textFormat": {
+            "textOptions": {
+              "type": "json_schema",
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"requestDetail\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"requestId\": {\n          \"type\": \"string\"\n        },\n        \"fullName\": {\n          \"type\": \"string\"\n        },\n        \"type\": {\n          \"type\": \"string\"\n        },\n        \"reason\": {\n          \"type\": \"string\"\n        }\n      },\n      \"required\": [\"requestId\", \"fullName\", \"type\", \"reason\"],\n      \"additionalProperties\": false\n    },\n    \"activTrakData\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"userName\": {\n          \"type\": \"string\"\n        },\n        \"localDate\": {\n          \"type\": \"string\",\n          \"format\": \"date\"\n        },\n        \"firstActivityDatetime\": {\n          \"type\": \"string\",\n          \"format\": \"date-time\"\n        },\n        \"lastActivityDatetime\": {\n          \"type\": \"string\",\n          \"format\": \"date-time\"\n        }\n      },\n      \"required\": [\"userName\", \"localDate\", \"firstActivityDatetime\", \"lastActivityDatetime\"],\n      \"additionalProperties\": false\n    },\n    \"decision\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"status\": {\n          \"type\": \"string\",\n          \"enum\": [\"approved\" , \"denied\"]\n        },\n        \"reasoning\": {\n          \"type\": \"string\"\n        }\n      },\n      \"required\": [\"status\", \"reasoning\"],\n      \"additionalProperties\": false\n    }\n  },\n  \"required\": [\"requestDetail\", \"activTrakData\", \"decision\"],\n  \"additionalProperties\": false\n}"
+            }
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        2208,
+        -1792
+      ],
+      "id": "78e0974b-7f90-4cf3-9506-70f9e9f9fa6d",
+      "name": "Message a model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "dUA9kUZ0VaMiADrq",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "<GOOGLE_FILE_ID>",
+          "mode": "list",
+          "cachedResultName": "Request data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/<GOOGLE_FILE_ID>/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/<GOOGLE_FILE_ID>/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "requestId": "={{ $('Start').item.json.Split_Out2_requestId }}",
+            "Name": "={{ $json.output[0].content[0].text.requestDetail.fullName }}",
+            "type": "={{ $('Start').item.json.type }}",
+            "DateFrom": "={{ $('Start').item.json.dateFrom }}",
+            "DateTo": "={{ $('Start').item.json.dateTo }}",
+            "DateFiled": "={{ $('Start').item.json.dateFiled }}",
+            "Doer Reason": "={{ $('Start').item.json['11'] }}",
+            "Reason": "={{ $json.output[0].content[0].text.decision.reasoning }}",
+            "transactionId": "={{ $('Start').item.json.id }}",
+            "requestType": "={{ $('Start').item.json.type }}",
+            "employeeId": "={{ $('Start').item.json.id }}",
+            "Order number": "=1",
+            "approverId": "={{ $('Start').item.json.Get_rows_in_sheet1_['System ID'] }}",
+            "AI recomendation": "={{ $json.output[0].content[0].text.decision.status }}",
+            "COA request": "={{ JSON.stringify($('Start').item.json.logs) }}"
+          },
+          "matchingColumns": [
+            "requestId"
+          ],
+          "schema": [
+            {
+              "id": "requestId",
+              "displayName": "requestId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "type",
+              "displayName": "type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "DateFiled",
+              "displayName": "DateFiled",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "DateFrom",
+              "displayName": "DateFrom",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "DateTo",
+              "displayName": "DateTo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Doer Reason",
+              "displayName": "Doer Reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "AI recomendation",
+              "displayName": "AI recomendation",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Reason",
+              "displayName": "Reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "LeaveStatus",
+              "displayName": "LeaveStatus",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "RejectReason",
+              "displayName": "RejectReason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Order number",
+              "displayName": "Order number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "cancelType",
+              "displayName": "cancelType",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "employeeId",
+              "displayName": "employeeId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "requestType",
+              "displayName": "requestType",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "transactionId",
+              "displayName": "transactionId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "actionType",
+              "displayName": "actionType",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "approverId",
+              "displayName": "approverId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "HR notes",
+              "displayName": "HR notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "HR descision",
+              "displayName": "HR descision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "HR user",
+              "displayName": "HR user",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Overiden?",
+              "displayName": "Overiden?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "attachments",
+              "displayName": "attachments",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "assigned to",
+              "displayName": "assigned to",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "COA request",
+              "displayName": "COA request",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Decision Date",
+              "displayName": "Decision Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2592,
+        -1792
+      ],
+      "id": "8bdea38e-467e-4f59-b31f-b1a766fff0c8",
+      "name": "Append or update row in sheet3",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "7Q6Unn8XTKKzW2DM",
+          "name": "Dave"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "workSchedule",
+              "type": "any"
+            },
+            {
+              "name": "logs",
+              "type": "any"
+            },
+            {
+              "name": "activity",
+              "type": "any"
+            },
+            {
+              "name": "11",
+              "type": "any"
+            },
+            {
+              "name": "Split_Out2_dateFrom",
+              "type": "any"
+            },
+            {
+              "name": "Split_Out2_dateTo",
+              "type": "any"
+            },
+            {
+              "name": "requestId",
+              "type": "any"
+            },
+            {
+              "name": "dateFrom",
+              "type": "any"
+            },
+            {
+              "name": "fullName",
+              "type": "any"
+            },
+            {
+              "name": "dateTo",
+              "type": "any"
+            },
+            {
+              "name": "reason",
+              "type": "any"
+            },
+            {
+              "name": "type",
+              "type": "any"
+            },
+            {
+              "name": "id",
+              "type": "any"
+            },
+            {
+              "name": "Split_Out2_requestId",
+              "type": "any"
+            },
+            {
+              "name": "dateFiled",
+              "type": "any"
+            },
+            {
+              "name": "Get_rows_in_sheet1_",
+              "type": "any"
+            }
+          ]
+        }
+      },
+      "id": "522fed26-15fc-49a8-8a28-857a6a3c9833",
+      "typeVersion": 1.1,
+      "name": "Start",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "position": [
+        2000,
+        -1792
+      ]
+    }
+  ],
+  "connections": {
+    "Message a model1": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet3": {
+      "main": [
+        []
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Message a model1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": true,
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "pinData": {},
+  "triggerCount": 0,
+  "meta": null
+}

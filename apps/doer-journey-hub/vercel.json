@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/public/daily-ai-review",
+      "schedule": "55 5,11,17,23 * * *"
+    }
+  ]
+}

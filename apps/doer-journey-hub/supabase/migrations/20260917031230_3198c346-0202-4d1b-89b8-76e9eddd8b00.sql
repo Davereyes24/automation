@@ -1,0 +1,1 @@
+REVOKE ALL ON FUNCTION public.enforce_trainee_self_update() FROM anon;

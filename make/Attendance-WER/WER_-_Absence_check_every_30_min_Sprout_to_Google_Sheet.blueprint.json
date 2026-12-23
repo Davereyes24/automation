@@ -1,0 +1,361 @@
+{
+  "name": "WER - Absence check every 30 min (Sprout to Google Sheet)",
+  "flow": [
+    {
+      "id": 1,
+      "module": "google-bigquery:writeQuery",
+      "version": 1,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "query": "-- Every 30 min: check shifts that started in ONE 30-minute slot, about 40-70 min ago\n-- (15-min grace + time for Sprout logs to sync into BigQuery). Each slot is checked once.\nWITH slot AS (\n  SELECT DATETIME_ADD(DATETIME_TRUNC(DATETIME_SUB(CURRENT_DATETIME('Asia/Manila'), INTERVAL 40 MINUTE), HOUR),\n                      INTERVAL IF(EXTRACT(MINUTE FROM DATETIME_SUB(CURRENT_DATETIME('Asia/Manila'), INTERVAL 40 MINUTE)) >= 30, 30, 0) MINUTE) AS s\n),\nparams AS (\n  SELECT GREATEST(s, DATETIME '2026-10-15 12:00:00') AS win_start,   -- manual run already covered shifts before 15 Oct 12:00 PM\n         DATETIME_ADD(s, INTERVAL 30 MINUTE) AS win_end\n  FROM slot\n),\nemp AS (SELECT CAST(employee_id AS STRING) AS employee_id, email, employee_status, position, department, separation_date, first_name, last_name, user_level FROM `<gcp-project>.sprout.employee_current` WHERE TRUE QUALIFY ROW_NUMBER() OVER (PARTITION BY employee_id ORDER BY logged_at DESC) = 1),\nsched AS (SELECT s.employee_system_id, CAST(s.employee_id AS STRING) AS employee_id, s.employee_name, SAFE.PARSE_DATE('%Y-%m-%d', SUBSTR(CAST(s.schedule_date AS STRING), 1, 10)) AS sched_date, SAFE.PARSE_DATETIME('%Y-%m-%d %H:%M:%S', SUBSTR(REPLACE(CAST(s.shift_start AS STRING), 'T', ' '), 1, 19)) AS shift_start, SAFE.PARSE_DATETIME('%Y-%m-%d %H:%M:%S', SUBSTR(REPLACE(CAST(s.shift_end AS STRING), 'T', ' '), 1, 19)) AS shift_end, IFNULL(s.has_leave, FALSE) AS has_leave, IFNULL(s.is_rest_day, FALSE) AS is_rest_day, IFNULL(s.has_holiday, FALSE) AS has_holiday, IFNULL(s.holiday_type, '') AS holiday_type FROM `<gcp-project>.sprout.schedules_current` s, params p WHERE SUBSTR(CAST(s.schedule_date AS STRING), 1, 10) BETWEEN FORMAT_DATE('%Y-%m-%d', DATE_SUB(DATE(p.win_start), INTERVAL 1 DAY)) AND FORMAT_DATE('%Y-%m-%d', DATE(p.win_end)) QUALIFY ROW_NUMBER() OVER (PARTITION BY s.employee_id, s.schedule_date ORDER BY s.logged_at DESC) = 1),\nleaves AS (   -- raw leave table (loads hourly). status_id: 1 PendingToImmediateSupervisor | 2 PendingToDepartmentManager | 3 PendingToHRAssistant | 4 Approved | 5 Rejected | 6 CancelledByAdmin | 7 CancelledByUser | 8 ResubmittedForEditing | 9 CancelledByManager | 10 EditManager\n  SELECT CAST(employee_id AS STRING) AS sys_id, status_id, date_from AS d_from, date_to AS d_to\n  FROM `<gcp-project>.sprout.leave_report`\n  WHERE TRUE\n  QUALIFY ROW_NUMBER() OVER (PARTITION BY id ORDER BY _loaded_at DESC) = 1\n),\n-- is_hol: shift is on a Sprout Non-Working Holiday (special WORKING days are normal days). Holiday rows are kept here and\n-- the Code module keeps only those whose week schedule in the Master List 'Schedule' tab shows an actual shift (holiday duty).\ndue AS (SELECT s.*, e.email, e.department, e.first_name, e.last_name, e.employee_status, e.position,\n          (s.has_holiday AND NOT REGEXP_CONTAINS(LOWER(s.holiday_type), r'special working')) AS is_hol\n  FROM sched s CROSS JOIN params p JOIN emp e ON e.employee_id = s.employee_id\n  WHERE s.shift_start >= p.win_start AND s.shift_start < p.win_end AND NOT s.is_rest_day\n    AND e.position = 'Doer' AND LOWER(TRIM(IFNULL(e.employee_status, ''))) IN ('regular', 'probationary', 'contractual/project based')\n    AND IFNULL(e.user_level, '') != 'Suspended - Floating Status'   -- skip Doers suspended / on floating status in Sprout\n    AND (e.separation_date IS NULL OR TRIM(e.separation_date) = '' OR COALESCE(SAFE.PARSE_DATE('%Y-%m-%d', SUBSTR(TRIM(e.separation_date), 1, 10)), SAFE.PARSE_DATE('%m/%d/%Y', TRIM(e.separation_date))) > s.sched_date)\n    AND NOT REGEXP_CONTAINS(LOWER(IFNULL(e.email, '')), r'separ') AND NOT REGEXP_CONTAINS(LOWER(s.employee_name), r'test')\n    -- skip leave that is pending/approved/in edit (1,2,3,4,8,10); rejected or cancelled leave (5,6,7,9) or no leave stays in\n    AND NOT EXISTS (SELECT 1 FROM leaves l WHERE l.sys_id = CAST(s.employee_system_id AS STRING) AND l.status_id IN (1, 2, 3, 4, 8, 10) AND DATE(s.shift_start) BETWEEN l.d_from AND IFNULL(l.d_to, l.d_from))\n    AND NOT (s.has_leave AND NOT EXISTS (SELECT 1 FROM leaves l WHERE l.sys_id = CAST(s.employee_system_id AS STRING) AND l.status_id IN (5, 6, 7, 9) AND DATE(s.shift_start) BETWEEN l.d_from AND IFNULL(l.d_to, l.d_from)))),\nlogs AS (SELECT a.employee_system_id, a.in_out_mode, SAFE.PARSE_DATETIME('%Y-%m-%d %H:%M:%S', SUBSTR(REPLACE(CAST(a.log_time AS STRING), 'T', ' '), 1, 19)) AS log_dt FROM `<gcp-project>.sprout.attendance_logs` a, params p WHERE a.in_out_mode IN (0, 1) AND SUBSTR(REPLACE(CAST(a.log_time AS STRING), 'T', ' '), 1, 19) BETWEEN FORMAT_DATETIME('%Y-%m-%d %H:%M:%S', DATETIME_SUB(p.win_start, INTERVAL 8 HOUR)) AND FORMAT_DATETIME('%Y-%m-%d %H:%M:%S', DATETIME_ADD(p.win_end, INTERVAL 12 HOUR))),\n-- covered: a time-in from 6h before (Sprout's limit) to 15 min after shift start, with no time-out in between\ncovered AS (SELECT d.employee_id, d.shift_start, MIN(i.log_dt) AS cover_in FROM due d JOIN logs i ON i.employee_system_id = d.employee_system_id AND i.in_out_mode = 0 AND i.log_dt >= DATETIME_SUB(d.shift_start, INTERVAL 6 HOUR) AND i.log_dt <= DATETIME_ADD(d.shift_start, INTERVAL 15 MINUTE) WHERE NOT EXISTS (SELECT 1 FROM logs o WHERE o.employee_system_id = d.employee_system_id AND o.in_out_mode = 1 AND o.log_dt > i.log_dt AND o.log_dt <= d.shift_start) GROUP BY 1, 2),\nlate_in AS (SELECT d.employee_id, d.shift_start, MIN(i.log_dt) AS late_in FROM due d JOIN logs i ON i.employee_system_id = d.employee_system_id AND i.in_out_mode = 0 AND i.log_dt > DATETIME_ADD(d.shift_start, INTERVAL 15 MINUTE) AND i.log_dt < IFNULL(d.shift_end, DATETIME_ADD(d.shift_start, INTERVAL 9 HOUR)) GROUP BY 1, 2),\nres AS (SELECT d.*, c.cover_in, l.late_in,\n    CASE WHEN c.cover_in IS NOT NULL THEN 'On Time' WHEN l.late_in IS NOT NULL THEN 'Late' ELSE 'Absent' END AS st\n  FROM due d LEFT JOIN covered c USING (employee_id, shift_start) LEFT JOIN late_in l USING (employee_id, shift_start)),\ndsl AS (SELECT employee_id AS dsl_id, email AS dsl_email FROM emp),\n-- circuit breaker inputs (holiday rows are left out of the surge count; the stale-log check uses everyone)\nhealth AS (\n  SELECT (SELECT COUNTIF(NOT is_hol) FROM due) AS scheduled,\n         (SELECT COUNT(*) FROM due) AS scheduled_all,\n         (SELECT COUNTIF(st = 'Absent' AND NOT is_hol) FROM res) AS absent,\n         (SELECT MAX(SAFE.PARSE_DATETIME('%Y-%m-%d %H:%M:%S', SUBSTR(REPLACE(CAST(log_time AS STRING), 'T', ' '), 1, 19)))\n            FROM `<gcp-project>.sprout.attendance_logs`\n            WHERE SUBSTR(CAST(log_time AS STRING), 1, 10) >= FORMAT_DATE('%Y-%m-%d', DATE_SUB(CURRENT_DATE('Asia/Manila'), INTERVAL 1 DAY))\n              AND SUBSTR(REPLACE(CAST(log_time AS STRING), 'T', ' '), 1, 19) <= FORMAT_DATETIME('%Y-%m-%d %H:%M:%S', CURRENT_DATETIME('Asia/Manila'))) AS latest_log   -- ignore future-dated logs\n),\nverdict AS (\n  SELECT h.*, DATETIME_DIFF(CURRENT_DATETIME('Asia/Manila'), h.latest_log, MINUTE) AS log_delay_min,\n    CASE\n      WHEN h.scheduled_all > 0 AND (h.latest_log IS NULL OR DATETIME_DIFF(CURRENT_DATETIME('Asia/Manila'), h.latest_log, MINUTE) > 90)\n        THEN 'Sprout logs not syncing (newest log in BigQuery is over 90 min old)'\n      WHEN h.absent >= 10 AND h.absent * 100 >= 15 * h.scheduled\n        THEN 'Absence surge (15% or more of scheduled Doers absent)'\n      ELSE NULL END AS hold_reason\n  FROM health h\n)\nSELECT\n  CONCAT('{\"values\":[', STRING_AGG(TO_JSON_STRING([\n    '', '',\n    FORMAT_DATE('%d/%m/%Y', DATE(r.shift_start)),\n    r.employee_id,\n    r.employee_name,\n    IFNULL(r.first_name, ''),\n    IFNULL(r.last_name, ''),\n    IFNULL(r.email, ''),\n    IF(r.department IS NULL OR r.department = 'Unmatched', IFNULL(r.department, ''), TRIM(REGEXP_REPLACE(r.department, r'\\s*\\(\\d+\\)\\s*$', ''))),\n    IFNULL(d.dsl_email, ''),\n    IFNULL(r.employee_status, ''),\n    IFNULL(r.position, ''),\n    '',\n    CONCAT(FORMAT_DATETIME('%I:%M %p', r.shift_start), ' To ', IFNULL(FORMAT_DATETIME('%I:%M %p', r.shift_end), '')),\n    'Absent',\n    FORMAT_DATETIME('%d/%m/%Y %I:%M %p', CURRENT_DATETIME('Asia/Manila'))\n  ]), ',' ORDER BY r.shift_start, r.employee_name), ']}') AS body,\n  COUNT(r.employee_id) AS n,\n  (SELECT STRING_AGG(CONCAT(x.employee_id, '|', FORMAT_DATE('%d/%m/%Y', DATE(x.shift_start))), ',') FROM res x WHERE x.st = 'Absent' AND x.is_hol) AS hol_keys,\n  IF(ANY_VALUE(v.hold_reason) IS NULL, 'false', 'true') AS hold,\n  CONCAT('{\"values\":[', TO_JSON_STRING([\n    FORMAT_DATETIME('%d/%m/%Y %I:%M %p', CURRENT_DATETIME('Asia/Manila')),\n    (SELECT CONCAT(FORMAT_DATETIME('%d/%m/%Y %I:%M %p', win_start), ' - ', FORMAT_DATETIME('%I:%M %p', win_end)) FROM params),\n    CAST(ANY_VALUE(v.scheduled) AS STRING),\n    CAST(ANY_VALUE(v.absent) AS STRING),\n    IF(ANY_VALUE(v.scheduled) > 0, CONCAT(CAST(ROUND(100 * ANY_VALUE(v.absent) / ANY_VALUE(v.scheduled), 1) AS STRING), '%'), '-'),\n    IFNULL(FORMAT_DATETIME('%d/%m/%Y %I:%M %p', ANY_VALUE(v.latest_log)), 'none'),\n    IFNULL(CAST(ANY_VALUE(v.log_delay_min) AS STRING), '-'),\n    IFNULL(ANY_VALUE(v.hold_reason), '')\n  ]), ']}') AS alert_body\nFROM verdict v\nLEFT JOIN res r ON r.st = 'Absent'\nLEFT JOIN dsl d ON d.dsl_id = REGEXP_EXTRACT(r.department, r'\\((\\d+)\\)\\s*$')\n",
+        "dryRun": false,
+        "prefix": "#standardSQL",
+        "project": "<gcp-project>",
+        "timeoutMs": 120000,
+        "useQueryCache": false,
+        "useInt64Timestamp": false
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Absence check + health check (BigQuery)"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "module": "google-sheets:makeAPICall",
+      "version": 2,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "url": "spreadsheets/<GOOGLE_FILE_ID>/values:batchGet?ranges='Master List Draft'!D3:D&ranges='Master List Draft'!AT3:AT&ranges='Schedule'!J2:Q&majorDimension=COLUMNS",
+        "method": "GET",
+        "headers": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "filter": {
+        "name": "Any absences",
+        "conditions": [
+          [
+            {
+              "a": "{{first(map(1.mappableRows; \"n\"))}}",
+              "b": "0",
+              "o": "number:greater"
+            }
+          ]
+        ]
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Read Master List contact numbers + week schedule"
+        }
+      }
+    },
+    {
+      "id": 9,
+      "module": "google-bigquery:writeQuery",
+      "version": 1,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "query": "-- Running-late DRC tickets from the last 36 hours (zoho dataset is in the US region, so it is a separate query from the Sprout check)\nWITH t AS (\n  SELECT request_id, LOWER(TRIM(doer_email)) AS em, DATETIME(created_time, 'Asia/Manila') AS created_pht,\n         REGEXP_REPLACE(REGEXP_REPLACE(description, r'</tr>', ' | '), r'<[^>]+>', '') AS txt\n  FROM `<gcp-project>.zoho.tickets`\n  WHERE created_time >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 36 HOUR)\n    AND REGEXP_CONTAINS(LOWER(IFNULL(subject, '')), r'running late for my shift')\n  QUALIFY ROW_NUMBER() OVER (PARTITION BY request_id ORDER BY _loaded_at DESC) = 1),\np AS (SELECT request_id, em, created_pht, LOWER(TRIM(REGEXP_EXTRACT(txt, r'Estimated Late by:\\s*([^|]*)'))) AS est_raw FROM t)\nSELECT IFNULL(TO_JSON_STRING(ARRAY_AGG(STRUCT(\n    CAST(request_id AS STRING) AS id,\n    REGEXP_EXTRACT(em, r'^([^@]+)@') AS loc,\n    FORMAT_DATETIME('%Y-%m-%d %H:%M', created_pht) AS created,\n    est_raw,\n    CAST(ROUND(IFNULL(SAFE_CAST(REGEXP_EXTRACT(est_raw, r'([\\d.]+)\\s*h') AS FLOAT64), 0) * 60\n             + IFNULL(SAFE_CAST(REGEXP_EXTRACT(est_raw, r'([\\d.]+)\\s*m') AS FLOAT64), 0)) AS INT64) AS est_min))), '[]') AS tickets,\n  COUNT(*) AS n_tickets\nFROM p\n",
+        "dryRun": false,
+        "prefix": "#standardSQL",
+        "project": "<gcp-project>",
+        "timeoutMs": 120000,
+        "useQueryCache": false,
+        "useInt64Timestamp": false
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Running-late DRC tickets (Zoho, BigQuery)"
+        }
+      }
+    },
+    {
+      "id": 7,
+      "module": "code:ExecuteCode",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "input": [
+          {
+            "name": "master",
+            "value": "{{6.body}}"
+          },
+          {
+            "name": "body",
+            "value": "{{first(map(1.mappableRows; \"body\"))}}"
+          },
+          {
+            "name": "tickets",
+            "value": "{{first(map(9.mappableRows; \"tickets\"))}}"
+          },
+          {
+            "name": "hol_keys",
+            "value": "{{first(map(1.mappableRows; \"hol_keys\"))}}"
+          }
+        ],
+        "language": "javascript",
+        "inputFormat": "editor",
+        "codeEditorJavascript": "// Fill Contact # from the Master List, keep holiday rows only for holiday duty, then drop Doers who filed a \"running late\" DRC ticket (<= 4 hrs)\nlet inp = {};\nif (Array.isArray(input)) input.forEach(i => { if (i && i.name) inp[i.name] = i.value; }); else inp = input || {};\nconst parse = v => (typeof v === 'string' ? JSON.parse(v) : v);\n// 1) Contact # (column M, index 12)\nlet ml = {}; try { ml = parse(inp.master) || {}; } catch (e) { ml = {}; }\nconst vr = ml.valueRanges || [];\nconst ids = ((vr[0] && vr[0].values) || [[]])[0] || [];\nconst ph = ((vr[1] && vr[1].values) || [[]])[0] || [];\nconst map = {};\nids.forEach((id, i) => { const k = String(id).trim(); const p = String(ph[i] == null ? '' : ph[i]).trim(); if (k && p && !map[k]) map[k] = p; });\nconst b = inp.body ? parse(inp.body) : null;\nif (!b || !Array.isArray(b.values)) return { body: inp.body || '', kept_n: 0, excl_body: '', excl_n: 0, hol_duty: 0, hol_skipped: 0 };\nb.values.forEach(r => { r[12] = map[String(r[3]).trim()] || ''; });\n// 1b) Holidays: Sprout marks a Non-Working Holiday for everyone. Keep a holiday row only if the Doer's week schedule in the\n//     Master List 'Schedule' tab (J = Employee ID, K-Q = days, header row 2 like '30 Nov 2026') shows an actual shift that day.\n//     HOLIDAY / REST DAY / LEAVE, not listed, or date not in this week's columns = skipped.\nconst holSet = new Set(String(inp.hol_keys || '').split(',').map(s => s.trim()).filter(Boolean));\nlet holDuty = 0, holSkipped = 0;\nif (holSet.size) {\n  const sc = (vr[2] && vr[2].values) || [];\n  const eidCol = sc[0] || [];\n  const MO = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };\n  const toDMY = s => { const m = /^(\\d{1,2})\\s+([A-Za-z]{3})[A-Za-z]*\\s+(\\d{4})$/.exec(String(s || '').trim()); if (!m) return ''; const mo = MO[m[2].toLowerCase()]; return mo ? String(m[1]).padStart(2, '0') + '/' + String(mo).padStart(2, '0') + '/' + m[3] : ''; };\n  const dayIdx = {}; for (let c = 1; c < sc.length; c++) { const d = toDMY((sc[c] || [])[0]); if (d) dayIdx[d] = c; }\n  const rowOf = {}; for (let i = 1; i < eidCol.length; i++) { const k = String(eidCol[i]).trim(); if (k && rowOf[k] == null) rowOf[k] = i; }\n  b.values = b.values.filter(r => {\n    if (!holSet.has(String(r[3]).trim() + '|' + r[2])) return true;\n    const c = dayIdx[r[2]], i = rowOf[String(r[3]).trim()];\n    const cell = (c != null && i != null) ? String((sc[c] || [])[i] || '') : '';\n    if (/\\d{1,2}:\\d{2}\\s*[AP]M/i.test(cell) && !/holiday|rest day|leave/i.test(cell)) { holDuty++; return true; }\n    holSkipped++; return false;\n  });\n}\n// 2) Running-late tickets (if this input is missing or broken, nothing is excluded)\nconst MAX_LATE_MIN = 240;            // over 4 hrs late = half day / absent, so the row stays\nlet tk = []; try { tk = parse(inp.tickets || '[]') || []; } catch (e) { tk = []; }\nconst byLocal = {};\ntk.forEach(t => { const k = String(t.loc || '').trim().toLowerCase(); if (k) (byLocal[k] = byLocal[k] || []).push(t); });\nconst shiftStart = (d, sched) => {   // d = dd/mm/yyyy, sched = \"hh:mm AM To hh:mm PM\"\n  const dm = /^(\\d{2})\\/(\\d{2})\\/(\\d{4})$/.exec(String(d || '').trim());\n  const tm = /(\\d{1,2}):(\\d{2})\\s*([AP]M)/i.exec(String(sched || ''));\n  if (!dm || !tm) return null;\n  let h = Number(tm[1]) % 12; if (tm[3].toUpperCase() === 'PM') h += 12;\n  return Date.UTC(+dm[3], +dm[2] - 1, +dm[1], h, +tm[2]);\n};\nconst tkTime = s => { const m = /(\\d{4})-(\\d{2})-(\\d{2}) (\\d{2}):(\\d{2})/.exec(String(s || '')); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) : null; };\nconst H = 3600000;\nconst kept = [], excl = [];\nb.values.forEach(r => {\n  const local = (String(r[7] || '').toLowerCase().match(/^([^@]+)@/) || [])[1];\n  const ss = shiftStart(r[2], r[13]);\n  let hit = null;\n  if (local && ss != null) {\n    (byLocal[local] || []).forEach(t => {\n      const c = tkTime(t.created);\n      if (c == null || c < ss - 12 * H || c > ss + 4 * H) return;      // ticket must be for this shift\n      const est = Number(t.est_min) || 0;                              // 0 = could not read \"Estimated Late by\"\n      if (est > MAX_LATE_MIN) return;\n      if (!hit || c > tkTime(hit.created)) hit = t;\n    });\n  }\n  if (hit) {\n    const e = r.slice(0, 16);\n    e[14] = 'Excluded - Running late';\n    e.push(String(hit.id), String(hit.est_raw || ''), String(hit.created || ''), 'Filed a running-late DRC ticket (4 hrs or less)');\n    excl.push(e);\n  } else kept.push(r);\n});\nreturn {\n  body: kept.length ? JSON.stringify({ values: kept }) : '',\n  kept_n: kept.length,\n  excl_body: excl.length ? JSON.stringify({ values: excl }) : '',\n  excl_n: excl.length,\n  hol_duty: holDuty,\n  hol_skipped: holSkipped\n};\n"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Add Contact # + holiday duty + exclude running-late tickets"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "module": "builtin:BasicRouter",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      "routes": [
+        {
+          "flow": [
+            {
+              "id": 8,
+              "module": "google-sheets:makeAPICall",
+              "version": 2,
+              "parameters": {
+                "__IMTCONN__": null
+              },
+              "mapper": {
+                "url": "spreadsheets/<GOOGLE_FILE_ID>/values/'Automated-WER'!C1:D20000",
+                "method": "GET",
+                "headers": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ]
+              },
+              "filter": {
+                "name": "Normal run with absences",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{7.result.kept_n}}",
+                      "b": "0",
+                      "o": "number:greater"
+                    },
+                    {
+                      "a": "{{first(map(1.mappableRows; \"hold\"))}}",
+                      "b": "false",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Find last filled row (Date / Employee ID)"
+                }
+              }
+            },
+            {
+              "id": 2,
+              "module": "google-sheets:makeAPICall",
+              "version": 2,
+              "parameters": {
+                "__IMTCONN__": null
+              },
+              "mapper": {
+                "url": "spreadsheets/<GOOGLE_FILE_ID>/values/'Automated-WER'!A{{length(8.body.values) + 1}}?valueInputOption=RAW",
+                "body": "{{7.result.body}}",
+                "method": "PUT",
+                "headers": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Write absences at next row (Automated-WER)"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 4,
+              "module": "google-sheets:makeAPICall",
+              "version": 2,
+              "parameters": {
+                "__IMTCONN__": null
+              },
+              "mapper": {
+                "url": "spreadsheets/<GOOGLE_FILE_ID>/values/'Automation Alerts'!A:H:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS",
+                "body": "{{first(map(1.mappableRows; \"alert_body\"))}}",
+                "method": "POST",
+                "headers": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ]
+              },
+              "filter": {
+                "name": "Surge or stale Sprout logs",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{first(map(1.mappableRows; \"hold\"))}}",
+                      "b": "true",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Circuit breaker: log alert"
+                }
+              }
+            },
+            {
+              "id": 5,
+              "module": "google-sheets:makeAPICall",
+              "version": 2,
+              "parameters": {
+                "__IMTCONN__": null
+              },
+              "mapper": {
+                "url": "spreadsheets/<GOOGLE_FILE_ID>/values/'Held - review'!A:P:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS",
+                "body": "{{7.result.body}}",
+                "method": "POST",
+                "headers": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ]
+              },
+              "filter": {
+                "name": "Any absences",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{7.result.kept_n}}",
+                      "b": "0",
+                      "o": "number:greater"
+                    }
+                  ]
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Circuit breaker: hold absences for review"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 10,
+              "module": "google-sheets:makeAPICall",
+              "version": 2,
+              "parameters": {
+                "__IMTCONN__": null
+              },
+              "mapper": {
+                "url": "spreadsheets/<GOOGLE_FILE_ID>/values/'Excluded - Running late'!A:T:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS",
+                "body": "{{7.result.excl_body}}",
+                "method": "POST",
+                "headers": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ]
+              },
+              "filter": {
+                "name": "Any running-late exclusions",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{7.result.excl_n}}",
+                      "b": "0",
+                      "o": "number:greater"
+                    }
+                  ]
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Log running-late exclusions (audit tab)"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "instant": false,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "sequential": false,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": false
+    },
+    "designer": {
+      "orphans": []
+    },
+    "zone": "<zone>.make.com"
+  },
+  "_portfolio": {
+    "export": "full",
+    "schedule": {
+      "type": "indefinitely",
+      "interval": 1800
+    },
+    "interface": null,
+    "note": "Sanitized export: connection IDs, webhook IDs, file IDs, emails, names and secrets replaced with placeholders. Re-create connections after import."
+  }
+}

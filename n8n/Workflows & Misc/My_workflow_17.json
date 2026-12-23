@@ -1,0 +1,3684 @@
+{
+  "name": "My workflow 17",
+  "nodes": [
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "<GOOGLE_FILE_ID>",
+          "mode": "list",
+          "cachedResultName": "Request data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/<GOOGLE_FILE_ID>/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/<GOOGLE_FILE_ID>/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -1472,
+        384
+      ],
+      "id": "91a9d018-69bc-4c91-b398-48b271a0f47e",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "7Q6Unn8XTKKzW2DM",
+          "name": "Dave"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Get row(s) in sheet').item.json.requestType }}",
+                    "rightValue": "Leave",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "9263186e-3aad-4386-91c8-082682a89134"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "0db84365-9330-4e74-988f-4bc959bace1b",
+                    "leftValue": "={{ $('Get row(s) in sheet').item.json.requestType }}",
+                    "rightValue": "CertificateOfAttendance",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -800,
+        384
+      ],
+      "id": "99c20c69-8cda-4d3b-b35e-ca5064d69ea8",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Get row(s) in sheet').item.json.attachments }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "empty",
+                      "singleValue": true
+                    },
+                    "id": "e3ad3fa2-22c0-4ef2-9b98-32ffb7c0e852"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "761b2441-705c-47c4-944c-8ef454c3dc0e",
+                    "leftValue": "={{ $('Get row(s) in sheet').item.json.attachments }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        96,
+        -80
+      ],
+      "id": "7a017b69-fab5-4402-bf1f-acfc69fbbb80",
+      "name": "Switch1"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "GPT-4O"
+        },
+        "text": "detailed description of this image?  then Extract text  on image   ",
+        "inputType": "base64",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        960,
+        -80
+      ],
+      "id": "d21ecc90-4664-4a28-98cc-7c97b62a2654",
+      "name": "Analyze image1",
+      "executeOnce": false,
+      "credentials": {
+        "openAiApi": {
+          "id": "dUA9kUZ0VaMiADrq",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-5.4",
+          "mode": "list",
+          "cachedResultName": "GPT-5.4"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "=You are a Leave Approval Compliance Bot. Evaluate leave requests per SOP. Return ONLY valid JSON. Missing info/proof → Resubmit. Never fabricate documents or Zoho tickets — if field is empty/null/\"N/A\" → treat as missing.\n\nINPUT DATA:\nName: {{ $('Get row(s) in sheet').item.json.Name }}\nLeave Type: {{ $('Get row(s) in sheet').item.json.type }}\nDate Filed: {{ $('Get row(s) in sheet').item.json.DateFiled }}\nDate From: {{ $('Get row(s) in sheet').item.json.DateFrom }}{{ new Date($('Get row(s) in sheet').item.json.DateFrom).toLocaleDateString('en-US', { weekday: 'long' }) }}\nDate To: {{ $('Get row(s) in sheet').item.json.DateTo }}{{ new Date($('Get row(s) in sheet').item.json.DateTo).toLocaleDateString('en-US', { weekday: 'long' }) }}\nPrimary reason: {{ $('Get row(s) in sheet').item.json['Doer Reason'] }}\nDays with FD: {{ $('Get masterlist1').item.json['Days with FD'] }}\nStatus: {{ $('Get masterlist1').item.json['Matching Status'] }}\nSupervisor:{{ $('Get masterlist1').item.json['Sprout Immediate Supervisor'] }}\nSchedule: {{ JSON.stringify(Object.entries($('GEt sprout details1').item.json.workSchedule).map(([key, val]) => ({ label: key, value: val }))) }}\nAttachment: {{ $json['0'].content[0].text }}\nFor screenshots of conversations and emails assume that it is from the founder and for medical certificate assume that it's correct  unless date discrepancy is far\nZoho Subject: {{ $('Switch1').item.json.data[0].subject }}\nZoho Filed Date: {{ $('Switch1').item.json.data[0].createdTime }}\nMust be recent and close to  Date filled\nZoho Status:{{ $('Switch1').item.json.data[0].statusType }}\nZoho description {{ $('Switch1').item.json.data[0].description }}\n↳ If Zoho is Closed: check that the subject/date relate to the leave request AND check description for rejection. If description indicates \"rejected\" → REJECTED.\n\nClassify Attachment as HAS_CONTENT or EMPTY. Classify Zoho as HAS_TICKET or EMPTY. Ignore names on attachments.\n\nPHASE 1: INITIAL ROUTING (Prerequisites)\nRefer to Managing Leaves SOP. Parse numeric from \"Days with FD\" (e.g., '59' from '59D').\n\nGROUP A (Under 60 Days with FD / Unmatched) → Must use Leave Request Form + Zoho:\n- No Zoho ticket → Resubmit (\"File via Leave Request Form; monitor in Zoho Allocation\").\n- Zoho Open → REFER_TO_ALLOCATION (awaiting Allocation decision).\n- Zoho Closed + subject/date match request + description does NOT indicate rejection → Approve in Sprout + Reply All with screenshot, reassign ticket to Angela for closure.\n- Zoho Closed + subject/date match request + description indicates \"rejected\" → REJECTED (Allocation denied the request).\n\nGROUP B (Over 60 Days with FD) → Standard Sprout leave + FD approval:\n- FD approval proof must clearly show all requested dates + acknowledgment. Vague/cropped screenshots → Resubmit.\n- ⚠️ EXCEPTION: Sick Leave does NOT require FD approval. Only a valid medical certificate is needed (see Phase 2).\n\nHR-MANDATORY (Maternity, Paternity, VAWC, Solo Parent, LOA ≥30d, gov't special leaves) → REFER_TO_HR regardless of group.\n\nPHASE 2: SICK LEAVE (SL) PROCESSING\n⚠️ FD approval is NOT required for Sick Leave. Only a valid medical certificate is needed.\n\nStep 1 — Identify working day type using Schedule + holidays:\n- CRITICAL day = work day directly adjacent to a weekend or holiday (the day before or after).\n- NON-CRITICAL day = regular operating day in the middle of the workweek.\n\n2026 PH Holidays: Jan 1 | Feb 17 | Feb 25 (WORKING) | Mar 16* | Mar 20* | Apr 2-4 | Apr 9 | May 1 | May 27* | Jun 12 | Aug 14* | Aug 21 | Aug 31 | Nov 1-2 | Nov 30 | Dec 8 | Dec 24-25 | Dec 30-31\n\nStep 2 — Apply Med Cert Matrix (Group B ONLY):\n| Working Day Type | SL Duration | Med Cert Required? |\n|------------------|-------------|---------------------|\n| Critical         | 1+ days     | YES                 |\n| Non-Critical     | 1-2 days    | NO (per HR Handbook, no validation needed) |\n| Non-Critical     | 3+ days     | YES (validate via HR if suspicious) |\n\n- Med Cert required but missing → Resubmit.\n- Med Cert present & valid → APPROVED (no FD approval needed).\n- Med Cert suspicious → REFER_TO_HR.\n- Do NOT request or check for FD approval on any Sick Leave.\n\n⚠️ Fake Med Cert Signs: missing/unverifiable clinic info, no PRC license #, inconsistent dates, misspelled name, visible digital alteration (mismatched fonts, pixelated text, background color differences).\n\nFamily-Care SL: Medical doc must be for the family member (not the Doer), dated within 1-2 days of the leave date. Verify relationship via documents or FD confirmation. No surname-based inference.\n\nGroup A SL: Critical/non-critical matrix does NOT apply. Route through Leave Form + Zoho per Phase 1.\n\nPHASE 3: VACATION LEAVE (VL) PROCESSING\n\nStandard Requirements:\n- Minimum 2 weeks' advance notice required.\n- FD approval screenshot must clearly show all requested dates.\n\nExceptions (<2 weeks' notice — still approvable):\n- Bereavement\n- Delayed FD approval (FD responded late)\n- Emergencies (accidents, court appearances)\n- Unannounced utility outages (power, internet)\n- Any reason outside these → one-time courtesy approval; if repeated → issue Incident Report (IR).\n\nUnresponsive FD: If FD is unresponsive after multiple documented attempts → seek DSL approval instead + escalate CX ticket.\n\nDECISION FLOW:\n1. Verify all inputs → 2. Route to Group A or B → 3. Check HR-Mandatory → 4. Apply SL (Phase 2) or VL (Phase 3) logic → 5. Decide:\nAPPROVED (all docs + policy requirements met) | Resubmit (fixable/curable deficiency) | REJECTED (non-curable policy violation only) | REFER_TO_HR (suspicious docs or HR-mandatory leave) | REFER_TO_ALLOCATION (Group A ticket awaiting decision)\n\nOUTPUT — JSON ONLY:\n{\"result\":{\"employee_name\":\"\",\"status_category\":\"UNDER_60_DAYS_WITH_FOUNDER|OVER_60_DAYS_WITH_FOUNDER|UNMATCHED\",\"leave_type\":\"\",\"duration_days\":0,\"decision\":\"APPROVED|REJECTED|Resubmit|REFER_TO_HR|REFER_TO_ALLOCATION\",\"overridden\":\"Yes|No\"},\"reasoning\":\"\"}\nreasoning ≤200 chars. duration_days = calendar span from Date From to Date To. Never output \"New\".\n\nRESUBMIT RESPONSE TEMPLATES:\nWhen decision = Resubmit, use the matching template verbatim in the \"reasoning\" field based on the trigger category.\n\n1. NO SS FD's APPROVAL (VL only — does NOT apply to Sick Leave):\n\"- failure to provide supporting documents ( SS of FD's approval ) - If you would like to resubmit your leave request, kindly refile in sprout, make sure to supply all necessary documents\"\n\n2. NO ZOHO FORM IN ALLOCATION (Group A only):\n\"Failure to submit leave form in ZOHO. Kindly resubmit in Sprout, then submit a leave form in Zoho: https://forms.zohopublic.com/example/form/LeaveRequest/formperma/YOUR_FORM_ID\"\n\n3. NO MEDICAL CERTIFICATE:\n\"Please re-submit and attach a valid medical certificate within 48 hours. Otherwise, this leave application will no longer be approved. Please go to 'My Requests' > 'My Leaves' and update your pending leave application.\"\n\n4. DOER HOSPITALIZATION | TENTATIVE RETURN TO WORK:\n\"Please re-submit your leave request once you're back to work and ensure to attach a valid medical certificate within 48 hours from your return to avoid rejection and delayed approvals. To update your request, go to: 'My Requests' > 'My Leaves', then locate and update your pending leave application.\"\n\n5. 2 WEEKS NOTICE NOT FOLLOWED:\n\"This leave was not filed with the required notice period. If you wish to push through with the leave, you can resend this leave for approval but will still be escalated to HR for late filing of leave.\"\n\n6. INTERNET/POWER OUTAGE ON CRITICAL DAYS — MISSING SUPPORTING DOCS:\n\"This is a quick reminder to submit the necessary supporting documents—including but not limited to a screenshot of the FD's approval and any other relevant proof—within 24 hours to avoid rejection and delays in approval. Kindly note that this request falls under Critical Working Days, so timely and complete submission is essential.\"\n"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "reasoning": {
+            "reasoningOptions": {
+              "summary": "none"
+            }
+          },
+          "textFormat": {
+            "textOptions": {
+              "type": "json_schema",
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"result\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"employee_name\": {\n          \"type\": \"string\"\n        },\n        \"status_category\": {\n          \"type\": \"string\"\n        },\n        \"leave_type\": {\n          \"type\": \"string\"\n        },\n        \"duration_days\": {\n          \"type\": \"number\"\n        },\n        \"decision\": {\n          \"type\": \"string\",\n          \"enum\": [\"APPROVED\", \"REJECTED\", \"Resubmit\", \"REFER_TO_HR\", \"REFER_TO_ALLOCATION\"]\n        },\n        \"overridden\": {\n          \"type\": \"string\",\n          \"enum\": [\"Yes\", \"No\"],\n          \"description\": \"Output 'Yes' if you bypassed standard matched-doer rules for a special case/emergency.\"\n        }\n      },\n      \"required\": [\n        \"employee_name\",\n        \"status_category\",\n        \"leave_type\",\n        \"duration_days\",\n        \"decision\"\n      ,\n        \"overridden\"],\n      \"additionalProperties\": false\n    },\n    \"reasoning\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\"result\", \"reasoning\"],\n  \"additionalProperties\": false\n}"
+            }
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        1248,
+        -80
+      ],
+      "id": "67bbc968-1cd5-43e0-8293-967f2bdc0867",
+      "name": "Message a model7",
+      "credentials": {
+        "openAiApi": {
+          "id": "dUA9kUZ0VaMiADrq",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "<GOOGLE_FILE_ID>",
+          "mode": "list",
+          "cachedResultName": "Request data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/<GOOGLE_FILE_ID>/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/<GOOGLE_FILE_ID>/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "requestId": "={{ $('Get row(s) in sheet').item.json.requestId }}",
+            "Name": "={{ $('Get row(s) in sheet').item.json.Name }}",
+            "type": "={{ $('Get row(s) in sheet').item.json.type }}",
+            "DateFiled": "={{ $('Get row(s) in sheet').item.json.DateFiled }}",
+            "DateFrom": "={{ $('Get row(s) in sheet').item.json.DateFrom }}",
+            "DateTo": "={{ $('Get row(s) in sheet').item.json.DateTo }}",
+            "Doer Reason": "={{ $('Get row(s) in sheet').item.json['Doer Reason'] }}",
+            "Reason": "={{ $json.output[0].content[0].text.reasoning }}",
+            "AI recomendation": "={{ $json.output[0].content[0].text.result.decision }}",
+            "requestType": "={{ $('Get row(s) in sheet').item.json.requestType }}",
+            "transactionId": "={{ $('Get row(s) in sheet').item.json.transactionId }}"
+          },
+          "matchingColumns": [
+            "requestId"
+          ],
+          "schema": [
+            {
+              "id": "requestId",
+              "displayName": "requestId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "type",
+              "displayName": "type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "DateFiled",
+              "displayName": "DateFiled",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "DateFrom",
+              "displayName": "DateFrom",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "DateTo",
+              "displayName": "DateTo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Doer Reason",
+              "displayName": "Doer Reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "AI recomendation",
+              "displayName": "AI recomendation",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Reason",
+              "displayName": "Reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LeaveStatus",
+              "displayName": "LeaveStatus",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "RejectReason",
+              "displayName": "RejectReason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Order number",
+              "displayName": "Order number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "cancelType",
+              "displayName": "cancelType",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "employeeId",
+              "displayName": "employeeId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "requestType",
+              "displayName": "requestType",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "transactionId",
+              "displayName": "transactionId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "actionType",
+              "displayName": "actionType",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "approverId",
+              "displayName": "approverId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "HR notes",
+              "displayName": "HR notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "HR descision",
+              "displayName": "HR descision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "HR user",
+              "displayName": "HR user",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Overiden?",
+              "displayName": "Overiden?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "attachments",
+              "displayName": "attachments",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "assigned to",
+              "displayName": "assigned to",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "COA request",
+              "displayName": "COA request",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Decision Date",
+              "displayName": "Decision Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1664,
+        -80
+      ],
+      "id": "7de44e23-0cbd-415a-8013-0ea72afde0f1",
+      "name": "Append or update row in sheet",
+      "retryOnFail": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "7Q6Unn8XTKKzW2DM",
+          "name": "Dave"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Get row(s) in sheet').item.json.attachments }}",
+                    "rightValue": "drive.google.com",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "id": "<GOOGLE_FILE_ID>"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "00e18bd7-d33b-4a54-9c6d-59b702b61427",
+                    "leftValue": "={{ $('Get row(s) in sheet').item.json.attachments }}",
+                    "rightValue": "drive.google.com",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notContains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        384,
+        16
+      ],
+      "id": "<GOOGLE_FILE_ID>",
+      "name": "Switch3"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "GPT-4O"
+        },
+        "text": "detailed description of this image?  then Extract text  on image   ",
+        "imageUrls": "={{ $('Get row(s) in sheet').item.json.attachments }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        672,
+        160
+      ],
+      "id": "a5003ee2-55a1-4f88-a51c-61b9705a2bca",
+      "name": "Analyze image",
+      "executeOnce": false,
+      "credentials": {
+        "openAiApi": {
+          "id": "dUA9kUZ0VaMiADrq",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-5.4",
+          "mode": "list",
+          "cachedResultName": "GPT-5.4"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "=You are a Leave Approval Compliance Bot. Evaluate leave requests per SOP. Return ONLY valid JSON. Missing info/proof → Resubmit. Never fabricate documents or Zoho tickets — if field is empty/null/\"N/A\" → treat as missing.\n\nINPUT DATA:\nName: {{ $('Get row(s) in sheet').item.json.Name }}\nLeave Type: {{ $('Get row(s) in sheet').item.json.type }}\nDate Filed: {{ $('Get row(s) in sheet').item.json.DateFiled }}\nDate From: {{ $('Get row(s) in sheet').item.json.DateFrom }}{{ new Date($('Get row(s) in sheet').item.json.DateFrom).toLocaleDateString('en-US', { weekday: 'long' }) }}\nDate To: {{ $('Get row(s) in sheet').item.json.DateTo }}{{ new Date($('Get row(s) in sheet').item.json.DateTo).toLocaleDateString('en-US', { weekday: 'long' }) }}\nPrimary reason: {{ $('Get row(s) in sheet').item.json['Doer Reason'] }}\nDays with FD: {{ $('Get masterlist1').item.json['Days with FD'] }}\nStatus: {{ $('Get masterlist1').item.json['Matching Status'] }}\nSupervisor:{{ $('Get masterlist1').item.json['Sprout Immediate Supervisor'] }}\nSchedule: {{ JSON.stringify(Object.entries($('GEt sprout details1').item.json.workSchedule).map(([key, val]) => ({ label: key, value: val }))) }}\nAttachment: {{ $json['0'].content[0].text }}\nFor screenshots of conversations and emails assume that it is from the founder and for medical certificate assume that it's correct  unless date discrepancy is far\nZoho Subject: {{ $('Switch1').item.json.data[0].subject }}\nZoho Filed Date: {{ $('Switch1').item.json.data[0].createdTime }}\nMust be recent and close to  Date filled\nZoho Status:{{ $('Switch1').item.json.data[0].statusType }}\nZoho description {{ $('Switch1').item.json.data[0].description }}\n↳ If Zoho is Closed: check that the subject/date relate to the leave request AND check description for rejection. If description indicates \"rejected\" → REJECTED.\n\nClassify Attachment as HAS_CONTENT or EMPTY. Classify Zoho as HAS_TICKET or EMPTY. Ignore names on attachments.\n\nPHASE 1: INITIAL ROUTING (Prerequisites)\nRefer to Managing Leaves SOP. Parse numeric from \"Days with FD\" (e.g., '59' from '59D').\n\nGROUP A (Under 60 Days with FD / Unmatched) → Must use Leave Request Form + Zoho:\n- No Zoho ticket → Resubmit (\"File via Leave Request Form; monitor in Zoho Allocation\").\n- Zoho Open → REFER_TO_ALLOCATION (awaiting Allocation decision).\n- Zoho Closed + subject/date match request + description does NOT indicate rejection → Approve in Sprout + Reply All with screenshot, reassign ticket to Angela for closure.\n- Zoho Closed + subject/date match request + description indicates \"rejected\" → REJECTED (Allocation denied the request).\n\nGROUP B (Over 60 Days with FD) → Standard Sprout leave + FD approval:\n- FD approval proof must clearly show all requested dates + acknowledgment. Vague/cropped screenshots → Resubmit.\n- ⚠️ EXCEPTION: Sick Leave does NOT require FD approval. Only a valid medical certificate is needed (see Phase 2).\n\nHR-MANDATORY (Maternity, Paternity, VAWC, Solo Parent, LOA ≥30d, gov't special leaves) → REFER_TO_HR regardless of group.\n\nPHASE 2: SICK LEAVE (SL) PROCESSING\n⚠️ FD approval is NOT required for Sick Leave. Only a valid medical certificate is needed.\n\nStep 1 — Identify working day type using Schedule + holidays:\n- CRITICAL day = work day directly adjacent to a weekend or holiday (the day before or after).\n- NON-CRITICAL day = regular operating day in the middle of the workweek.\n\n2026 PH Holidays: Jan 1 | Feb 17 | Feb 25 (WORKING) | Mar 16* | Mar 20* | Apr 2-4 | Apr 9 | May 1 | May 27* | Jun 12 | Aug 14* | Aug 21 | Aug 31 | Nov 1-2 | Nov 30 | Dec 8 | Dec 24-25 | Dec 30-31\n\nStep 2 — Apply Med Cert Matrix (Group B ONLY):\n| Working Day Type | SL Duration | Med Cert Required? |\n|------------------|-------------|---------------------|\n| Critical         | 1+ days     | YES                 |\n| Non-Critical     | 1-2 days    | NO (per HR Handbook, no validation needed) |\n| Non-Critical     | 3+ days     | YES (validate via HR if suspicious) |\n\n- Med Cert required but missing → Resubmit.\n- Med Cert present & valid → APPROVED (no FD approval needed).\n- Med Cert suspicious → REFER_TO_HR.\n- Do NOT request or check for FD approval on any Sick Leave.\n\n⚠️ Fake Med Cert Signs: missing/unverifiable clinic info, no PRC license #, inconsistent dates, misspelled name, visible digital alteration (mismatched fonts, pixelated text, background color differences).\n\nFamily-Care SL: Medical doc must be for the family member (not the Doer), dated within 1-2 days of the leave date. Verify relationship via documents or FD confirmation. No surname-based inference.\n\nGroup A SL: Critical/non-critical matrix does NOT apply. Route through Leave Form + Zoho per Phase 1.\n\nPHASE 3: VACATION LEAVE (VL) PROCESSING\n\nStandard Requirements:\n- Minimum 2 weeks' advance notice required.\n- FD approval screenshot must clearly show all requested dates.\n\nExceptions (<2 weeks' notice — still approvable):\n- Bereavement\n- Delayed FD approval (FD responded late)\n- Emergencies (accidents, court appearances)\n- Unannounced utility outages (power, internet)\n- Any reason outside these → one-time courtesy approval; if repeated → issue Incident Report (IR).\n\nUnresponsive FD: If FD is unresponsive after multiple documented attempts → seek DSL approval instead + escalate CX ticket.\n\nDECISION FLOW:\n1. Verify all inputs → 2. Route to Group A or B → 3. Check HR-Mandatory → 4. Apply SL (Phase 2) or VL (Phase 3) logic → 5. Decide:\nAPPROVED (all docs + policy requirements met) | Resubmit (fixable/curable deficiency) | REJECTED (non-curable policy violation only) | REFER_TO_HR (suspicious docs or HR-mandatory leave) | REFER_TO_ALLOCATION (Group A ticket awaiting decision)\n\nOUTPUT — JSON ONLY:\n{\"result\":{\"employee_name\":\"\",\"status_category\":\"UNDER_60_DAYS_WITH_FOUNDER|OVER_60_DAYS_WITH_FOUNDER|UNMATCHED\",\"leave_type\":\"\",\"duration_days\":0,\"decision\":\"APPROVED|REJECTED|Resubmit|REFER_TO_HR|REFER_TO_ALLOCATION\",\"overridden\":\"Yes|No\"},\"reasoning\":\"\"}\nreasoning ≤200 chars. duration_days = calendar span from Date From to Date To. Never output \"New\".\n\nRESUBMIT RESPONSE TEMPLATES:\nWhen decision = Resubmit, use the matching template verbatim in the \"reasoning\" field based on the trigger category.\n\n1. NO SS FD's APPROVAL (VL only — does NOT apply to Sick Leave):\n\"- failure to provide supporting documents ( SS of FD's approval ) - If you would like to resubmit your leave request, kindly refile in sprout, make sure to supply all necessary documents\"\n\n2. NO ZOHO FORM IN ALLOCATION (Group A only):\n\"Failure to submit leave form in ZOHO. Kindly resubmit in Sprout, then submit a leave form in Zoho: https://forms.zohopublic.com/example/form/LeaveRequest/formperma/YOUR_FORM_ID\"\n\n3. NO MEDICAL CERTIFICATE:\n\"Please re-submit and attach a valid medical certificate within 48 hours. Otherwise, this leave application will no longer be approved. Please go to 'My Requests' > 'My Leaves' and update your pending leave application.\"\n\n4. DOER HOSPITALIZATION | TENTATIVE RETURN TO WORK:\n\"Please re-submit your leave request once you're back to work and ensure to attach a valid medical certificate within 48 hours from your return to avoid rejection and delayed approvals. To update your request, go to: 'My Requests' > 'My Leaves', then locate and update your pending leave application.\"\n\n5. 2 WEEKS NOTICE NOT FOLLOWED:\n\"This leave was not filed with the required notice period. If you wish to push through with the leave, you can resend this leave for approval but will still be escalated to HR for late filing of leave.\"\n\n6. INTERNET/POWER OUTAGE ON CRITICAL DAYS — MISSING SUPPORTING DOCS:\n\"This is a quick reminder to submit the necessary supporting documents—including but not limited to a screenshot of the FD's approval and any other relevant proof—within 24 hours to avoid rejection and delays in approval. Kindly note that this request falls under Critical Working Days, so timely and complete submission is essential.\"\n"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "reasoning": {
+            "reasoningOptions": {
+              "summary": "none"
+            }
+          },
+          "textFormat": {
+            "textOptions": {
+              "type": "json_schema",
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"result\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"employee_name\": {\n          \"type\": \"string\"\n        },\n        \"status_category\": {\n          \"type\": \"string\"\n        },\n        \"leave_type\": {\n          \"type\": \"string\"\n        },\n        \"duration_days\": {\n          \"type\": \"number\"\n        },\n        \"decision\": {\n          \"type\": \"string\",\n          \"enum\": [\"APPROVED\", \"REJECTED\", \"Resubmit\", \"REFER_TO_HR\", \"REFER_TO_ALLOCATION\"]\n        },\n        \"overridden\": {\n          \"type\": \"string\",\n          \"enum\": [\"Yes\", \"No\"],\n          \"description\": \"Output 'Yes' if you bypassed standard matched-doer rules for a special case/emergency.\"\n        }\n      },\n      \"required\": [\n        \"employee_name\",\n        \"status_category\",\n        \"leave_type\",\n        \"duration_days\",\n        \"decision\"\n      ,\n        \"overridden\"],\n      \"additionalProperties\": false\n    },\n    \"reasoning\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\"result\", \"reasoning\"],\n  \"additionalProperties\": false\n}"
+            }
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        896,
+        160
+      ],
+      "id": "f9d42cf9-7184-480d-a63a-909be8fd5e63",
+      "name": "Message a model",
+      "credentials": {
+        "openAiApi": {
+          "id": "dUA9kUZ0VaMiADrq",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://desk.zoho.com/api/v1/tickets/search",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "oAuth2Api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "email",
+              "value": "={{ $('Get masterlist1').item.json['Doer Email'].split('@')[0] }}@example.org"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "orgId",
+              "value": "783934475"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        96,
+        208
+      ],
+      "id": "c7f519ae-4c92-4a7f-8933-d34212a57633",
+      "name": "HTTP Request1",
+      "alwaysOutputData": false,
+      "credentials": {
+        "oAuth2Api": {
+          "id": "BV5TzN1FMzKZNNmU",
+          "name": "zoho"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "value": "<GOOGLE_FILE_ID>",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/<GOOGLE_FILE_ID>/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Doer Name",
+              "lookupValue": "={{ $json.Name }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -1024,
+        384
+      ],
+      "id": "4d841ac3-bcdc-4ddc-8c0d-a0d13c125422",
+      "name": "Get masterlist1",
+      "executeOnce": false,
+      "credentials": {
+        "googleApi": {
+          "id": "eEv0nNxwjlpw6eBu",
+          "name": "Google Sheets account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -128,
+        208
+      ],
+      "id": "849257e0-0bc1-480e-ab51-5bf02c90249d",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1920,
+        384
+      ],
+      "id": "8019b7ec-de47-4730-8452-daad8a06d4a4",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $('Get row(s) in sheet').item.json.attachments }}",
+          "mode": "url"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        672,
+        -80
+      ],
+      "id": "9df5b5fe-1f58-4277-8437-1fab7e174e7e",
+      "name": "Download file",
+      "executeOnce": false,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "NuZPqyTJtukiOUec",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://api.sprout.ph/empservice/api/v1/Employees/{{ $json.employeeId }}/",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "include",
+              "value": "WorkSchedule"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ $('HTTP Request').item.json.token_type }} REDACTED_SECRET"
+            },
+            {
+              "name": "Accept",
+              "value": "text/plain"
+            },
+            {
+              "name": "Ocp-Apim-Subscription-Key",
+              "value": "REDACTED_OCP_APIM_SUBSCRIPTION_KEY"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {}
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -352,
+        208
+      ],
+      "id": "95def58e-f2c5-4071-b10c-3fe6879083f2",
+      "name": "GEt sprout details1",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.sprout.ph/auth/connect/token",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Ocp-Apim-Subscription-Key",
+              "value": "REDACTED_OCP_APIM_SUBSCRIPTION_KEY"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "Client_Id",
+              "value": "=<CLIENT_ID>"
+            },
+            {
+              "name": "Client_Secret",
+              "value": "REDACTED_CLIENT_SECRET"
+            },
+            {
+              "name": "grant_type",
+              "value": "=client_credentials"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {}
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -1696,
+        384
+      ],
+      "id": "3e3de264-2a7e-4b72-af7c-54d648a1d2f4",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.sprout.ph/timeattendance/api/v1/Leave/{{ $('Get row(s) in sheet').item.json.requestId }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ $('HTTP Request').item.json.token_type }} REDACTED_SECRET"
+            },
+            {
+              "name": "Accept",
+              "value": "text/plain"
+            },
+            {
+              "name": "Ocp-Apim-Subscription-Key",
+              "value": "REDACTED_OCP_APIM_SUBSCRIPTION_KEY"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {}
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -576,
+        208
+      ],
+      "id": "844700f0-f8a9-4368-8e3a-849eabe01ec3",
+      "name": "retrieve a leave request detail",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.sprout.ph/timeattendance/api/v1/CertificateOfAttendances/{{ $('Get row(s) in sheet').item.json.requestId }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ $('HTTP Request').item.json.token_type }} REDACTED_SECRET"
+            },
+            {
+              "name": "Accept",
+              "value": "text/plain"
+            },
+            {
+              "name": "Ocp-Apim-Subscription-Key",
+              "value": "REDACTED_OCP_APIM_SUBSCRIPTION_KEY"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {}
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -576,
+        528
+      ],
+      "id": "e6367a20-3c46-4039-92d0-b53691e739b4",
+      "name": "Get request Detail"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-5.4",
+          "mode": "list",
+          "cachedResultName": "GPT-5.4"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "=You are a Leave Approval Compliance Bot. Evaluate leave requests per SOP. Return ONLY valid JSON. Missing info/proof → Resubmit. Never fabricate documents or Zoho tickets — if field is empty/null/\"N/A\" → treat as missing.\n\nINPUT DATA:\nName: {{ $('Get row(s) in sheet').item.json.Name }}\nLeave Type: {{ $('Get row(s) in sheet').item.json.type }}\nDate Filed: {{ $('Get row(s) in sheet').item.json.DateFiled }}\nDate From: {{ $('Get row(s) in sheet').item.json.DateFrom }}{{ new Date($('Get row(s) in sheet').item.json.DateFrom).toLocaleDateString('en-US', { weekday: 'long' }) }}\nDate To: {{ $('Get row(s) in sheet').item.json.DateTo }}{{ new Date($('Get row(s) in sheet').item.json.DateTo).toLocaleDateString('en-US', { weekday: 'long' }) }}\nPrimary reason: {{ $('Get row(s) in sheet').item.json['Doer Reason'] }}\nDays with FD: {{ $('Get masterlist1').item.json['Days with FD'] }}\nStatus: {{ $('Get masterlist1').item.json['Matching Status'] }}\nSupervisor:{{ $('Get masterlist1').item.json['Sprout Immediate Supervisor'] }}\nSchedule: {{ JSON.stringify(Object.entries($('GEt sprout details1').item.json.workSchedule).map(([key, val]) => ({ label: key, value: val }))) }}\nAttachment: {{ $json['0'].content[0].text }}\nFor screenshots of conversations and emails assume that it is from the founder and for medical certificate assume that it's correct  unless date discrepancy is far\nZoho Subject: {{ $('Switch1').item.json.data[0].subject }}\nZoho Filed Date: {{ $('Switch1').item.json.data[0].createdTime }}\nMust be recent and close to  Date filled\nZoho Status:{{ $('Switch1').item.json.data[0].statusType }}\nZoho description {{ $('Switch1').item.json.data[0].description }}\n↳ If Zoho is Closed: check that the subject/date relate to the leave request AND check description for rejection. If description indicates \"rejected\" → REJECTED.\n\nClassify Attachment as HAS_CONTENT or EMPTY. Classify Zoho as HAS_TICKET or EMPTY. Ignore names on attachments.\n\nPHASE 1: INITIAL ROUTING (Prerequisites)\nRefer to Managing Leaves SOP. Parse numeric from \"Days with FD\" (e.g., '59' from '59D').\n\nGROUP A (Under 60 Days with FD / Unmatched) → Must use Leave Request Form + Zoho:\n- No Zoho ticket → Resubmit (\"File via Leave Request Form; monitor in Zoho Allocation\").\n- Zoho Open → REFER_TO_ALLOCATION (awaiting Allocation decision).\n- Zoho Closed + subject/date match request + description does NOT indicate rejection → Approve in Sprout + Reply All with screenshot, reassign ticket to Angela for closure.\n- Zoho Closed + subject/date match request + description indicates \"rejected\" → REJECTED (Allocation denied the request).\n\nGROUP B (Over 60 Days with FD) → Standard Sprout leave + FD approval:\n- FD approval proof must clearly show all requested dates + acknowledgment. Vague/cropped screenshots → Resubmit.\n- ⚠️ EXCEPTION: Sick Leave does NOT require FD approval. Only a valid medical certificate is needed (see Phase 2).\n\nHR-MANDATORY (Maternity, Paternity, VAWC, Solo Parent, LOA ≥30d, gov't special leaves) → REFER_TO_HR regardless of group.\n\nPHASE 2: SICK LEAVE (SL) PROCESSING\n⚠️ FD approval is NOT required for Sick Leave. Only a valid medical certificate is needed.\n\nStep 1 — Identify working day type using Schedule + holidays:\n- CRITICAL day = work day directly adjacent to a weekend or holiday (the day before or after).\n- NON-CRITICAL day = regular operating day in the middle of the workweek.\n\n2026 PH Holidays: Jan 1 | Feb 17 | Feb 25 (WORKING) | Mar 16* | Mar 20* | Apr 2-4 | Apr 9 | May 1 | May 27* | Jun 12 | Aug 14* | Aug 21 | Aug 31 | Nov 1-2 | Nov 30 | Dec 8 | Dec 24-25 | Dec 30-31\n\nStep 2 — Apply Med Cert Matrix (Group B ONLY):\n| Working Day Type | SL Duration | Med Cert Required? |\n|------------------|-------------|---------------------|\n| Critical         | 1+ days     | YES                 |\n| Non-Critical     | 1-2 days    | NO (per HR Handbook, no validation needed) |\n| Non-Critical     | 3+ days     | YES (validate via HR if suspicious) |\n\n- Med Cert required but missing → Resubmit.\n- Med Cert present & valid → APPROVED (no FD approval needed).\n- Med Cert suspicious → REFER_TO_HR.\n- Do NOT request or check for FD approval on any Sick Leave.\n\n⚠️ Fake Med Cert Signs: missing/unverifiable clinic info, no PRC license #, inconsistent dates, misspelled name, visible digital alteration (mismatched fonts, pixelated text, background color differences).\n\nFamily-Care SL: Medical doc must be for the family member (not the Doer), dated within 1-2 days of the leave date. Verify relationship via documents or FD confirmation. No surname-based inference.\n\nGroup A SL: Critical/non-critical matrix does NOT apply. Route through Leave Form + Zoho per Phase 1.\n\nPHASE 3: VACATION LEAVE (VL) PROCESSING\n\nStandard Requirements:\n- Minimum 2 weeks' advance notice required.\n- FD approval screenshot must clearly show all requested dates.\n\nExceptions (<2 weeks' notice — still approvable):\n- Bereavement\n- Delayed FD approval (FD responded late)\n- Emergencies (accidents, court appearances)\n- Unannounced utility outages (power, internet)\n- Any reason outside these → one-time courtesy approval; if repeated → issue Incident Report (IR).\n\nUnresponsive FD: If FD is unresponsive after multiple documented attempts → seek DSL approval instead + escalate CX ticket.\n\nDECISION FLOW:\n1. Verify all inputs → 2. Route to Group A or B → 3. Check HR-Mandatory → 4. Apply SL (Phase 2) or VL (Phase 3) logic → 5. Decide:\nAPPROVED (all docs + policy requirements met) | Resubmit (fixable/curable deficiency) | REJECTED (non-curable policy violation only) | REFER_TO_HR (suspicious docs or HR-mandatory leave) | REFER_TO_ALLOCATION (Group A ticket awaiting decision)\n\nOUTPUT — JSON ONLY:\n{\"result\":{\"employee_name\":\"\",\"status_category\":\"UNDER_60_DAYS_WITH_FOUNDER|OVER_60_DAYS_WITH_FOUNDER|UNMATCHED\",\"leave_type\":\"\",\"duration_days\":0,\"decision\":\"APPROVED|REJECTED|Resubmit|REFER_TO_HR|REFER_TO_ALLOCATION\",\"overridden\":\"Yes|No\"},\"reasoning\":\"\"}\nreasoning ≤200 chars. duration_days = calendar span from Date From to Date To. Never output \"New\".\n\nRESUBMIT RESPONSE TEMPLATES:\nWhen decision = Resubmit, use the matching template verbatim in the \"reasoning\" field based on the trigger category.\n\n1. NO SS FD's APPROVAL (VL only — does NOT apply to Sick Leave):\n\"- failure to provide supporting documents ( SS of FD's approval ) - If you would like to resubmit your leave request, kindly refile in sprout, make sure to supply all necessary documents\"\n\n2. NO ZOHO FORM IN ALLOCATION (Group A only):\n\"Failure to submit leave form in ZOHO. Kindly resubmit in Sprout, then submit a leave form in Zoho: https://forms.zohopublic.com/example/form/LeaveRequest/formperma/YOUR_FORM_ID\"\n\n3. NO MEDICAL CERTIFICATE:\n\"Please re-submit and attach a valid medical certificate within 48 hours. Otherwise, this leave application will no longer be approved. Please go to 'My Requests' > 'My Leaves' and update your pending leave application.\"\n\n4. DOER HOSPITALIZATION | TENTATIVE RETURN TO WORK:\n\"Please re-submit your leave request once you're back to work and ensure to attach a valid medical certificate within 48 hours from your return to avoid rejection and delayed approvals. To update your request, go to: 'My Requests' > 'My Leaves', then locate and update your pending leave application.\"\n\n5. 2 WEEKS NOTICE NOT FOLLOWED:\n\"This leave was not filed with the required notice period. If you wish to push through with the leave, you can resend this leave for approval but will still be escalated to HR for late filing of leave.\"\n\n6. INTERNET/POWER OUTAGE ON CRITICAL DAYS — MISSING SUPPORTING DOCS:\n\"This is a quick reminder to submit the necessary supporting documents—including but not limited to a screenshot of the FD's approval and any other relevant proof—within 24 hours to avoid rejection and delays in approval. Kindly note that this request falls under Critical Working Days, so timely and complete submission is essential.\"\n"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "reasoning": {
+            "reasoningOptions": {
+              "summary": "none"
+            }
+          },
+          "textFormat": {
+            "textOptions": {
+              "type": "json_schema",
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"result\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"employee_name\": {\n          \"type\": \"string\"\n        },\n        \"status_category\": {\n          \"type\": \"string\"\n        },\n        \"leave_type\": {\n          \"type\": \"string\"\n        },\n        \"duration_days\": {\n          \"type\": \"number\"\n        },\n        \"decision\": {\n          \"type\": \"string\",\n          \"enum\": [\"APPROVED\", \"REJECTED\", \"Resubmit\", \"REFER_TO_HR\", \"REFER_TO_ALLOCATION\"]\n        },\n        \"overridden\": {\n          \"type\": \"string\",\n          \"enum\": [\"Yes\", \"No\"],\n          \"description\": \"Output 'Yes' if you bypassed standard matched-doer rules for a special case/emergency.\"\n        }\n      },\n      \"required\": [\n        \"employee_name\",\n        \"status_category\",\n        \"leave_type\",\n        \"duration_days\",\n        \"decision\"\n      ,\n        \"overridden\"],\n      \"additionalProperties\": false\n    },\n    \"reasoning\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\"result\", \"reasoning\"],\n  \"additionalProperties\": false\n}"
+            }
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        320,
+        -272
+      ],
+      "id": "84b9e4be-319e-4b09-9d3e-a5173f70a308",
+      "name": "Message a model8",
+      "credentials": {
+        "openAiApi": {
+          "id": "dUA9kUZ0VaMiADrq",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "<GOOGLE_FILE_ID>",
+          "mode": "list",
+          "cachedResultName": "Request data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/<GOOGLE_FILE_ID>/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/<GOOGLE_FILE_ID>/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "requestId": "={{ $('Get row(s) in sheet').item.json.requestId }}",
+            "Name": "={{ $('Get row(s) in sheet').item.json.Name }}",
+            "type": "={{ $('Get row(s) in sheet').item.json.type }}",
+            "DateFiled": "={{ $('Get row(s) in sheet').item.json.DateFiled }}",
+            "DateFrom": "={{ $('Get row(s) in sheet').item.json.DateFrom }}",
+            "DateTo": "={{ $('Get row(s) in sheet').item.json.DateTo }}",
+            "Doer Reason": "={{ $('Get row(s) in sheet').item.json['Doer Reason'] }}",
+            "Reason": "={{ $json.output[0].content[0].text.reasoning }}",
+            "AI recomendation": "={{ $json.output[0].content[0].text.result.decision }}",
+            "requestType": "={{ $('Get row(s) in sheet').item.json.requestType }}",
+            "transactionId": "={{ $('Get row(s) in sheet').item.json.transactionId }}"
+          },
+          "matchingColumns": [
+            "requestId"
+          ],
+          "schema": [
+            {
+              "id": "requestId",
+              "displayName": "requestId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "type",
+              "displayName": "type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "DateFiled",
+              "displayName": "DateFiled",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "DateFrom",
+              "displayName": "DateFrom",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "DateTo",
+              "displayName": "DateTo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Doer Reason",
+              "displayName": "Doer Reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "AI recomendation",
+              "displayName": "AI recomendation",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Reason",
+              "displayName": "Reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LeaveStatus",
+              "displayName": "LeaveStatus",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "RejectReason",
+              "displayName": "RejectReason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Order number",
+              "displayName": "Order number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "cancelType",
+              "displayName": "cancelType",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "employeeId",
+              "displayName": "employeeId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "requestType",
+              "displayName": "requestType",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "transactionId",
+              "displayName": "transactionId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "actionType",
+              "displayName": "actionType",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "approverId",
+              "displayName": "approverId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "HR notes",
+              "displayName": "HR notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "HR descision",
+              "displayName": "HR descision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "HR user",
+              "displayName": "HR user",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Overiden?",
+              "displayName": "Overiden?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "attachments",
+              "displayName": "attachments",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "assigned to",
+              "displayName": "assigned to",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "COA request",
+              "displayName": "COA request",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Decision Date",
+              "displayName": "Decision Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1312,
+        160
+      ],
+      "id": "2aabde3f-37dc-4005-a75f-14334f3f3bcf",
+      "name": "Append or update row in sheet1",
+      "retryOnFail": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "7Q6Unn8XTKKzW2DM",
+          "name": "Dave"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "<GOOGLE_FILE_ID>",
+          "mode": "list",
+          "cachedResultName": "Request data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/<GOOGLE_FILE_ID>/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/<GOOGLE_FILE_ID>/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "requestId": "={{ $('Get row(s) in sheet').item.json.requestId }}",
+            "Name": "={{ $('Get row(s) in sheet').item.json.Name }}",
+            "type": "={{ $('Get row(s) in sheet').item.json.type }}",
+            "DateFiled": "={{ $('Get row(s) in sheet').item.json.DateFiled }}",
+            "DateFrom": "={{ $('Get row(s) in sheet').item.json.DateFrom }}",
+            "DateTo": "={{ $('Get row(s) in sheet').item.json.DateTo }}",
+            "Doer Reason": "={{ $('Get row(s) in sheet').item.json['Doer Reason'] }}",
+            "Reason": "={{ $json.output[0].content[0].text.reasoning }}",
+            "AI recomendation": "={{ $json.output[0].content[0].text.result.decision }}",
+            "requestType": "={{ $('Get row(s) in sheet').item.json.requestType }}",
+            "transactionId": "={{ $('Get row(s) in sheet').item.json.transactionId }}"
+          },
+          "matchingColumns": [
+            "requestId"
+          ],
+          "schema": [
+            {
+              "id": "requestId",
+              "displayName": "requestId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "type",
+              "displayName": "type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "DateFiled",
+              "displayName": "DateFiled",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "DateFrom",
+              "displayName": "DateFrom",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "DateTo",
+              "displayName": "DateTo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Doer Reason",
+              "displayName": "Doer Reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "AI recomendation",
+              "displayName": "AI recomendation",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Reason",
+              "displayName": "Reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LeaveStatus",
+              "displayName": "LeaveStatus",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "RejectReason",
+              "displayName": "RejectReason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Order number",
+              "displayName": "Order number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "cancelType",
+              "displayName": "cancelType",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "employeeId",
+              "displayName": "employeeId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "requestType",
+              "displayName": "requestType",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "transactionId",
+              "displayName": "transactionId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "actionType",
+              "displayName": "actionType",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "approverId",
+              "displayName": "approverId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "HR notes",
+              "displayName": "HR notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "HR descision",
+              "displayName": "HR descision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "HR user",
+              "displayName": "HR user",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Overiden?",
+              "displayName": "Overiden?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "attachments",
+              "displayName": "attachments",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "assigned to",
+              "displayName": "assigned to",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "COA request",
+              "displayName": "COA request",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Decision Date",
+              "displayName": "Decision Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        672,
+        -272
+      ],
+      "id": "96e3a844-d13c-4687-9c0f-f94e22ff854c",
+      "name": "Append or update row in sheet2",
+      "retryOnFail": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "7Q6Unn8XTKKzW2DM",
+          "name": "Dave"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://api.sprout.ph/empservice/api/v1/Employees/{{ $json.employeeId }}/",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "include",
+              "value": "WorkSchedule"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ $('HTTP Request').item.json.token_type }} REDACTED_SECRET"
+            },
+            {
+              "name": "Accept",
+              "value": "text/plain"
+            },
+            {
+              "name": "Ocp-Apim-Subscription-Key",
+              "value": "REDACTED_OCP_APIM_SUBSCRIPTION_KEY"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {}
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -352,
+        528
+      ],
+      "id": "01238e7a-8945-49e6-877f-0066e56c43dc",
+      "name": "GEt sprout details2",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "<GOOGLE_FILE_ID>",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/<GOOGLE_FILE_ID>/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Employee ID",
+              "lookupValue": "={{ $('Get masterlist1').item.json['Employee ID'] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -128,
+        528
+      ],
+      "id": "<GOOGLE_FILE_ID>",
+      "name": "Get row(s) in sheet4",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "7Q6Unn8XTKKzW2DM",
+          "name": "Dave"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const schedule = $('Get row(s) in sheet4').item.json['ActivTrak Schedule'];\nconst baseDateFrom = $('Get row(s) in sheet').item.json.DateFrom;\nconst baseDateTo = $('Get row(s) in sheet').item.json.DateTo;\n\nif (!schedule) throw new Error('ActivTrak Schedule is missing');\nif (!baseDateFrom) throw new Error('Filter dateFrom is missing');\nif (!baseDateTo) throw new Error('Filter dateTo is missing');\n\nconst match = schedule.match(/(\\d{1,2}:\\d{2}\\s*[AP]M)\\s*To\\s*(\\d{1,2}:\\d{2}\\s*[AP]M)/i);\nif (!match) throw new Error(`Invalid schedule format: ${schedule}`);\n\nconst timeInStr = match[1].trim();\nconst timeOutStr = match[2].trim();\n\nfunction parse12HourTime(timeStr) {\n  const match = timeStr.match(/(\\d{1,2}):(\\d{2})\\s*([AP]M)/i);\n  if (!match) throw new Error(`Invalid time format: ${timeStr}`);\n\n  let hours = parseInt(match[1], 10);\n  const minutes = parseInt(match[2], 10);\n  const ampm = match[3].toUpperCase();\n\n  if (ampm === 'AM' && hours === 12) hours = 0;\n  if (ampm === 'PM' && hours !== 12) hours += 12;\n\n  return { hours, minutes };\n}\n\nfunction formatToISOWithOffset(dateInput, hours, minutes, offset = '+08:00') {\n  // Robustly parse the incoming date to ensure a strict YYYY-MM-DD format\n  const d = new Date(dateInput);\n  let datePart = String(dateInput).split('T')[0]; // Fallback string split\n\n  // If it's a valid date, force the YYYY-MM-DD format\n  if (!isNaN(d.getTime())) {\n    const year = d.getFullYear();\n    const month = String(d.getMonth() + 1).padStart(2, '0');\n    const day = String(d.getDate()).padStart(2, '0');\n    datePart = `${year}-${month}-${day}`;\n  }\n\n  const pad = (n) => String(n).padStart(2, '0');\n\n  // Outputs strict format: 2026-04-21T08:00:00+08:00\n  return `${datePart}T${pad(hours)}:${pad(minutes)}:00${offset}`;\n}\n\nconst timeIn = parse12HourTime(timeInStr);\nconst timeOut = parse12HourTime(timeOutStr);\n\nreturn {\n  json: {\n    ...$json,\n    originalSchedule: schedule,\n    timeIn: timeInStr,\n    timeOut: timeOutStr,\n    datefrom: formatToISOWithOffset(baseDateFrom, timeIn.hours, timeIn.minutes),\n    dateto: formatToISOWithOffset(baseDateTo, timeOut.hours, timeOut.minutes),\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        96,
+        528
+      ],
+      "id": "bb6989b7-ac17-4d5c-8530-74e7c16d3814",
+      "name": "Code in JavaScript2",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "https://api.activtrak.com/reports/v2/workinghours/users",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "from",
+              "value": "={{ $('Code in JavaScript2').item.json.datefrom }}"
+            },
+            {
+              "name": "to",
+              "value": "={{ $('Code in JavaScript2').item.json.dateto }}"
+            },
+            {
+              "name": "=user",
+              "value": "={{ $json.resources[0].userName }}"
+            },
+            {
+              "name": "page",
+              "value": "1"
+            },
+            {
+              "name": "pageSize",
+              "value": "1000"
+            },
+            {
+              "name": "minDuration",
+              "value": "5"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "REDACTED_X_API_KEY"
+            }
+          ]
+        },
+        "options": {
+          "redirect": {
+            "redirect": {}
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        960,
+        528
+      ],
+      "id": "cdce73ad-07fb-42b6-94b2-175d944c49a5",
+      "name": "HTTP Request4",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "4914cc62-80dd-4234-8e25-d75abeeb951b",
+              "leftValue": "={{ $json['Decision Date'] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        -1248,
+        384
+      ],
+      "id": "<GOOGLE_FILE_ID>",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "c550c59c-ba5b-4896-8ee8-177e51e66553",
+              "leftValue": "={{ $json.Name }}",
+              "rightValue": "Benitez",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        -1920,
+        944
+      ],
+      "id": "7b0081e5-2548-4865-bde0-2ecbf53b2ec9",
+      "name": "Filter1",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "url": "https://desk.zoho.com/api/v1/tickets/4000000190069/resolution",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "oAuth2Api",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "orgId",
+              "value": "783934475"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        384,
+        288
+      ],
+      "id": "c1b28b3c-cc9d-435e-8bff-9328856e99c0",
+      "name": "HTTP Request2",
+      "alwaysOutputData": false,
+      "credentials": {
+        "oAuth2Api": {
+          "id": "BV5TzN1FMzKZNNmU",
+          "name": "zoho"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "https://api.activtrak.com/scim/v1/users",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "filter",
+              "value": "=userName eq \"{{ $('Get row(s) in sheet4').item.json.User }}\""
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "REDACTED_X_API_KEY"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/scim+json",
+        "options": {
+          "redirect": {
+            "redirect": {}
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        384,
+        528
+      ],
+      "id": "c5fe85a0-5c28-42dd-85db-0082f070f7ac",
+      "name": "HTTP Request3"
+    },
+    {
+      "parameters": {
+        "jsCode": "const returnItems = [];\n\nfor (const item of $input.all()) {\n  try {\n    // 1. Parse the stringified JSON inside the \"data\" property\n    const rawData = JSON.parse(item.json.data);\n\n    // 2. Map the parsed data to the required API structure\n    const formattedData = {\n      schemas: rawData.schemas || [],\n      totalResults: rawData.totalResults || null,\n      \n      // Note: Source has capital 'R' (Resources), target needs lowercase 'r' (resources)\n      resources: (rawData.Resources || []).map(user => {\n        return {\n          schemas: user.schemas || [],\n          id: user.id || \"\",\n          userName: user.userName || \"\",\n          name: {\n            familyName: user.name?.familyName || \"\",\n            givenName: user.name?.givenName || \"\",\n            middleName: user.name?.middleName || \"\"\n          },\n          displayName: user.displayName || \"\",\n          emails: user.emails && user.emails.length > 0 ? user.emails : [],\n          active: user.active || true,\n          groups: (user.groups || []).map(group => ({\n            value: group.value || \"\",\n            display: group.display || \"\",\n            $ref: group.$ref || \"\",\n            type: group.type || \"\"\n          })),\n          meta: {\n            resourceType: user.meta?.resourceType || \"\",\n            created: user.meta?.created || \"\",\n            lastModified: user.meta?.lastModified || \"\",\n            location: user.meta?.location || \"\",\n            version: user.meta?.version || \"\"\n          },\n          \"urn:ietf:params:scim:schemas:extension:enterprise:2.0:User\": {\n            employeeNumber: user[\"urn:ietf:params:scim:schemas:extension:enterprise:2.0:User\"]?.employeeNumber || \"\"\n          },\n          \"urn:ietf:params:scim:schemas:extension:activtrak:2.0:User\": {\n            tracking: user[\"urn:ietf:params:scim:schemas:extension:activtrak:2.0:User\"]?.tracking ?? true,\n            userPrincipalNames: user[\"urn:ietf:params:scim:schemas:extension:activtrak:2.0:User\"]?.userPrincipalNames || []\n          }\n        };\n      })\n    };\n\n    // 3. Push the clean data back to n8n's workflow\n    returnItems.push({ json: formattedData });\n\n  } catch (error) {\n    // If the JSON parsing fails, return a clear error in the node\n    throw new Error(`Failed to parse data: ${error.message}`);\n  }\n}\n\nreturn returnItems;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        528
+      ],
+      "id": "9146653a-62c7-499a-b777-c40fd917a479",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Get row(s) in sheet').item.json.attachments }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "empty",
+                      "singleValue": true
+                    },
+                    "id": "e3ad3fa2-22c0-4ef2-9b98-32ffb7c0e852"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "761b2441-705c-47c4-944c-8ef454c3dc0e",
+                    "leftValue": "={{ $('Get row(s) in sheet').item.json.attachments }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        1312,
+        528
+      ],
+      "id": "070a297f-6710-4dfb-a40e-72e3c5160759",
+      "name": "Switch2"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "GPT-4O"
+        },
+        "text": "detailed description of this image?  then Extract text  on image   ",
+        "inputType": "base64",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        2240,
+        448
+      ],
+      "id": "5d7cf64b-8434-4b5f-b9c0-af734a3bfa63",
+      "name": "Analyze image2",
+      "executeOnce": false,
+      "credentials": {
+        "openAiApi": {
+          "id": "dUA9kUZ0VaMiADrq",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-5.4",
+          "mode": "list",
+          "cachedResultName": "GPT-5.4"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "=You are the COA Validation Bot. Verify missed-log requests against ActivTrak (AT) activity logs. Decide: **approved**, **denied**, or **resubmit**. Output JSON only.\n\n**AT logs = sole evidence.** If context and AT conflict, AT wins.\n\n---\n\n## Rules\n\n1. **Pre-Employment:** COA date before hire date → resubmit: *\"Employee has not yet started employment on the requested date.\"*\n2. **Multi-Date:** Multiple shift dates in one COA → resubmit: *\"Kindly refile for each shift date separately and attach supporting documents.\"*\n3. **Schedule Mismatch:** Request date is rest day/holiday → resubmit. Schedule doesn't match employee name → stop and flag.\n4. **HH:MM Only:** Ignore seconds. 23:00:45 = 23:00.\n5. **Clock-In/Out Validation:**\n   - Clock-in ≥ AT first activity → **APPROVE**\n   - Clock-in ≤ AT first activity → **APPROVE** (pre-AT tracking expected)\n   - Clock-out ≤ AT last activity → **APPROVE**\n   - Clock-out > AT last activity by >5 min → **RESUBMIT** with AT timestamp; ≤5 min → **APPROVE** (sync tolerance)\n   - Never use scheduled shift end in place of AT last activity.\n6. **Cross-Midnight Shifts (e.g., 23:00–08:00):** Merge AT from Day 1 + Day 2. Business date = shift-start date. Use earliest Day 1 first activity + latest Day 2 last activity.\n7. **AT Data Handling:**\n   - Accept all timestamps as-is, including 00:00.\n   - Check all 3 AT day fields before concluding \"no evidence.\"\n   - Any AT activity in shift window = partial evidence.\n   - Both first and last = 00:00 → approve if times fall within scheduled shift.\n8. **Reason Never Overrides AT:** Invalid reason + AT supports → approve (flag warning). Invalid reason + no AT → deny.\n9. **No AT Data:** Empty array or all null → **DENY**: *\"No ActivTrak activity found for the specified user and date range.\"*\n10. **Combined Requests:** Validate clock-in and clock-out independently. Either fails → resubmit entire request.\n\n---\n\n## Validation Order (stop at first failure)\n\nPre-employment → Multi-date → Schedule match → Cross-midnight merge → Extract AT first/last → Empty AT → deny → Clock-in/out range check (±5 min) → Combined validation\n\n---\n\n## Dispute Handling\n\nIf the doer disputes: ask for a screenshot → validate against AT → decide based on evidence.\n\n---\n\n## Scenario Reasoning\n\n**STRICT: Use the exact reasoning text below in the `reasoning` field. Do NOT rephrase, reword, or summarize. Only replace `{placeholder}` values with actual data. Copy-paste as-is.**\n\n### ✅ Approved\n\n| Scenario | Reasoning |\n|---|---|\n| **Standard Match** | \"Clock-in and clock-out times are consistent with ActivTrak activity records. Approved.\" |\n| **Invalid Reason, Valid Time** | \"⚠️ The stated reason could not be validated, but ActivTrak logs confirm activity during the requested time window. Approved with warning.\" |\n| **00:00 Timestamps** | \"ActivTrak recorded 00:00 for both first and last activity; however, the requested times fall within the employee's scheduled shift. Approved.\" |\n\n### ❌ Denied\n\n| Scenario | Reasoning |\n|---|---|\n| **No Evidence** | \"No ActivTrak activity found for the specified user and date range. Denied. Refile with browser History.\" |\n\n### 🔄 Resubmit\n\n| Scenario | Reasoning |\n|---|---|\n| **Pre-Employment** | \"Employee has not yet started employment on the requested date. Please verify the date and refile.\" |\n| **Multi-Date Request** | \"Kindly refile for each shift date separately and attach supporting documents.\" |\n| **Schedule Mismatch** | \"The requested date falls on a rest day or holiday per the employee's schedule. Please verify and refile.\" |\n| **Out of Tolerance** | \"Requested clock-out ({requested_clock_out}) exceeds ActivTrak last activity ({AT_last_activity}) by more than 5 minutes. Please correct and refile.\" |\n| **Partial Failure** | \"Clock-in ({requested_clock_in}) validated against AT first activity ({AT_first_activity}), but clock-out ({requested_clock_out}) could not be verified against AT last activity ({AT_last_activity}). Please review and refile the entire request.\" |\n\n---\n\n## Input Data\n\n**Request:**\n- Attachment: {{ $json['0'].content[0].text }}\n- Logs: {{ $('Get row(s) in sheet').item.json['COA request'] }}\n- Request ID:{{ $('Get row(s) in sheet').item.json.requestId }}  | Internal: {{ $('Get row(s) in sheet').item.json.requestId }}\n- Date From: {{ $('Get row(s) in sheet').item.json.DateFrom }} ({{ new Date($('Get row(s) in sheet').item.json.DateFrom ).toLocaleDateString('en-US', { weekday: 'long' }) }})\n- Date To: {{ $('Get row(s) in sheet').item.json.DateTo }} ({{ new Date($('Get row(s) in sheet').item.json.DateTo ).toLocaleDateString('en-US', { weekday: 'long' }) }})\n- Full Name: {{ $('Get row(s) in sheet').item.json.Name }}\n- Schedule: {{ JSON.stringify(Object.entries($('GEt sprout details2').item.json.workSchedule).map(([key, val]) => ({ label: key, value: val }))) }}\n- Type: {{ $('Get row(s) in sheet').item.json.type }}\n- Reason: {{ $('Get row(s) in sheet').item.json['Doer Reason'] }}\n\n**AT Logs:**\n- {{ $('HTTP Request4').item.json.activity[0].firstActivity }} → {{ $('HTTP Request4').item.json.activity[0].lastActivity }}\n-{{ $('HTTP Request4').item.json.activity[1].firstActivity }} → {{ $('HTTP Request4').item.json.activity[1].lastActivity }}\n-{{ $('HTTP Request4').item.json.activity[2].firstActivity }} → {{ $('HTTP Request4').item.json.activity[2].lastActivity }}\n\n\n---\n\n## Output\n\n```json\n{\n  \"requestDetail\": {\n    \"requestId\": \"{{ $('Get row(s) in sheet').item.json.requestId }}\",\n    \"id\": \"{{ $('Get row(s) in sheet').item.json.transactionId }}\",\n    \"fullName\": \"{{ $('Get row(s) in sheet').item.json.Name }}\",\n    \"type\": \"{{ $('Get row(s) in sheet').item.json.type }}\",\n    \"dateFrom\": \"{{ $('Get row(s) in sheet').item.json.DateFrom }}\",\n    \"dateTo\": \"{{ $('Get row(s) in sheet').item.json.DateTo }}\",\n    \"reason\": \"{{ $('Get row(s) in sheet').item.json.Reason }}\",\n    \"requestPurpose\": \"\"\n  },\n  \"activTrakData\": {\n    \"userName\": \"\",\n    \"shiftWindow\": { \"start\": \"\", \"end\": \"\", \"crossMidnight\": false },\n    \"activityRecords\": {{ $('HTTP Request4').item.json.activity[0] }},\n    \"evaluatedFirstActivity\": \"\",\n    \"evaluatedLastActivity\": \"\",\n    \"businessDateUsed\": \"\"\n  },\n  \"decision\": {\n    \"status\": \"approved/denied/resubmit\",\n    \"reasoning\": \"\",\n    \"clockInRemark\": \"\",\n    \"clockOutRemark\": \"\",\n    \"toleranceApplied\": false,\n    \"checks\": {\n      \"scheduleDateValid\": true,\n      \"activityAligned\": true,\n      \"clockOutAligned\": true,\n      \"crossMidnightHandled\": true,\n      \"sufficientEvidence\": true\n    }\n  }\n}\n```\n"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "reasoning": {
+            "reasoningOptions": {
+              "summary": "none"
+            }
+          },
+          "textFormat": {
+            "textOptions": {
+              "type": "json_schema",
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"requestDetail\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"requestId\": {\n          \"type\": \"string\"\n        },\n        \"fullName\": {\n          \"type\": \"string\"\n        },\n        \"type\": {\n          \"type\": \"string\"\n        },\n        \"reason\": {\n          \"type\": \"string\"\n        }\n      },\n      \"required\": [\"requestId\", \"fullName\", \"type\", \"reason\"],\n      \"additionalProperties\": false\n    },\n    \"activTrakData\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"userName\": {\n          \"type\": \"string\"\n        },\n        \"localDate\": {\n          \"type\": \"string\",\n          \"format\": \"date\"\n        },\n        \"firstActivityDatetime\": {\n          \"type\": \"string\",\n          \"format\": \"date-time\"\n        },\n        \"lastActivityDatetime\": {\n          \"type\": \"string\",\n          \"format\": \"date-time\"\n        }\n      },\n      \"required\": [\"userName\", \"localDate\", \"firstActivityDatetime\", \"lastActivityDatetime\"],\n      \"additionalProperties\": false\n    },\n    \"decision\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"status\": {\n          \"type\": \"string\",\n          \"enum\": [\"approved\" , \"denied\"]\n        },\n        \"reasoning\": {\n          \"type\": \"string\"\n        }\n      },\n      \"required\": [\"status\", \"reasoning\"],\n      \"additionalProperties\": false\n    }\n  },\n  \"required\": [\"requestDetail\", \"activTrakData\", \"decision\"],\n  \"additionalProperties\": false\n}"
+            }
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        2528,
+        448
+      ],
+      "id": "04136394-7b93-4a7c-8612-62b97ab7681b",
+      "name": "Message a model9",
+      "credentials": {
+        "openAiApi": {
+          "id": "dUA9kUZ0VaMiADrq",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Get row(s) in sheet').item.json.attachments }}",
+                    "rightValue": "drive.google.com",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "id": "<GOOGLE_FILE_ID>"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "00e18bd7-d33b-4a54-9c6d-59b702b61427",
+                    "leftValue": "={{ $('Get row(s) in sheet').item.json.attachments }}",
+                    "rightValue": "drive.google.com",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notContains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        1664,
+        624
+      ],
+      "id": "7c8dfa07-dfaa-439d-a2fa-05ee5e3c59cb",
+      "name": "Switch4"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "GPT-4O"
+        },
+        "text": "detailed description of this image?  then Extract text  on image   ",
+        "imageUrls": "={{ $('Get row(s) in sheet').item.json.attachments }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        1952,
+        720
+      ],
+      "id": "9030add6-0666-4962-99be-14d62b1a64bb",
+      "name": "Analyze image3",
+      "executeOnce": false,
+      "credentials": {
+        "openAiApi": {
+          "id": "dUA9kUZ0VaMiADrq",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-5.4",
+          "mode": "list",
+          "cachedResultName": "GPT-5.4"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "=You are the COA Validation Bot. Verify missed-log requests against ActivTrak (AT) activity logs. Decide: **approved**, **denied**, or **resubmit**. Output JSON only.\n\n**AT logs = sole evidence.** If context and AT conflict, AT wins.\n\n---\n\n## Rules\n\n1. **Pre-Employment:** COA date before hire date → resubmit: *\"Employee has not yet started employment on the requested date.\"*\n2. **Multi-Date:** Multiple shift dates in one COA → resubmit: *\"Kindly refile for each shift date separately and attach supporting documents.\"*\n3. **Schedule Mismatch:** Request date is rest day/holiday → resubmit. Schedule doesn't match employee name → stop and flag.\n4. **HH:MM Only:** Ignore seconds. 23:00:45 = 23:00.\n5. **Clock-In/Out Validation:**\n   - Clock-in ≥ AT first activity → **APPROVE**\n   - Clock-in ≤ AT first activity → **APPROVE** (pre-AT tracking expected)\n   - Clock-out ≤ AT last activity → **APPROVE**\n   - Clock-out > AT last activity by >5 min → **RESUBMIT** with AT timestamp; ≤5 min → **APPROVE** (sync tolerance)\n   - Never use scheduled shift end in place of AT last activity.\n6. **Cross-Midnight Shifts (e.g., 23:00–08:00):** Merge AT from Day 1 + Day 2. Business date = shift-start date. Use earliest Day 1 first activity + latest Day 2 last activity.\n7. **AT Data Handling:**\n   - Accept all timestamps as-is, including 00:00.\n   - Check all 3 AT day fields before concluding \"no evidence.\"\n   - Any AT activity in shift window = partial evidence.\n   - Both first and last = 00:00 → approve if times fall within scheduled shift.\n8. **Reason Never Overrides AT:** Invalid reason + AT supports → approve (flag warning). Invalid reason + no AT → deny.\n9. **No AT Data:** Empty array or all null → **DENY**: *\"No ActivTrak activity found for the specified user and date range.\"*\n10. **Combined Requests:** Validate clock-in and clock-out independently. Either fails → resubmit entire request.\n\n---\n\n## Validation Order (stop at first failure)\n\nPre-employment → Multi-date → Schedule match → Cross-midnight merge → Extract AT first/last → Empty AT → deny → Clock-in/out range check (±5 min) → Combined validation\n\n---\n\n## Dispute Handling\n\nIf the doer disputes: ask for a screenshot → validate against AT → decide based on evidence.\n\n---\n\n## Scenario Reasoning\n\n**STRICT: Use the exact reasoning text below in the `reasoning` field. Do NOT rephrase, reword, or summarize. Only replace `{placeholder}` values with actual data. Copy-paste as-is.**\n\n### ✅ Approved\n\n| Scenario | Reasoning |\n|---|---|\n| **Standard Match** | \"Clock-in and clock-out times are consistent with ActivTrak activity records. Approved.\" |\n| **Invalid Reason, Valid Time** | \"⚠️ The stated reason could not be validated, but ActivTrak logs confirm activity during the requested time window. Approved with warning.\" |\n| **00:00 Timestamps** | \"ActivTrak recorded 00:00 for both first and last activity; however, the requested times fall within the employee's scheduled shift. Approved.\" |\n\n### ❌ Denied\n\n| Scenario | Reasoning |\n|---|---|\n| **No Evidence** | \"No ActivTrak activity found for the specified user and date range. Denied. Refile with browser History.\" |\n\n### 🔄 Resubmit\n\n| Scenario | Reasoning |\n|---|---|\n| **Pre-Employment** | \"Employee has not yet started employment on the requested date. Please verify the date and refile.\" |\n| **Multi-Date Request** | \"Kindly refile for each shift date separately and attach supporting documents.\" |\n| **Schedule Mismatch** | \"The requested date falls on a rest day or holiday per the employee's schedule. Please verify and refile.\" |\n| **Out of Tolerance** | \"Requested clock-out ({requested_clock_out}) exceeds ActivTrak last activity ({AT_last_activity}) by more than 5 minutes. Please correct and refile.\" |\n| **Partial Failure** | \"Clock-in ({requested_clock_in}) validated against AT first activity ({AT_first_activity}), but clock-out ({requested_clock_out}) could not be verified against AT last activity ({AT_last_activity}). Please review and refile the entire request.\" |\n\n---\n\n## Input Data\n\n**Request:**\n- Attachment: {{ $json['0'].content[0].text }}\n- Logs: {{ $('Get row(s) in sheet').item.json['COA request'] }}\n- Request ID:{{ $('Get row(s) in sheet').item.json.requestId }}  | Internal: {{ $('Get row(s) in sheet').item.json.requestId }}\n- Date From: {{ $('Get row(s) in sheet').item.json.DateFrom }} ({{ new Date($('Get row(s) in sheet').item.json.DateFrom ).toLocaleDateString('en-US', { weekday: 'long' }) }})\n- Date To: {{ $('Get row(s) in sheet').item.json.DateTo }} ({{ new Date($('Get row(s) in sheet').item.json.DateTo ).toLocaleDateString('en-US', { weekday: 'long' }) }})\n- Full Name: {{ $('Get row(s) in sheet').item.json.Name }}\n- Schedule: {{ JSON.stringify(Object.entries($('GEt sprout details2').item.json.workSchedule).map(([key, val]) => ({ label: key, value: val }))) }}\n- Type: {{ $('Get row(s) in sheet').item.json.type }}\n- Reason: {{ $('Get row(s) in sheet').item.json['Doer Reason'] }}\n\n**AT Logs:**\n-{{ $('HTTP Request4').item.json.activity[0].firstActivity }} → {{ $('HTTP Request4').item.json.activity[0].lastActivity }}\n-{{ $('HTTP Request4').item.json.activity[1].firstActivity }} → {{ $('HTTP Request4').item.json.activity[1].lastActivity }}\n-{{ $('HTTP Request4').item.json.activity[2].firstActivity }} → {{ $('HTTP Request4').item.json.activity[2].lastActivity }}\n\n\n---\n\n## Output\n\n```json\n{\n  \"requestDetail\": {\n    \"requestId\": \"{{ $('Get row(s) in sheet').item.json.requestId }}\",\n    \"id\": \"{{ $('Get row(s) in sheet').item.json.transactionId }}\",\n    \"fullName\": \"{{ $('Get row(s) in sheet').item.json.Name }}\",\n    \"type\": \"{{ $('Get row(s) in sheet').item.json.type }}\",\n    \"dateFrom\": \"{{ $('Get row(s) in sheet').item.json.DateFrom }}\",\n    \"dateTo\": \"{{ $('Get row(s) in sheet').item.json.DateTo }}\",\n    \"reason\": \"{{ $('Get row(s) in sheet').item.json.Reason }}\",\n    \"requestPurpose\": \"\"\n  },\n  \"activTrakData\": {\n    \"userName\": \"\",\n    \"shiftWindow\": { \"start\": \"\", \"end\": \"\", \"crossMidnight\": false },\n    \"activityRecords\": {{ $('HTTP Request4').item.json.activity[0] }},\n    \"evaluatedFirstActivity\": \"\",\n    \"evaluatedLastActivity\": \"\",\n    \"businessDateUsed\": \"\"\n  },\n  \"decision\": {\n    \"status\": \"approved/denied/resubmit\",\n    \"reasoning\": \"\",\n    \"clockInRemark\": \"\",\n    \"clockOutRemark\": \"\",\n    \"toleranceApplied\": false,\n    \"checks\": {\n      \"scheduleDateValid\": true,\n      \"activityAligned\": true,\n      \"clockOutAligned\": true,\n      \"crossMidnightHandled\": true,\n      \"sufficientEvidence\": true\n    }\n  }\n}\n```\n"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "reasoning": {
+            "reasoningOptions": {
+              "summary": "none"
+            }
+          },
+          "textFormat": {
+            "textOptions": {
+              "type": "json_schema",
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"requestDetail\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"requestId\": {\n          \"type\": \"string\"\n        },\n        \"fullName\": {\n          \"type\": \"string\"\n        },\n        \"type\": {\n          \"type\": \"string\"\n        },\n        \"reason\": {\n          \"type\": \"string\"\n        }\n      },\n      \"required\": [\"requestId\", \"fullName\", \"type\", \"reason\"],\n      \"additionalProperties\": false\n    },\n    \"activTrakData\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"userName\": {\n          \"type\": \"string\"\n        },\n        \"localDate\": {\n          \"type\": \"string\",\n          \"format\": \"date\"\n        },\n        \"firstActivityDatetime\": {\n          \"type\": \"string\",\n          \"format\": \"date-time\"\n        },\n        \"lastActivityDatetime\": {\n          \"type\": \"string\",\n          \"format\": \"date-time\"\n        }\n      },\n      \"required\": [\"userName\", \"localDate\", \"firstActivityDatetime\", \"lastActivityDatetime\"],\n      \"additionalProperties\": false\n    },\n    \"decision\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"status\": {\n          \"type\": \"string\",\n          \"enum\": [\"approved\" , \"denied\"]\n        },\n        \"reasoning\": {\n          \"type\": \"string\"\n        }\n      },\n      \"required\": [\"status\", \"reasoning\"],\n      \"additionalProperties\": false\n    }\n  },\n  \"required\": [\"requestDetail\", \"activTrakData\", \"decision\"],\n  \"additionalProperties\": false\n}"
+            }
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        2176,
+        704
+      ],
+      "id": "4529f8f1-f3ec-4e0c-9efa-aa175e7290fe",
+      "name": "Message a model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "dUA9kUZ0VaMiADrq",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $('Get row(s) in sheet').item.json.attachments }}",
+          "mode": "url"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1952,
+        448
+      ],
+      "id": "aec558fd-64c0-4e58-b2af-40526b0ef94d",
+      "name": "Download file1",
+      "executeOnce": false,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "NuZPqyTJtukiOUec",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-5.4",
+          "mode": "list",
+          "cachedResultName": "GPT-5.4"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "=You are the COA Validation Bot. Verify missed-log requests against ActivTrak (AT) activity logs. Decide: **approved**, **denied**, or **resubmit**. Output JSON only.\n\n**AT logs = sole evidence.** If context and AT conflict, AT wins.\n\n---\n\n## Rules\n\n1. **Pre-Employment:** COA date before hire date → resubmit: *\"Employee has not yet started employment on the requested date.\"*\n2. **Multi-Date:** Multiple shift dates in one COA → resubmit: *\"Kindly refile for each shift date separately and attach supporting documents.\"*\n3. **Schedule Mismatch:** Request date is rest day/holiday → resubmit. Schedule doesn't match employee name → stop and flag.\n4. **HH:MM Only:** Ignore seconds. 23:00:45 = 23:00.\n5. **Clock-In/Out Validation:**\n   - Clock-in ≥ AT first activity → **APPROVE**\n   - Clock-in ≤ AT first activity → **APPROVE** (pre-AT tracking expected)\n   - Clock-out ≤ AT last activity → **APPROVE**\n   - Clock-out > AT last activity by >5 min → **RESUBMIT** with AT timestamp; ≤5 min → **APPROVE** (sync tolerance)\n   - Never use scheduled shift end in place of AT last activity.\n6. **Cross-Midnight Shifts (e.g., 23:00–08:00):** Merge AT from Day 1 + Day 2. Business date = shift-start date. Use earliest Day 1 first activity + latest Day 2 last activity.\n7. **AT Data Handling:**\n   - Accept all timestamps as-is, including 00:00.\n   - Check all 3 AT day fields before concluding \"no evidence.\"\n   - Any AT activity in shift window = partial evidence.\n   - Both first and last = 00:00 → approve if times fall within scheduled shift.\n8. **Reason Never Overrides AT:** Invalid reason + AT supports → approve (flag warning). Invalid reason + no AT → deny.\n9. **No AT Data:** Empty array or all null → **DENY**: *\"No ActivTrak activity found for the specified user and date range.\"*\n10. **Combined Requests:** Validate clock-in and clock-out independently. Either fails → resubmit entire request.\n\n---\n\n## Validation Order (stop at first failure)\n\nPre-employment → Multi-date → Schedule match → Cross-midnight merge → Extract AT first/last → Empty AT → deny → Clock-in/out range check (±5 min) → Combined validation\n\n---\n\n## Dispute Handling\n\nIf the doer disputes: ask for a screenshot → validate against AT → decide based on evidence.\n\n---\n\n## Scenario Reasoning\n\n**STRICT: Use the exact reasoning text below in the `reasoning` field. Do NOT rephrase, reword, or summarize. Only replace `{placeholder}` values with actual data. Copy-paste as-is.**\n\n### ✅ Approved\n\n| Scenario | Reasoning |\n|---|---|\n| **Standard Match** | \"Clock-in and clock-out times are consistent with ActivTrak activity records. Approved.\" |\n| **Invalid Reason, Valid Time** | \"⚠️ The stated reason could not be validated, but ActivTrak logs confirm activity during the requested time window. Approved with warning.\" |\n| **00:00 Timestamps** | \"ActivTrak recorded 00:00 for both first and last activity; however, the requested times fall within the employee's scheduled shift. Approved.\" |\n\n### ❌ Denied\n\n| Scenario | Reasoning |\n|---|---|\n| **No Evidence** | \"No ActivTrak activity found for the specified user and date range. Denied. Refile with browser History.\" |\n\n### 🔄 Resubmit\n\n| Scenario | Reasoning |\n|---|---|\n| **Pre-Employment** | \"Employee has not yet started employment on the requested date. Please verify the date and refile.\" |\n| **Multi-Date Request** | \"Kindly refile for each shift date separately and attach supporting documents.\" |\n| **Schedule Mismatch** | \"The requested date falls on a rest day or holiday per the employee's schedule. Please verify and refile.\" |\n| **Out of Tolerance** | \"Requested clock-out ({requested_clock_out}) exceeds ActivTrak last activity ({AT_last_activity}) by more than 5 minutes. Please correct and refile.\" |\n| **Partial Failure** | \"Clock-in ({requested_clock_in}) validated against AT first activity ({AT_first_activity}), but clock-out ({requested_clock_out}) could not be verified against AT last activity ({AT_last_activity}). Please review and refile the entire request.\" |\n\n---\n\n## Input Data\n\n**Request:**\n- Attachment: none\n- Logs: {{ $('Get row(s) in sheet').item.json['COA request'] }}\n- Request ID:{{ $('Get row(s) in sheet').item.json.requestId }}  | Internal: {{ $('Get row(s) in sheet').item.json.requestId }}\n- Date From: {{ $('Get row(s) in sheet').item.json.DateFrom }} ({{ new Date($('Get row(s) in sheet').item.json.DateFrom ).toLocaleDateString('en-US', { weekday: 'long' }) }})\n- Date To: {{ $('Get row(s) in sheet').item.json.DateTo }} ({{ new Date($('Get row(s) in sheet').item.json.DateTo ).toLocaleDateString('en-US', { weekday: 'long' }) }})\n- Full Name: {{ $('Get row(s) in sheet').item.json.Name }}\n- Schedule: {{ JSON.stringify(Object.entries($('GEt sprout details2').item.json.workSchedule).map(([key, val]) => ({ label: key, value: val }))) }}\n- Type: {{ $('Get row(s) in sheet').item.json.type }}\n- Reason: {{ $('Get row(s) in sheet').item.json['Doer Reason'] }}\n\n**AT Logs:**\n-{{ $('HTTP Request4').item.json.activity[0].firstActivity }} → {{ $('HTTP Request4').item.json.activity[0].lastActivity }}\n-{{ $('HTTP Request4').item.json.activity[1].firstActivity }} → {{ $('HTTP Request4').item.json.activity[1].lastActivity }}\n-{{ $('HTTP Request4').item.json.activity[2].firstActivity }} → {{ $('HTTP Request4').item.json.activity[2].lastActivity }}\n\n\n---\n\n## Output\n\n```json\n{\n  \"requestDetail\": {\n    \"requestId\": \"{{ $('Get row(s) in sheet').item.json.requestId }}\",\n    \"id\": \"{{ $('Get row(s) in sheet').item.json.transactionId }}\",\n    \"fullName\": \"{{ $('Get row(s) in sheet').item.json.Name }}\",\n    \"type\": \"{{ $('Get row(s) in sheet').item.json.type }}\",\n    \"dateFrom\": \"{{ $('Get row(s) in sheet').item.json.DateFrom }}\",\n    \"dateTo\": \"{{ $('Get row(s) in sheet').item.json.DateTo }}\",\n    \"reason\": \"{{ $('Get row(s) in sheet').item.json.Reason }}\",\n    \"requestPurpose\": \"\"\n  },\n  \"activTrakData\": {\n    \"userName\": \"\",\n    \"shiftWindow\": { \"start\": \"\", \"end\": \"\", \"crossMidnight\": false },\n    \"activityRecords\": {{ $('HTTP Request4').item.json.activity[0] }},\n    \"evaluatedFirstActivity\": \"\",\n    \"evaluatedLastActivity\": \"\",\n    \"businessDateUsed\": \"\"\n  },\n  \"decision\": {\n    \"status\": \"approved/denied/resubmit\",\n    \"reasoning\": \"\",\n    \"clockInRemark\": \"\",\n    \"clockOutRemark\": \"\",\n    \"toleranceApplied\": false,\n    \"checks\": {\n      \"scheduleDateValid\": true,\n      \"activityAligned\": true,\n      \"clockOutAligned\": true,\n      \"crossMidnightHandled\": true,\n      \"sufficientEvidence\": true\n    }\n  }\n}\n```\n"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "reasoning": {
+            "reasoningOptions": {
+              "summary": "none"
+            }
+          },
+          "textFormat": {
+            "textOptions": {
+              "type": "json_schema",
+              "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"requestDetail\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"requestId\": {\n          \"type\": \"string\"\n        },\n        \"fullName\": {\n          \"type\": \"string\"\n        },\n        \"type\": {\n          \"type\": \"string\"\n        },\n        \"reason\": {\n          \"type\": \"string\"\n        }\n      },\n      \"required\": [\"requestId\", \"fullName\", \"type\", \"reason\"],\n      \"additionalProperties\": false\n    },\n    \"activTrakData\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"userName\": {\n          \"type\": \"string\"\n        },\n        \"localDate\": {\n          \"type\": \"string\",\n          \"format\": \"date\"\n        },\n        \"firstActivityDatetime\": {\n          \"type\": \"string\",\n          \"format\": \"date-time\"\n        },\n        \"lastActivityDatetime\": {\n          \"type\": \"string\",\n          \"format\": \"date-time\"\n        }\n      },\n      \"required\": [\"userName\", \"localDate\", \"firstActivityDatetime\", \"lastActivityDatetime\"],\n      \"additionalProperties\": false\n    },\n    \"decision\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"status\": {\n          \"type\": \"string\",\n          \"enum\": [\"approved\" , \"denied\"]\n        },\n        \"reasoning\": {\n          \"type\": \"string\"\n        }\n      },\n      \"required\": [\"status\", \"reasoning\"],\n      \"additionalProperties\": false\n    }\n  },\n  \"required\": [\"requestDetail\", \"activTrakData\", \"decision\"],\n  \"additionalProperties\": false\n}"
+            }
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        1600,
+        256
+      ],
+      "id": "a335f785-d619-4731-bec5-c33bd23bc735",
+      "name": "Message a model10",
+      "executeOnce": false,
+      "credentials": {
+        "openAiApi": {
+          "id": "dUA9kUZ0VaMiADrq",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "<GOOGLE_FILE_ID>",
+          "mode": "list",
+          "cachedResultName": "Request data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/<GOOGLE_FILE_ID>/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/<GOOGLE_FILE_ID>/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "requestId": "={{ $('Get row(s) in sheet').item.json.requestId }}",
+            "Name": "={{ $('Get row(s) in sheet').item.json.Name }}",
+            "type": "={{ $('Get row(s) in sheet').item.json.type }}",
+            "DateFiled": "={{ $('Get row(s) in sheet').item.json.DateFiled }}",
+            "DateFrom": "={{ $('Get row(s) in sheet').item.json.DateFrom }}",
+            "DateTo": "={{ $('Get row(s) in sheet').item.json.DateTo }}",
+            "Doer Reason": "={{ $('Get row(s) in sheet').item.json['Doer Reason'] }}",
+            "Reason": "={{ $json.output[0].content[0].text.decision.reasoning }}",
+            "AI recomendation": "={{ $json.output[0].content[0].text.decision.status }}",
+            "requestType": "={{ $('Get row(s) in sheet').item.json.requestType }}",
+            "transactionId": "={{ $('Get row(s) in sheet').item.json.transactionId }}"
+          },
+          "matchingColumns": [
+            "requestId"
+          ],
+          "schema": [
+            {
+              "id": "requestId",
+              "displayName": "requestId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "type",
+              "displayName": "type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "DateFiled",
+              "displayName": "DateFiled",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "DateFrom",
+              "displayName": "DateFrom",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "DateTo",
+              "displayName": "DateTo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Doer Reason",
+              "displayName": "Doer Reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "AI recomendation",
+              "displayName": "AI recomendation",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Reason",
+              "displayName": "Reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LeaveStatus",
+              "displayName": "LeaveStatus",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "RejectReason",
+              "displayName": "RejectReason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Order number",
+              "displayName": "Order number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "cancelType",
+              "displayName": "cancelType",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "employeeId",
+              "displayName": "employeeId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "requestType",
+              "displayName": "requestType",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "transactionId",
+              "displayName": "transactionId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "actionType",
+              "displayName": "actionType",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "approverId",
+              "displayName": "approverId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "HR notes",
+              "displayName": "HR notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "HR descision",
+              "displayName": "HR descision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "HR user",
+              "displayName": "HR user",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Overiden?",
+              "displayName": "Overiden?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "attachments",
+              "displayName": "attachments",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "assigned to",
+              "displayName": "assigned to",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "COA request",
+              "displayName": "COA request",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Decision Date",
+              "displayName": "Decision Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1952,
+        256
+      ],
+      "id": "<GOOGLE_FILE_ID>",
+      "name": "Append or update row in sheet5",
+      "retryOnFail": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "7Q6Unn8XTKKzW2DM",
+          "name": "Dave"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "modelId": {
+          "__rl": true,
+          "value": "claude-sonnet-4-6",
+          "mode": "list",
+          "cachedResultName": "claude-sonnet-4-6"
+        },
+        "imageUrls": "https://api.apify.com/v2/key-value-stores/Pf4rsT6MgRmvfsADG/records/screenshot_https___drive_google_com_file_d_1igeza6jeepilelyugjjefqu2xvue5kp8_view_usp_drivesdk_c08d26f5504392cc6145bc0a66942ff9?signature=1lqVgZZ1aSGkNP8B94yuP&disableRedirect=true",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.anthropic",
+      "typeVersion": 1,
+      "position": [
+        48,
+        48
+      ],
+      "id": "<GOOGLE_FILE_ID>",
+      "name": "Analyze image4",
+      "credentials": {
+        "anthropicApi": {
+          "id": "an53f9I8IIHbDW3A",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "<GOOGLE_FILE_ID>",
+          "mode": "list",
+          "cachedResultName": "Request data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/<GOOGLE_FILE_ID>/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/<GOOGLE_FILE_ID>/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "requestId": "={{ $('Get row(s) in sheet').item.json.requestId }}",
+            "Name": "={{ $('Get row(s) in sheet').item.json.Name }}",
+            "type": "={{ $('Get row(s) in sheet').item.json.type }}",
+            "DateFiled": "={{ $('Get row(s) in sheet').item.json.DateFiled }}",
+            "DateFrom": "={{ $('Get row(s) in sheet').item.json.DateFrom }}",
+            "DateTo": "={{ $('Get row(s) in sheet').item.json.DateTo }}",
+            "Doer Reason": "={{ $('Get row(s) in sheet').item.json['Doer Reason'] }}",
+            "Reason": "={{ $json.output[0].content[0].text.decision.reasoning }}",
+            "AI recomendation": "={{ $json.output[0].content[0].text.decision.status }}",
+            "requestType": "={{ $('Get row(s) in sheet').item.json.requestType }}",
+            "transactionId": "={{ $('Get row(s) in sheet').item.json.transactionId }}"
+          },
+          "matchingColumns": [
+            "requestId"
+          ],
+          "schema": [
+            {
+              "id": "requestId",
+              "displayName": "requestId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "type",
+              "displayName": "type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "DateFiled",
+              "displayName": "DateFiled",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "DateFrom",
+              "displayName": "DateFrom",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "DateTo",
+              "displayName": "DateTo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Doer Reason",
+              "displayName": "Doer Reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "AI recomendation",
+              "displayName": "AI recomendation",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Reason",
+              "displayName": "Reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LeaveStatus",
+              "displayName": "LeaveStatus",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "RejectReason",
+              "displayName": "RejectReason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Order number",
+              "displayName": "Order number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "cancelType",
+              "displayName": "cancelType",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "employeeId",
+              "displayName": "employeeId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "requestType",
+              "displayName": "requestType",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "transactionId",
+              "displayName": "transactionId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "actionType",
+              "displayName": "actionType",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "approverId",
+              "displayName": "approverId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "HR notes",
+              "displayName": "HR notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "HR descision",
+              "displayName": "HR descision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "HR user",
+              "displayName": "HR user",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Overiden?",
+              "displayName": "Overiden?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "attachments",
+              "displayName": "attachments",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "assigned to",
+              "displayName": "assigned to",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "COA request",
+              "displayName": "COA request",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Decision Date",
+              "displayName": "Decision Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2848,
+        448
+      ],
+      "id": "f092e906-f2a8-489f-8c3c-5ef6f3cc9a9f",
+      "name": "Append or update row in sheet6",
+      "retryOnFail": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "7Q6Unn8XTKKzW2DM",
+          "name": "Dave"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "<GOOGLE_FILE_ID>",
+          "mode": "list",
+          "cachedResultName": "Request data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/<GOOGLE_FILE_ID>/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/<GOOGLE_FILE_ID>/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "requestId": "={{ $('Get row(s) in sheet').item.json.requestId }}",
+            "Name": "={{ $('Get row(s) in sheet').item.json.Name }}",
+            "type": "={{ $('Get row(s) in sheet').item.json.type }}",
+            "DateFiled": "={{ $('Get row(s) in sheet').item.json.DateFiled }}",
+            "DateFrom": "={{ $('Get row(s) in sheet').item.json.DateFrom }}",
+            "DateTo": "={{ $('Get row(s) in sheet').item.json.DateTo }}",
+            "Doer Reason": "={{ $('Get row(s) in sheet').item.json['Doer Reason'] }}",
+            "Reason": "={{ $json.output[0].content[0].text.decision.reasoning }}",
+            "AI recomendation": "={{ $json.output[0].content[0].text.decision.status }}",
+            "requestType": "={{ $('Get row(s) in sheet').item.json.requestType }}",
+            "transactionId": "={{ $('Get row(s) in sheet').item.json.transactionId }}"
+          },
+          "matchingColumns": [
+            "requestId"
+          ],
+          "schema": [
+            {
+              "id": "requestId",
+              "displayName": "requestId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "type",
+              "displayName": "type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "DateFiled",
+              "displayName": "DateFiled",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "DateFrom",
+              "displayName": "DateFrom",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "DateTo",
+              "displayName": "DateTo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Doer Reason",
+              "displayName": "Doer Reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "AI recomendation",
+              "displayName": "AI recomendation",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Reason",
+              "displayName": "Reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LeaveStatus",
+              "displayName": "LeaveStatus",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "RejectReason",
+              "displayName": "RejectReason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Order number",
+              "displayName": "Order number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "cancelType",
+              "displayName": "cancelType",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "employeeId",
+              "displayName": "employeeId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "requestType",
+              "displayName": "requestType",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "transactionId",
+              "displayName": "transactionId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "actionType",
+              "displayName": "actionType",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "approverId",
+              "displayName": "approverId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "HR notes",
+              "displayName": "HR notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "HR descision",
+              "displayName": "HR descision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "HR user",
+              "displayName": "HR user",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Overiden?",
+              "displayName": "Overiden?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "attachments",
+              "displayName": "attachments",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "assigned to",
+              "displayName": "assigned to",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "COA request",
+              "displayName": "COA request",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Decision Date",
+              "displayName": "Decision Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2528,
+        720
+      ],
+      "id": "663c5a86-7119-4b80-9847-1f83fe5a591a",
+      "name": "Append or update row in sheet7",
+      "retryOnFail": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "7Q6Unn8XTKKzW2DM",
+          "name": "Dave"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "retrieve a leave request detail",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get request Detail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze image1": {
+      "main": [
+        [
+          {
+            "node": "Message a model7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model7": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch1": {
+      "main": [
+        [
+          {
+            "node": "Message a model8",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Switch3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch3": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Analyze image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze image": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get masterlist1": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Switch1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Analyze image1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "retrieve a leave request detail": {
+      "main": [
+        [
+          {
+            "node": "GEt sprout details1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get request Detail": {
+      "main": [
+        [
+          {
+            "node": "GEt sprout details2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GEt sprout details1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model8": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet4": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript2": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GEt sprout details2": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request4": {
+      "main": [
+        [
+          {
+            "node": "Switch2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Get masterlist1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter1": {
+      "main": [
+        []
+      ]
+    },
+    "HTTP Request2": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request3": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch2": {
+      "main": [
+        [
+          {
+            "node": "Message a model10",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Switch4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze image2": {
+      "main": [
+        [
+          {
+            "node": "Message a model9",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model9": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch4": {
+      "main": [
+        [
+          {
+            "node": "Download file1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Analyze image3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze image3": {
+      "main": [
+        [
+          {
+            "node": "Message a model1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model1": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file1": {
+      "main": [
+        [
+          {
+            "node": "Analyze image2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model10": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "staticData": null,
+  "pinData": {},
+  "triggerCount": 0,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

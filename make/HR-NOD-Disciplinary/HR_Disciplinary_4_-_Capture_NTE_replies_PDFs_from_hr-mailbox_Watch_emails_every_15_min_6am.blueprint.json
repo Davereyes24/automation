@@ -1,0 +1,531 @@
+{
+  "name": "[HR Disciplinary] 4 - Capture NTE replies + PDFs from hr-mailbox@ (Watch emails, every 15 min 6am-3pm PH, Mon-Fri) -> runs 5",
+  "flow": [
+    {
+      "id": 30,
+      "module": "google-email:triggerWatchNewEmails",
+      "version": 4,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Watch hr-mailbox@ for NTE / DSL replies (every 15 min, 6am-3pm PH)"
+        }
+      }
+    },
+    {
+      "id": 1,
+      "module": "google-email:makeAnApiCall",
+      "version": 4,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "List replies in NTE threads (subject has a Case ID) in hr-mailbox@"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "module": "google-sheets:makeAPICall",
+      "version": 2,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Read Drafts (incl. captured reply ids)"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "module": "code:ExecuteCode",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Pick next uncaptured reply"
+        }
+      }
+    },
+    {
+      "id": 4,
+      "module": "google-email:makeAnApiCall",
+      "version": 4,
+      "parameters": {},
+      "mapper": {},
+      "filter": {
+        "name": "a reply to capture",
+        "conditions": [
+          [
+            {
+              "a": "{{3.result.has}}",
+              "b": "yes",
+              "o": "text:equal"
+            }
+          ]
+        ]
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Get the reply"
+        }
+      }
+    },
+    {
+      "id": 17,
+      "module": "google-sheets:makeAPICall",
+      "version": 2,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Read Settings tab (Test mode switch)"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "module": "code:ExecuteCode",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Parse reply (+ find PDF attachments), match case, decide Doer vs DSL by sender"
+        }
+      }
+    },
+    {
+      "id": 7,
+      "module": "builtin:BasicRouter",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "PDF attached?"
+        }
+      },
+      "routes": [
+        {
+          "flow": [
+            {
+              "id": 6,
+              "module": "google-sheets:makeAPICall",
+              "version": 2,
+              "parameters": {},
+              "mapper": {},
+              "filter": {
+                "name": "something to write, no PDF to read",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{5.result.count}}",
+                      "b": "0",
+                      "o": "number:greater"
+                    },
+                    {
+                      "a": "{{5.result.nPdf}}",
+                      "b": "0",
+                      "o": "number:equal"
+                    }
+                  ],
+                  [
+                    {
+                      "a": "{{5.result.count}}",
+                      "b": "0",
+                      "o": "number:greater"
+                    },
+                    {
+                      "a": "{{5.result.ok}}",
+                      "b": "no",
+                      "o": "text:equal"
+                    }
+                  ]
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Write reply to Drafts row (no PDF attached)"
+                }
+              }
+            },
+            {
+              "id": 21,
+              "module": "scenario-service:CallSubscenario",
+              "version": 2,
+              "parameters": {},
+              "mapper": {},
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Run 5 now: DSL questions / recommendation for this reply"
+                }
+              },
+              "onerror": [
+                {
+                  "id": 121,
+                  "module": "builtin:Ignore",
+                  "version": 1,
+                  "parameters": {},
+                  "mapper": {},
+                  "metadata": {
+                    "designer": {
+                      "x": 0,
+                      "y": 0
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 16,
+              "module": "google-sheets:makeAPICall",
+              "version": 2,
+              "parameters": {},
+              "mapper": {},
+              "filter": {
+                "name": "reply with PDF attachment(s)",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{5.result.ok}}",
+                      "b": "yes",
+                      "o": "text:equal"
+                    },
+                    {
+                      "a": "{{5.result.nPdf}}",
+                      "b": "0",
+                      "o": "number:greater"
+                    }
+                  ]
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Write reply first (records the message id even if the PDF can't be read)"
+                }
+              }
+            },
+            {
+              "id": 8,
+              "module": "google-email:makeAnApiCall",
+              "version": 4,
+              "parameters": {},
+              "mapper": {},
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Get PDF attachment 1"
+                }
+              }
+            },
+            {
+              "id": 9,
+              "module": "anthropic-claude:createAMessage",
+              "version": 1,
+              "parameters": {},
+              "mapper": {},
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Claude: read PDF 1 (explanation / signed NTE / DSL feedback)"
+                }
+              },
+              "onerror": [
+                {
+                  "id": 1009,
+                  "module": "builtin:Ignore",
+                  "version": 1,
+                  "parameters": {},
+                  "mapper": {},
+                  "metadata": {
+                    "designer": {
+                      "x": 0,
+                      "y": 0
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": 10,
+              "module": "code:ExecuteCode",
+              "version": 1,
+              "parameters": {},
+              "mapper": {},
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Merge PDF 1 text into the reply"
+                }
+              }
+            },
+            {
+              "id": 11,
+              "module": "google-sheets:makeAPICall",
+              "version": 2,
+              "parameters": {},
+              "mapper": {},
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Write reply + PDF 1 text"
+                }
+              }
+            },
+            {
+              "id": 20,
+              "module": "builtin:BasicRouter",
+              "version": 1,
+              "parameters": {},
+              "mapper": {},
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Second PDF?"
+                }
+              },
+              "routes": [
+                {
+                  "flow": [
+                    {
+                      "id": 12,
+                      "module": "google-email:makeAnApiCall",
+                      "version": 4,
+                      "parameters": {},
+                      "mapper": {},
+                      "filter": {
+                        "name": "second PDF",
+                        "conditions": [
+                          [
+                            {
+                              "a": "{{5.result.nPdf}}",
+                              "b": "2",
+                              "o": "number:greaterorequal"
+                            }
+                          ]
+                        ]
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Get PDF attachment 2"
+                        }
+                      }
+                    },
+                    {
+                      "id": 13,
+                      "module": "anthropic-claude:createAMessage",
+                      "version": 1,
+                      "parameters": {},
+                      "mapper": {},
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Claude: read PDF 2"
+                        }
+                      },
+                      "onerror": [
+                        {
+                          "id": 1013,
+                          "module": "builtin:Ignore",
+                          "version": 1,
+                          "parameters": {},
+                          "mapper": {},
+                          "metadata": {
+                            "designer": {
+                              "x": 0,
+                              "y": 0
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": 14,
+                      "module": "code:ExecuteCode",
+                      "version": 1,
+                      "parameters": {},
+                      "mapper": {},
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Merge PDF 1 + 2 text into the reply"
+                        }
+                      }
+                    },
+                    {
+                      "id": 15,
+                      "module": "google-sheets:makeAPICall",
+                      "version": 2,
+                      "parameters": {},
+                      "mapper": {},
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Write reply + PDF 1 + 2 text"
+                        }
+                      }
+                    },
+                    {
+                      "id": 22,
+                      "module": "scenario-service:CallSubscenario",
+                      "version": 2,
+                      "parameters": {},
+                      "mapper": {},
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Run 5 now: DSL questions / recommendation for this reply"
+                        }
+                      },
+                      "onerror": [
+                        {
+                          "id": 122,
+                          "module": "builtin:Ignore",
+                          "version": 1,
+                          "parameters": {},
+                          "mapper": {},
+                          "metadata": {
+                            "designer": {
+                              "x": 0,
+                              "y": 0
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "flow": [
+                    {
+                      "id": 23,
+                      "module": "scenario-service:CallSubscenario",
+                      "version": 2,
+                      "parameters": {},
+                      "mapper": {},
+                      "filter": {
+                        "name": "only one PDF",
+                        "conditions": [
+                          [
+                            {
+                              "a": "{{5.result.nPdf}}",
+                              "b": "2",
+                              "o": "number:less"
+                            }
+                          ]
+                        ]
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Run 5 now: DSL questions / recommendation for this reply"
+                        }
+                      },
+                      "onerror": [
+                        {
+                          "id": 123,
+                          "module": "builtin:Ignore",
+                          "version": 1,
+                          "parameters": {},
+                          "mapper": {},
+                          "metadata": {
+                            "designer": {
+                              "x": 0,
+                              "y": 0
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "instant": false,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "sequential": false,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": false
+    },
+    "designer": {
+      "orphans": []
+    },
+    "zone": "<zone>.make.com"
+  },
+  "_portfolio": {
+    "export": "structure-only",
+    "schedule": {
+      "type": "indefinitely",
+      "interval": 900,
+      "restrict": [
+        {
+          "days": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "time": [
+            "09:00",
+            "18:00"
+          ]
+        }
+      ]
+    },
+    "interface": null,
+    "note": "Sanitized export: connection IDs, webhook IDs, file IDs, emails, names and secrets replaced with placeholders. Re-create connections after import. Module settings omitted; flow, routing, filters and module labels kept."
+  }
+}

@@ -1,0 +1,286 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Visby CF Font Family */
+@font-face {
+  font-family: 'Visby CF';
+  src: url('/fonts/VisbyCF-DemiBold.otf') format('opentype'),
+       url('/fonts/VisbyCF-DemiBold.woff2') format('woff2'),
+       url('/fonts/VisbyCF-DemiBold.woff') format('woff');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Visby CF';
+  src: url('/fonts/VisbyCF-Bold.otf') format('opentype'),
+       url('/fonts/VisbyCF-Bold.woff2') format('woff2'),
+       url('/fonts/VisbyCF-Bold.woff') format('woff');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Visby CF';
+  src: url('/fonts/VisbyCF-Medium.otf') format('opentype'),
+       url('/fonts/VisbyCF-Medium.woff2') format('woff2'),
+       url('/fonts/VisbyCF-Medium.woff') format('woff');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Visby CF';
+  src: url('/fonts/VisbyCF-Regular.otf') format('opentype'),
+       url('/fonts/VisbyCF-Regular.woff2') format('woff2'),
+       url('/fonts/VisbyCF-Regular.woff') format('woff');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@layer base {
+  :root {
+    /* Example Co Brand Colors
+     * Electric Marine (Primary): #5521FF - hsl(255 100% 56%)
+     * Neon Lime (Accent): #B3FF3B - hsl(84 100% 61%)
+     * White: #FFFFFF
+     * Black: #000000
+     * Light Grey: #F5F5F5
+     * Off-White: #F2F8F8
+     */
+    
+    /* Core Colors */
+    --background: 0 0% 100%;
+    --foreground: 0 0% 0%;
+    
+    /* Card surfaces */
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 0%;
+    
+    /* Popover */
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 0%;
+    
+    /* Primary - Electric Marine */
+    --primary: 255 100% 56%;
+    --primary-foreground: 0 0% 100%;
+    
+    /* Secondary - Light Grey Background */
+    --secondary: 170 23% 97%;
+    --secondary-foreground: 255 100% 56%;
+    
+    /* Muted surfaces - Off-White */
+    --muted: 0 0% 92%;
+    --muted-foreground: 0 0% 45%;
+    
+    /* Accent - Neon Lime */
+    --accent: 84 100% 61%;
+    --accent-foreground: 0 0% 0%;
+    
+    /* Destructive */
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    
+    /* Borders & Inputs */
+    --border: 0 0% 90%;
+    --input: 0 0% 90%;
+    --ring: 255 100% 56%;
+    
+    --radius: 0.75rem;
+    
+    /* Sidebar - White with Electric Marine accents */
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 0 0% 20%;
+    --sidebar-primary: 255 100% 56%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 255 100% 98%;
+    --sidebar-accent-foreground: 255 100% 56%;
+    --sidebar-border: 0 0% 92%;
+    --sidebar-ring: 255 100% 56%;
+    --sidebar-muted: 0 0% 50%;
+    
+    /* Kanban Columns */
+    --kanban-todo: 0 0% 96%;
+    --kanban-progress: 45 100% 97%;
+    --kanban-done: 84 60% 95%;
+    
+    /* Status Colors */
+    --status-pending: 45 93% 47%;
+    --status-active: 255 100% 56%;
+    --status-complete: 84 100% 61%;
+    
+    /* Gradients */
+    --gradient-sidebar: linear-gradient(180deg, hsl(255 100% 58%) 0%, hsl(255 100% 50%) 100%);
+    --gradient-accent: linear-gradient(135deg, hsl(84 100% 61%) 0%, hsl(84 80% 50%) 100%);
+    --gradient-card: linear-gradient(145deg, hsl(0 0% 100%) 0%, hsl(0 0% 98%) 100%);
+    
+    /* Shadows */
+    --shadow-sm: 0 1px 2px 0 hsl(255 100% 56% / 0.05);
+    --shadow-md: 0 4px 6px -1px hsl(255 100% 56% / 0.1), 0 2px 4px -2px hsl(255 100% 56% / 0.1);
+    --shadow-lg: 0 10px 15px -3px hsl(255 100% 56% / 0.1), 0 4px 6px -4px hsl(255 100% 56% / 0.1);
+    --shadow-glow: 0 0 20px hsl(84 100% 61% / 0.4);
+  }
+
+  .dark {
+    --background: 255 50% 8%;
+    --foreground: 0 0% 98%;
+    
+    --card: 255 40% 12%;
+    --card-foreground: 0 0% 98%;
+    
+    --popover: 255 40% 12%;
+    --popover-foreground: 0 0% 98%;
+    
+    --primary: 255 100% 56%;
+    --primary-foreground: 0 0% 100%;
+    
+    --secondary: 255 40% 18%;
+    --secondary-foreground: 0 0% 98%;
+    
+    --muted: 255 30% 16%;
+    --muted-foreground: 255 15% 65%;
+    
+    --accent: 84 100% 61%;
+    --accent-foreground: 0 0% 0%;
+    
+    --destructive: 0 62% 50%;
+    --destructive-foreground: 0 0% 98%;
+    
+    --border: 255 30% 22%;
+    --input: 255 30% 22%;
+    --ring: 84 100% 61%;
+    
+    --sidebar-background: 255 50% 10%;
+    --sidebar-foreground: 0 0% 95%;
+    --sidebar-primary: 84 100% 61%;
+    --sidebar-primary-foreground: 0 0% 0%;
+    --sidebar-accent: 255 40% 18%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 255 30% 25%;
+    --sidebar-ring: 84 100% 61%;
+    --sidebar-muted: 255 20% 50%;
+    
+    --kanban-todo: 255 30% 14%;
+    --kanban-progress: 45 40% 14%;
+    --kanban-done: 84 30% 14%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: 'Visby CF', system-ui, -apple-system, sans-serif;
+    font-weight: 600;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Visby CF', system-ui, -apple-system, sans-serif;
+    font-weight: 600;
+    @apply tracking-tight;
+  }
+}
+
+@layer components {
+  .sidebar-gradient {
+    background: hsl(var(--sidebar-background));
+    border-right: 1px solid hsl(var(--sidebar-border));
+  }
+  
+  .sidebar-item-active {
+    background: linear-gradient(135deg, hsl(255 100% 56%) 0%, hsl(255 80% 65%) 100%);
+    color: white;
+    box-shadow: 0 4px 12px hsl(255 100% 56% / 0.3);
+  }
+  
+  .accent-gradient {
+    background: var(--gradient-accent);
+  }
+  
+  .card-gradient {
+    background: var(--gradient-card);
+  }
+  
+  .shadow-glow {
+    box-shadow: var(--shadow-glow);
+  }
+  
+  .step-circle-active {
+    background: hsl(84 100% 61%);
+  }
+  
+  .step-circle-default {
+    background: hsl(0 0% 95%);
+  }
+  
+  .step-circle-purple {
+    background: hsl(255 60% 92%);
+  }
+  
+  .kanban-column-todo {
+    background-color: hsl(var(--kanban-todo));
+  }
+  
+  .kanban-column-progress {
+    background-color: hsl(var(--kanban-progress));
+  }
+  
+  .kanban-column-done {
+    background-color: hsl(var(--kanban-done));
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  
+  .animate-fade-in {
+    animation: fadeIn 0.3s ease-out;
+  }
+  
+  .animate-slide-up {
+    animation: slideUp 0.4s ease-out;
+  }
+  
+  .animate-scale-in {
+    animation: scaleIn 0.2s ease-out;
+  }
+  
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  
+  @keyframes slideUp {
+    from { 
+      opacity: 0; 
+      transform: translateY(10px); 
+    }
+    to { 
+      opacity: 1; 
+      transform: translateY(0); 
+    }
+  }
+  
+  @keyframes scaleIn {
+    from { 
+      opacity: 0; 
+      transform: scale(0.95); 
+    }
+    to { 
+      opacity: 1; 
+      transform: scale(1); 
+    }
+  }
+}

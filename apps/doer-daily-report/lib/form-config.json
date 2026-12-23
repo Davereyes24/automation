@@ -1,0 +1,461 @@
+{
+  "title": "Doer Daily Report",
+  "welcome": "Time for your daily report.",
+  "allowedDomains": [
+    "example.org",
+    "example.com",
+    "example.net"
+  ],
+  "wrongEmail": {
+    "title": "Please use your work email",
+    "text": "This form only accepts @example.org, @example.com or @example.net email addresses. Please enter your work email."
+  },
+  "thanks": "Thanks, your report is in!",
+  "q": {
+    "email": {
+      "title": "What's your work email?",
+      "description": "The email your DSL has for you."
+    },
+    "founder": {
+      "title": "Which Founder's business is this report for?",
+      "description": "(e.g. Bloom Dental)"
+    },
+    "blueprintPhase": {
+      "title": "Select current Blueprint Phase",
+      "description": ""
+    },
+    "shiftDate": {
+      "title": "Which date did your shift start?",
+      "description": "Night shift? Pick the day it started."
+    },
+    "workTypes": {
+      "title": "What type of work did you do this shift?",
+      "description": ""
+    },
+    "struggles": {
+      "title": "What did you struggle with or get stuck on this shift?",
+      "description": "Waiting on your Founder, missing access, not knowing how to do something. Write 'Nothing' if all good."
+    },
+    "plan": {
+      "title": "What's your plan for your next shift?",
+      "description": "2 to 4 main things. On Fridays: What's your main focus for next week?"
+    },
+    "dayRating": {
+      "title": "How was your day?",
+      "description": ""
+    },
+    "dayHard": {
+      "title": "What's the main reason for your rating?",
+      "description": "Good or bad. DSLs and Doer Success admins can read your answer."
+    }
+  },
+  "blueprintPhases": [
+    {
+      "id": "attract",
+      "label": "Attract traffic"
+    },
+    {
+      "id": "capture",
+      "label": "Capture Leads"
+    },
+    {
+      "id": "nurture",
+      "label": "Nurture Relationships"
+    },
+    {
+      "id": "convert",
+      "label": "Convert to Cash"
+    },
+    {
+      "id": "deliver",
+      "label": "Deliver and delight"
+    },
+    {
+      "id": "upsell",
+      "label": "Upsell and cross sell"
+    },
+    {
+      "id": "referrals",
+      "label": "Referrals and testimonials"
+    }
+  ],
+  "ratingLabels": {
+    "left": "Really hard",
+    "center": "Okay",
+    "right": "Great"
+  },
+  "minutesQuestion": "How many minutes did it take?",
+  "workTypes": [
+    {
+      "id": "c1",
+      "label": "Social Media",
+      "tasks": [
+        {
+          "group": "g1",
+          "title": "SOCIAL MEDIA: Create/Schedule Social Media Content Posts",
+          "question": "How many posts did you create or schedule?",
+          "required": false,
+          "id": "c12",
+          "label": "Create/Schedule Social Media Content Posts"
+        },
+        {
+          "group": "g2",
+          "title": "SOCIAL MEDIA: Create Community Group Posts",
+          "question": "How many group posts did you make?",
+          "required": false,
+          "id": "c13",
+          "label": "Create Community Group Posts"
+        },
+        {
+          "group": "g3",
+          "title": "SOCIAL MEDIA: Create Brand Style Guide",
+          "question": "What did you do for the Brand Style Guide?",
+          "required": false,
+          "id": "c14",
+          "label": "Create Brand Style Guide"
+        },
+        {
+          "group": "g4",
+          "title": "SOCIAL MEDIA: Facebook Group Lead Generation",
+          "question": "Describe your lead generation activities.",
+          "required": false,
+          "id": "c15",
+          "label": "Facebook Group Lead Generation"
+        },
+        {
+          "group": "g5",
+          "title": "SOCIAL MEDIA: Social Media Profile Setup",
+          "question": "Which profiles did you set up or update?",
+          "required": false,
+          "id": "c16",
+          "label": "Social Media Profile Setup"
+        },
+        {
+          "group": "g6",
+          "title": "SOCIAL MEDIA: Social Media Moderation/Manage Comments",
+          "question": "How many moderation or comment-management actions?",
+          "required": false,
+          "id": "c17",
+          "label": "Social Media Moderation/Manage Comments"
+        },
+        {
+          "group": "g7",
+          "title": "SOCIAL MEDIA: Blog Copy and Posting",
+          "question": "Number of blog posts drafted or published?",
+          "required": false,
+          "id": "c18",
+          "label": "Blog Copy and Posting"
+        },
+        {
+          "group": "g8",
+          "title": "SOCIAL MEDIA: Edit Videos",
+          "question": "Videos edited this shift?",
+          "required": false,
+          "id": "c19",
+          "label": "Edit Videos"
+        }
+      ]
+    },
+    {
+      "id": "c2",
+      "label": "Website",
+      "tasks": [
+        {
+          "group": "g9",
+          "title": "WEBSITE: Website Update/Conversion",
+          "question": "Describe updates or conversion tasks completed.",
+          "required": false,
+          "id": "c20",
+          "label": "Website Update/Conversion"
+        },
+        {
+          "group": "g10",
+          "title": "WEBSITE: Website Build",
+          "question": "What parts of the website did you work on building?",
+          "required": false,
+          "id": "c21",
+          "label": "Website Build"
+        }
+      ]
+    },
+    {
+      "id": "c3",
+      "label": "Funnel",
+      "tasks": [
+        {
+          "group": "g11",
+          "title": "FUNNEL: High Ticket",
+          "question": "What high-ticket funnel did you work on? (e.g. appointment, application, webinar)",
+          "required": false,
+          "id": "c22",
+          "label": "High Ticket"
+        },
+        {
+          "group": "g12",
+          "title": "FUNNEL: Low Ticket",
+          "question": "Describe your work on low-ticket funnels.",
+          "required": false,
+          "id": "c23",
+          "label": "Low Ticket"
+        }
+      ]
+    },
+    {
+      "id": "c4",
+      "label": "Lead Magnet",
+      "tasks": [
+        {
+          "group": "g13",
+          "title": "LEAD MAGNET: Lead Magnet to Consult",
+          "question": "How many did you create for consulting?",
+          "required": false,
+          "id": "c24",
+          "label": "Lead Magnet to Consult"
+        },
+        {
+          "group": "g14",
+          "title": "LEAD MAGNET: Lead Magnet Promotion (Social Media)",
+          "question": "What did you do to promote lead magnets, and how many?",
+          "required": false,
+          "id": "c25",
+          "label": "Lead Magnet Promotion (Social Media)"
+        }
+      ]
+    },
+    {
+      "id": "c5",
+      "label": "Email Nurture",
+      "tasks": [
+        {
+          "group": "g15",
+          "title": "EMAIL NURTURE: Daily Email Nurture",
+          "question": "How many daily nurture emails did you send?",
+          "required": false,
+          "id": "c26",
+          "label": "Daily Email Nurture"
+        },
+        {
+          "group": "g16",
+          "title": "EMAIL NURTURE: 4 day Cash Machine",
+          "question": "How many cash machine emails sent?",
+          "required": false,
+          "id": "c27",
+          "label": "4 day Cash Machine"
+        },
+        {
+          "group": "g17",
+          "title": "EMAIL NURTURE: Post Consult/Appointment",
+          "question": "How many post-consult emails did you create or send?",
+          "required": false,
+          "id": "c28",
+          "label": "Post Consult/Appointment"
+        },
+        {
+          "group": "g18",
+          "title": "EMAIL NURTURE: Welcome Email",
+          "question": "Welcome emails crafted/sent?",
+          "required": false,
+          "id": "c29",
+          "label": "Welcome Email"
+        },
+        {
+          "group": "g19",
+          "title": "EMAIL NURTURE: Cart Abandonement",
+          "question": "Cart abandonment emails sent?",
+          "required": false,
+          "id": "c30",
+          "label": "Cart Abandonement"
+        },
+        {
+          "group": "g20",
+          "title": "EMAIL NURTURE: Seasonal Email Promotion",
+          "question": "Seasonal promo emails sent?",
+          "required": false,
+          "id": "c31",
+          "label": "Seasonal Email Promotion"
+        }
+      ]
+    },
+    {
+      "id": "c6",
+      "label": "Research",
+      "tasks": [
+        {
+          "group": "g21",
+          "title": "RESEARCH: Marketing Research",
+          "question": "Describe your marketing research activity.",
+          "required": false,
+          "id": "c32",
+          "label": "Marketing Research"
+        },
+        {
+          "group": "g22",
+          "title": "RESEARCH: Social Media/Website Analytics",
+          "question": "Analytics tasks completed?",
+          "required": false,
+          "id": "c33",
+          "label": "Social Media/Website Analytics"
+        }
+      ]
+    },
+    {
+      "id": "c7",
+      "label": "Ads",
+      "tasks": [
+        {
+          "group": "g23",
+          "title": "ADS: Meta Ads",
+          "question": "Meta Ads outputs completed?",
+          "required": false,
+          "id": "c34",
+          "label": "Meta Ads"
+        },
+        {
+          "group": "g24",
+          "title": "ADS: Google Ads",
+          "question": "Google Ads outputs completed?",
+          "required": false,
+          "id": "c35",
+          "label": "Google Ads"
+        }
+      ]
+    },
+    {
+      "id": "c8",
+      "label": "SEO",
+      "tasks": [
+        {
+          "group": "g25",
+          "title": "SEO: Off Page",
+          "question": "Off page SEO activities completed?",
+          "required": false,
+          "id": "c36",
+          "label": "Off Page"
+        },
+        {
+          "group": "g26",
+          "title": "SEO: On Page",
+          "question": "On page SEO activities completed?",
+          "required": false,
+          "id": "c37",
+          "label": "On Page"
+        }
+      ]
+    },
+    {
+      "id": "c9",
+      "label": "Outreach",
+      "tasks": [
+        {
+          "group": "g27",
+          "title": "OUTREACH: Lead Outreach Email/SMS Campaign",
+          "question": "How many email/SMS campaigns did you send?",
+          "required": false,
+          "id": "c38",
+          "label": "Lead Outreach Email/SMS Campaign"
+        },
+        {
+          "group": "g28",
+          "title": "OUTREACH: LinkedIn Outreach",
+          "question": "LinkedIn outreach activities completed?",
+          "required": false,
+          "id": "c39",
+          "label": "LinkedIn Outreach"
+        }
+      ]
+    },
+    {
+      "id": "c10",
+      "label": "Admin/Projects",
+      "tasks": [
+        {
+          "group": "g29",
+          "title": "ADMIN/PROJECTS: Tool/Account Setup",
+          "question": "Which tools/accounts set up?",
+          "required": false,
+          "id": "c40",
+          "label": "Tool/Account Setup"
+        },
+        {
+          "group": "g30",
+          "title": "ADMIN/PROJECTS: Email",
+          "question": "Describe the email tasks completed.",
+          "required": false,
+          "id": "c41",
+          "label": "Email"
+        },
+        {
+          "group": "g31",
+          "title": "ADMIN/PROJECTS: Automation",
+          "question": "Automation tasks set up or maintained?",
+          "required": false,
+          "id": "c42",
+          "label": "Automation"
+        },
+        {
+          "group": "g32",
+          "title": "ADMIN/PROJECTS: Create SOPs",
+          "question": "Which SOPs did you create or update?",
+          "required": false,
+          "id": "c43",
+          "label": "Create SOPs"
+        },
+        {
+          "group": "g33",
+          "title": "ADMIN/PROJECTS: Reports/Analytics",
+          "question": "Reports or analytics prepared?",
+          "required": false,
+          "id": "c44",
+          "label": "Reports/Analytics"
+        },
+        {
+          "group": "g34",
+          "title": "ADMIN/PROJECTS: Property Management/Inventory",
+          "question": "Describe property or inventory tasks.",
+          "required": false,
+          "id": "c45",
+          "label": "Property Management/Inventory"
+        },
+        {
+          "group": "g35",
+          "title": "ADMIN/PROJECTS: Order fulfillment",
+          "question": "Orders fulfilled?",
+          "required": false,
+          "id": "c46",
+          "label": "Order fulfillment"
+        },
+        {
+          "group": "g36",
+          "title": "ADMIN/PROJECTS: Design materials (slidepack/flyers/worksheets)",
+          "question": "What design materials created or modified?",
+          "required": false,
+          "id": "c47",
+          "label": "Design materials (slidepack/flyers/worksheets)"
+        },
+        {
+          "group": "g37",
+          "title": "ADMIN/PROJECTS: Online Course Maintenance",
+          "question": "Describe online course maintenance tasks.",
+          "required": false,
+          "id": "c48",
+          "label": "Online Course Maintenance"
+        }
+      ]
+    },
+    {
+      "id": "c11",
+      "label": "Other",
+      "tasks": [
+        {
+          "group": "g38",
+          "title": "OTHER",
+          "question": "What was the task, and what did you create?",
+          "required": true,
+          "id": "other",
+          "label": "Other"
+        }
+      ],
+      "noTaskQuestion": true
+    }
+  ]
+}

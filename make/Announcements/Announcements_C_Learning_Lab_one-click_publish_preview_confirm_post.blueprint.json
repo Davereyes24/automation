@@ -1,0 +1,310 @@
+{
+  "name": "Announcements C – Learning Lab one-click publish (preview → confirm → post)",
+  "flow": [
+    {
+      "id": 1,
+      "module": "gateway:CustomWebHook",
+      "version": 1,
+      "parameters": {
+        "hook": null,
+        "maxResults": 1
+      },
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 2,
+      "module": "google-sheets:filterRows",
+      "version": 2,
+      "parameters": {
+        "__IMTCONN__": null
+      },
+      "mapper": {
+        "from": "share",
+        "limit": 1,
+        "filter": [
+          [
+            {
+              "a": "A",
+              "b": "{{1.rid}}",
+              "o": "text:equal"
+            },
+            {
+              "a": "O",
+              "b": "Approved",
+              "o": "text:equal"
+            }
+          ]
+        ],
+        "sheetId": "Queue",
+        "spreadsheetId": "<GOOGLE_FILE_ID>",
+        "tableFirstRow": "A1:Z1",
+        "includesHeaders": true,
+        "valueRenderOption": "FORMATTED_VALUE",
+        "dateTimeRenderOption": "SERIAL_NUMBER"
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 3,
+      "module": "util:SetVariables",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "scope": "roundtrip",
+        "variables": [
+          {
+            "name": "html",
+            "value": "<p><strong>{{replace(replace(2.`2`; \"&\"; \"&amp;\"); \"<\"; \"&lt;\")}}</strong></p><p>{{replace(replace(replace(replace(replace(replace(2.`4`; \"&\"; \"&amp;\"); \"<\"; \"&lt;\"); \"/(\\r?\\n[ \\t]*){3,}/g\"; newline + newline); \"/\\[([^\\]]+)\\]\\s*\\(?(https?:\\/\\/[^\\s)]+)\\)?/g\"; \"<a href='$2'>$1</a>\"); \"/(?<![\\x27>])(https?:\\/\\/[^\\s<\\x27]+)/g\"; \"<a href='$1'>$1</a>\"); \"/\\r?\\n/g\"; \"<br>\")}}</p>{{if(contains(2.`5`; \"drive.google.com/file/d/\"); replace(replace(2.`5`; \"/https:\\/\\/drive\\.google\\.com\\/file\\/d\\/([^\\/?\\s]+)\\/view/g\"; \"<p><img src='https://drive.google.com/thumbnail?id=$1&sz=w1200' alt='Poster' style='max-width:100%'></p>\"); \"/\\r?\\n/g\"; emptystring); if(2.`5`; \"<p>🖼 <a href='\" + 2.`5` + \"'>View poster</a></p>\"; emptystring))}}"
+          }
+        ]
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 4,
+      "module": "builtin:BasicRouter",
+      "version": 1,
+      "parameters": {},
+      "mapper": null,
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      "routes": [
+        {
+          "flow": [
+            {
+              "id": 5,
+              "module": "mcp-client:CallTool",
+              "version": 1,
+              "parameters": {
+                "account": null
+              },
+              "mapper": {
+                "toolName": "create_community_post",
+                "arguments": {
+                  "pin": false,
+                  "mode": "preview",
+                  "text": "{{3.html}}",
+                  "space_id": "6992a47aef3d328bb00499af",
+                  "idempotency_key": "{{1.rid}}"
+                }
+              },
+              "filter": {
+                "name": "Awaiting confirmation",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{2.`18`}}",
+                      "b": "Awaiting",
+                      "o": "text:contain:ci"
+                    }
+                  ]
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0
+                }
+              }
+            },
+            {
+              "id": 6,
+              "module": "util:FunctionSleep",
+              "version": 1,
+              "parameters": {},
+              "mapper": {
+                "duration": 12
+              },
+              "filter": {
+                "name": "Has approval token",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{5.parsedResult.approval_token}}",
+                      "o": "exist"
+                    }
+                  ]
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0
+                }
+              }
+            },
+            {
+              "id": 7,
+              "module": "mcp-client:CallTool",
+              "version": 1,
+              "parameters": {
+                "account": null
+              },
+              "mapper": {
+                "toolName": "create_community_post",
+                "arguments": {
+                  "pin": false,
+                  "mode": "execute",
+                  "text": "{{3.html}}",
+                  "space_id": "6992a47aef3d328bb00499af",
+                  "approval_token": "{{5.parsedResult.approval_token}}",
+                  "idempotency_key": "{{1.rid}}"
+                }
+              },
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0
+                }
+              }
+            },
+            {
+              "id": 8,
+              "module": "google-sheets:updateRow",
+              "version": 2,
+              "parameters": {
+                "__IMTCONN__": null
+              },
+              "mapper": {
+                "mode": "map",
+                "values": {
+                  "18": "{{if(7.parsedResult.post_id; \"Posted \"; \"Failed \") + formatDate(now; \"YYYY-MM-DD HH:mm\"; \"Asia/Manila\")}}",
+                  "19": "{{7.parsedResult.post_id}}",
+                  "20": "{{if(7.parsedResult.post_id; emptystring; \"Learning Lab: \" + substring(7.result; 0; 400))}}"
+                },
+                "sheetId": "Queue",
+                "rowNumber": "{{2.__ROW_NUMBER__}}",
+                "spreadsheetId": "<GOOGLE_FILE_ID>",
+                "tableFirstRow": "A1:Z1",
+                "valueInputOption": "USER_ENTERED"
+              },
+              "filter": {
+                "name": "First result only",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{7.`__IMTINDEX__`}}",
+                      "b": "1",
+                      "o": "number:equal"
+                    }
+                  ]
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0
+                }
+              }
+            },
+            {
+              "id": 9,
+              "module": "gateway:WebhookRespond",
+              "version": 1,
+              "parameters": {},
+              "mapper": {
+                "body": "{{if(7.parsedResult.post_id; \"<html><body style='font-family:sans-serif;padding:40px'><h2>✅ Published to Learning Lab</h2><p><b>\" + 2.`2` + \"</b> is now live in the Announcements space. The Announcement Queue has been updated.</p></body></html>\"; \"<html><body style='font-family:sans-serif;padding:40px'><h2>⚠️ Not published</h2><p>Learning Lab did not accept the post. The reason was saved in the Last Error column of the Announcement Queue. Please let Dave know.</p></body></html>\")}}",
+                "status": 200,
+                "headers": [
+                  {
+                    "key": "Content-Type",
+                    "value": "text/html; charset=utf-8"
+                  }
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0
+                }
+              }
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 10,
+              "module": "gateway:WebhookRespond",
+              "version": 1,
+              "parameters": {},
+              "mapper": {
+                "body": "<html><body style='font-family:sans-serif;padding:40px'><h2>Nothing to publish</h2><p>This announcement has already been published, or it is no longer waiting for confirmation. Current status: {{ifempty(2.`18`; \"(none)\")}}</p></body></html>",
+                "status": 200,
+                "headers": [
+                  {
+                    "key": "Content-Type",
+                    "value": "text/html; charset=utf-8"
+                  }
+                ]
+              },
+              "filter": {
+                "name": "Not awaiting (already posted / not found)",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{2.`18`}}",
+                      "b": "Awaiting",
+                      "o": "text:notcontain:ci"
+                    }
+                  ]
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "instant": true,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "sequential": false,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": false
+    },
+    "designer": {
+      "orphans": []
+    },
+    "zone": "<zone>.make.com"
+  },
+  "_portfolio": {
+    "export": "full",
+    "schedule": {
+      "type": "immediately"
+    },
+    "interface": null,
+    "note": "Sanitized export: connection IDs, webhook IDs, file IDs, emails, names and secrets replaced with placeholders. Re-create connections after import."
+  }
+}

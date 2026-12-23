@@ -1,0 +1,13 @@
+{
+  "_note": "Monthly recommendations may only name playbooks and DU courses listed here, so the AI never invents one. Add a URL to a playbook and it is linked in the DSL view. Leave a list empty and the summary says so instead.",
+  "playbooks": {
+    "Attract traffic": [],
+    "Capture Leads": [],
+    "Nurture Relationships": [],
+    "Convert to Cash": [],
+    "Deliver and delight": [],
+    "Upsell and cross sell": [],
+    "Referrals and testimonials": []
+  },
+  "duCourses": []
+}

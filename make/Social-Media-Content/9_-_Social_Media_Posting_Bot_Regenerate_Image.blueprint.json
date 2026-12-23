@@ -1,0 +1,931 @@
+{
+  "name": "[9 - Social Media Posting Bot] Regenerate Image ",
+  "flow": [
+    {
+      "id": 1,
+      "module": "gateway:CustomWebHook",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 52,
+      "module": "google-sheets:getCell",
+      "version": 2,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Get creatives folder ID"
+        }
+      }
+    },
+    {
+      "id": 78,
+      "module": "google-sheets:getSheetContent",
+      "version": 2,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": 54,
+      "module": "openai-gpt-3:CreateCompletion",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "URL or logo"
+        }
+      }
+    },
+    {
+      "id": 55,
+      "module": "builtin:BasicRouter",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      "routes": [
+        {
+          "flow": [
+            {
+              "id": 56,
+              "module": "google-sheets:getCell",
+              "version": 2,
+              "parameters": {},
+              "mapper": {},
+              "filter": {
+                "name": "logo",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{54.result.type}}",
+                      "b": "logo",
+                      "o": "text:equal:ci"
+                    }
+                  ]
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Get image id"
+                }
+              }
+            },
+            {
+              "id": 57,
+              "module": "google-drive:getAFile",
+              "version": 4,
+              "parameters": {},
+              "mapper": {},
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Download logo"
+                }
+              }
+            },
+            {
+              "id": 80,
+              "module": "builtin:BasicRouter",
+              "version": 1,
+              "parameters": {},
+              "mapper": {},
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0
+                }
+              },
+              "routes": [
+                {
+                  "flow": [
+                    {
+                      "id": 58,
+                      "module": "openai-gpt-3:editImage",
+                      "version": 1,
+                      "parameters": {},
+                      "mapper": {},
+                      "filter": {
+                        "name": "general image",
+                        "conditions": [
+                          [
+                            {
+                              "a": "{{54.result.image_used}}",
+                              "b": "no",
+                              "o": "text:equal:ci"
+                            }
+                          ]
+                        ]
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Edit image"
+                        }
+                      },
+                      "onerror": [
+                        {
+                          "id": 59,
+                          "module": "builtin:Break",
+                          "version": 1,
+                          "parameters": {},
+                          "mapper": {},
+                          "metadata": {
+                            "designer": {
+                              "x": 0,
+                              "y": 0
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": 60,
+                      "module": "leonardo-ai:uploadInitImage",
+                      "version": 1,
+                      "parameters": {},
+                      "mapper": {},
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Upload image"
+                        }
+                      }
+                    },
+                    {
+                      "id": 61,
+                      "module": "leonardo-ai:upscaleAnImageUniversalUpscaler",
+                      "version": 1,
+                      "parameters": {},
+                      "mapper": {},
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Upscale image"
+                        }
+                      }
+                    },
+                    {
+                      "id": 74,
+                      "module": "google-drive:deleteAFile",
+                      "version": 4,
+                      "parameters": {},
+                      "mapper": {},
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Delete old folder"
+                        }
+                      },
+                      "onerror": [
+                        {
+                          "id": 75,
+                          "module": "builtin:Resume",
+                          "version": 1,
+                          "parameters": {},
+                          "mapper": {},
+                          "metadata": {
+                            "designer": {
+                              "x": 0,
+                              "y": 0
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": 62,
+                      "module": "google-drive:createAFolder",
+                      "version": 4,
+                      "parameters": {},
+                      "mapper": {},
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Create creative folder"
+                        }
+                      }
+                    },
+                    {
+                      "id": 63,
+                      "module": "google-docs:createADocumentFromTemplate",
+                      "version": 1,
+                      "parameters": {},
+                      "mapper": {},
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Create creative doc"
+                        }
+                      }
+                    },
+                    {
+                      "id": 64,
+                      "module": "google-sheets:updateRow",
+                      "version": 2,
+                      "parameters": {},
+                      "mapper": {},
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Add link"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "flow": [
+                    {
+                      "id": 81,
+                      "module": "google-sheets:getCell",
+                      "version": 2,
+                      "parameters": {},
+                      "mapper": {},
+                      "filter": {
+                        "name": "creator image",
+                        "conditions": [
+                          [
+                            {
+                              "a": "{{54.result.image_used}}",
+                              "b": "yes",
+                              "o": "text:equal:ci"
+                            }
+                          ]
+                        ]
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Get creator image folder id"
+                        }
+                      }
+                    },
+                    {
+                      "id": 82,
+                      "module": "google-drive:searchForFilesFolders",
+                      "version": 4,
+                      "parameters": {},
+                      "mapper": {},
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "get image ids"
+                        }
+                      }
+                    },
+                    {
+                      "id": 83,
+                      "module": "builtin:BasicAggregator",
+                      "version": 1,
+                      "parameters": {},
+                      "mapper": {},
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0
+                        }
+                      }
+                    },
+                    {
+                      "id": 84,
+                      "module": "util:SetVariables",
+                      "version": 1,
+                      "parameters": {},
+                      "mapper": {},
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Set id"
+                        }
+                      }
+                    },
+                    {
+                      "id": 85,
+                      "module": "google-drive:getAFile",
+                      "version": 4,
+                      "parameters": {},
+                      "mapper": {},
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Download creator image"
+                        }
+                      }
+                    },
+                    {
+                      "id": 86,
+                      "module": "openai-gpt-3:editImage",
+                      "version": 1,
+                      "parameters": {},
+                      "mapper": {},
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Edit image"
+                        }
+                      },
+                      "onerror": [
+                        {
+                          "id": 87,
+                          "module": "builtin:Break",
+                          "version": 1,
+                          "parameters": {},
+                          "mapper": {},
+                          "metadata": {
+                            "designer": {
+                              "x": 0,
+                              "y": 0
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": 88,
+                      "module": "leonardo-ai:uploadInitImage",
+                      "version": 1,
+                      "parameters": {},
+                      "mapper": {},
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Upload image"
+                        }
+                      }
+                    },
+                    {
+                      "id": 89,
+                      "module": "leonardo-ai:upscaleAnImageUniversalUpscaler",
+                      "version": 1,
+                      "parameters": {},
+                      "mapper": {},
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Upscale image"
+                        }
+                      }
+                    },
+                    {
+                      "id": 93,
+                      "module": "google-drive:deleteAFile",
+                      "version": 4,
+                      "parameters": {},
+                      "mapper": {},
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Delete old folder"
+                        }
+                      },
+                      "onerror": [
+                        {
+                          "id": 109,
+                          "module": "builtin:Resume",
+                          "version": 1,
+                          "parameters": {},
+                          "mapper": {},
+                          "metadata": {
+                            "designer": {
+                              "x": 0,
+                              "y": 0
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": 90,
+                      "module": "google-drive:createAFolder",
+                      "version": 4,
+                      "parameters": {},
+                      "mapper": {},
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Create creative folder"
+                        }
+                      }
+                    },
+                    {
+                      "id": 91,
+                      "module": "google-docs:createADocumentFromTemplate",
+                      "version": 1,
+                      "parameters": {},
+                      "mapper": {},
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Create creative doc"
+                        }
+                      }
+                    },
+                    {
+                      "id": 92,
+                      "module": "google-sheets:updateRow",
+                      "version": 2,
+                      "parameters": {},
+                      "mapper": {},
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Add link"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 65,
+              "module": "google-sheets:getCell",
+              "version": 2,
+              "parameters": {},
+              "mapper": {},
+              "filter": {
+                "name": "URL",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{54.result.type}}",
+                      "b": "URL",
+                      "o": "text:equal:ci"
+                    }
+                  ]
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Get image id"
+                }
+              }
+            },
+            {
+              "id": 66,
+              "module": "google-drive:getAFile",
+              "version": 4,
+              "parameters": {},
+              "mapper": {},
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Download URL"
+                }
+              }
+            },
+            {
+              "id": 94,
+              "module": "builtin:BasicRouter",
+              "version": 1,
+              "parameters": {},
+              "mapper": {},
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0
+                }
+              },
+              "routes": [
+                {
+                  "flow": [
+                    {
+                      "id": 95,
+                      "module": "google-sheets:getCell",
+                      "version": 2,
+                      "parameters": {},
+                      "mapper": {},
+                      "filter": {
+                        "name": "creator image",
+                        "conditions": [
+                          [
+                            {
+                              "a": "{{54.result.image_used}}",
+                              "b": "yes",
+                              "o": "text:equal:ci"
+                            }
+                          ]
+                        ]
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Get creator image folder id"
+                        }
+                      }
+                    },
+                    {
+                      "id": 96,
+                      "module": "google-drive:searchForFilesFolders",
+                      "version": 4,
+                      "parameters": {},
+                      "mapper": {},
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "get image ids"
+                        }
+                      }
+                    },
+                    {
+                      "id": 97,
+                      "module": "builtin:BasicAggregator",
+                      "version": 1,
+                      "parameters": {},
+                      "mapper": {},
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0
+                        }
+                      }
+                    },
+                    {
+                      "id": 98,
+                      "module": "util:SetVariables",
+                      "version": 1,
+                      "parameters": {},
+                      "mapper": {},
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Set id"
+                        }
+                      }
+                    },
+                    {
+                      "id": 99,
+                      "module": "google-drive:getAFile",
+                      "version": 4,
+                      "parameters": {},
+                      "mapper": {},
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Download creator image"
+                        }
+                      }
+                    },
+                    {
+                      "id": 100,
+                      "module": "openai-gpt-3:editImage",
+                      "version": 1,
+                      "parameters": {},
+                      "mapper": {},
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Edit image"
+                        }
+                      },
+                      "onerror": [
+                        {
+                          "id": 101,
+                          "module": "builtin:Break",
+                          "version": 1,
+                          "parameters": {},
+                          "mapper": {},
+                          "metadata": {
+                            "designer": {
+                              "x": 0,
+                              "y": 0
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": 102,
+                      "module": "leonardo-ai:uploadInitImage",
+                      "version": 1,
+                      "parameters": {},
+                      "mapper": {},
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Upload image"
+                        }
+                      }
+                    },
+                    {
+                      "id": 103,
+                      "module": "leonardo-ai:upscaleAnImageUniversalUpscaler",
+                      "version": 1,
+                      "parameters": {},
+                      "mapper": {},
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Upscale image"
+                        }
+                      }
+                    },
+                    {
+                      "id": 104,
+                      "module": "google-drive:deleteAFile",
+                      "version": 4,
+                      "parameters": {},
+                      "mapper": {},
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Delete old folder"
+                        }
+                      },
+                      "onerror": [
+                        {
+                          "id": 108,
+                          "module": "builtin:Resume",
+                          "version": 1,
+                          "parameters": {},
+                          "mapper": {},
+                          "metadata": {
+                            "designer": {
+                              "x": 0,
+                              "y": 0
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": 105,
+                      "module": "google-drive:createAFolder",
+                      "version": 4,
+                      "parameters": {},
+                      "mapper": {},
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Create creative folder"
+                        }
+                      }
+                    },
+                    {
+                      "id": 106,
+                      "module": "google-docs:createADocumentFromTemplate",
+                      "version": 1,
+                      "parameters": {},
+                      "mapper": {},
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Create creative doc"
+                        }
+                      }
+                    },
+                    {
+                      "id": 107,
+                      "module": "google-sheets:updateRow",
+                      "version": 2,
+                      "parameters": {},
+                      "mapper": {},
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Add link"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "flow": [
+                    {
+                      "id": 67,
+                      "module": "openai-gpt-3:editImage",
+                      "version": 1,
+                      "parameters": {},
+                      "mapper": {},
+                      "filter": {
+                        "name": "general image",
+                        "conditions": [
+                          [
+                            {
+                              "a": "{{54.result.image_used}}",
+                              "b": "no",
+                              "o": "text:equal:ci"
+                            }
+                          ]
+                        ]
+                      },
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Edit image"
+                        }
+                      },
+                      "onerror": [
+                        {
+                          "id": 68,
+                          "module": "builtin:Break",
+                          "version": 1,
+                          "parameters": {},
+                          "mapper": {},
+                          "metadata": {
+                            "designer": {
+                              "x": 0,
+                              "y": 0
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": 69,
+                      "module": "leonardo-ai:uploadInitImage",
+                      "version": 1,
+                      "parameters": {},
+                      "mapper": {},
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Upload image"
+                        }
+                      }
+                    },
+                    {
+                      "id": 70,
+                      "module": "leonardo-ai:upscaleAnImageUniversalUpscaler",
+                      "version": 1,
+                      "parameters": {},
+                      "mapper": {},
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Upscale image"
+                        }
+                      }
+                    },
+                    {
+                      "id": 76,
+                      "module": "google-drive:deleteAFile",
+                      "version": 4,
+                      "parameters": {},
+                      "mapper": {},
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Delete old folder"
+                        }
+                      },
+                      "onerror": [
+                        {
+                          "id": 77,
+                          "module": "builtin:Resume",
+                          "version": 1,
+                          "parameters": {},
+                          "mapper": {},
+                          "metadata": {
+                            "designer": {
+                              "x": 0,
+                              "y": 0
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": 71,
+                      "module": "google-drive:createAFolder",
+                      "version": 4,
+                      "parameters": {},
+                      "mapper": {},
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Create creative folder"
+                        }
+                      }
+                    },
+                    {
+                      "id": 72,
+                      "module": "google-docs:createADocumentFromTemplate",
+                      "version": 1,
+                      "parameters": {},
+                      "mapper": {},
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Create creative doc"
+                        }
+                      }
+                    },
+                    {
+                      "id": 73,
+                      "module": "google-sheets:updateRow",
+                      "version": 2,
+                      "parameters": {},
+                      "mapper": {},
+                      "metadata": {
+                        "designer": {
+                          "x": 0,
+                          "y": 0,
+                          "name": "Add link"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "instant": true,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "sequential": false,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": false
+    },
+    "designer": {
+      "orphans": []
+    },
+    "zone": "<zone>.make.com"
+  },
+  "_portfolio": {
+    "export": "structure-only",
+    "schedule": {
+      "type": "immediately"
+    },
+    "interface": null,
+    "note": "Sanitized export: connection IDs, webhook IDs, file IDs, emails, names and secrets replaced with placeholders. Re-create connections after import. Module settings omitted; flow, routing, filters and module labels kept."
+  }
+}

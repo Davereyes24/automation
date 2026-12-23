@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Doer Daily Report</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Typeform theme "Pearl white" (M5WM3KsV): Inter, #2A222B on #FAFAFA, small corners */
+  :root {
+    --bg: #FAFAFA; --ink: #2A222B; --btn: #2A222B; --btn-ink: #FAFAFA;
+    --ink-70: rgba(42,34,43,.7); --ink-50: rgba(42,34,43,.5); --ink-30: rgba(42,34,43,.3);
+    --ink-10: rgba(42,34,43,.1); --ink-06: rgba(42,34,43,.06);
+    --err: #AF0404; --err-bg: #F7E6E6; --radius: 4px;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: Inter, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased; overflow: hidden; }
+  button, input, textarea { font-family: inherit; color: inherit; }
+
+  .progress { position: fixed; top: 0; left: 0; right: 0; height: 4px; background: var(--ink-10); z-index: 5; }
+  .progress > i { display: block; height: 100%; width: 0; background: var(--ink); transition: width .4s ease; }
+  .brand { position: fixed; top: 18px; left: 24px; height: 26px; z-index: 4; opacity: .9; }
+
+  .stage { position: fixed; inset: 0; overflow-y: auto; display: flex; }
+  .screen { margin: auto; width: 100%; max-width: 720px; padding: 72px 32px 120px; }
+  .screen.anim-up { animation: inUp .45s cubic-bezier(.2,.7,.2,1); }
+  .screen.anim-down { animation: inDown .45s cubic-bezier(.2,.7,.2,1); }
+  @keyframes inUp { from { opacity: 0; transform: translateY(60px); } to { opacity: 1; transform: none; } }
+  @keyframes inDown { from { opacity: 0; transform: translateY(-60px); } to { opacity: 1; transform: none; } }
+
+  .center { text-align: center; }
+  .welcome h1, .end h1 { font-size: 28px; line-height: 1.3; font-weight: 500; margin: 0 0 28px; }
+  .welcome .logo { height: 46px; margin-bottom: 30px; }
+  .meta { color: var(--ink-70); font-size: 14px; margin-top: 14px; display: flex; gap: 6px; align-items: center; justify-content: center; }
+
+  .qhead { display: flex; gap: 10px; }
+  .qnum { flex: none; font-size: 15px; font-weight: 500; padding-top: 6px; color: var(--ink); white-space: nowrap; }
+  .qnum svg { vertical-align: -1px; margin-left: 3px; }
+  .qbody { flex: 1; min-width: 0; }
+  .qtitle { font-size: 24px; line-height: 1.35; font-weight: 400; margin: 0; }
+  .qtitle .req { margin-left: 2px; }
+  .qdesc { font-size: 18px; line-height: 1.4; color: var(--ink-70); margin: 8px 0 0; }
+  .hint { font-size: 14px; color: var(--ink-70); margin: 24px 0 8px; }
+  .answer { margin-top: 32px; }
+
+  .line { width: 100%; border: 0; border-bottom: 1px solid var(--ink-30); background: transparent; font-size: 28px;
+    line-height: 1.3; padding: 0 0 8px; outline: none; border-radius: 0; transition: border-color .15s; }
+  .line::placeholder { color: var(--ink-30); }
+  .line:focus { border-bottom: 2px solid var(--ink); padding-bottom: 7px; }
+  textarea.line { resize: none; min-height: 44px; overflow: hidden; font-size: 24px; }
+  input[type=number].line::-webkit-inner-spin-button { -webkit-appearance: none; }
+  input[type=number].line { -moz-appearance: textfield; }
+
+  .choice .sub { color: var(--ink-50); font-size: 15px; margin-left: 6px; }
+  .more { display: block; background: none; border: 0; padding: 4px 0; margin-top: 4px; font: inherit; font-size: 15px; color: var(--ink-70); text-decoration: underline; cursor: pointer; }
+
+  .choices { display: inline-flex; flex-direction: column; gap: 8px; min-width: min(100%, 360px); max-width: 100%; }
+  .choice { display: flex; align-items: center; gap: 12px; text-align: left; font-size: 18px; line-height: 1.35;
+    background: var(--ink-06); border: 1px solid var(--ink-30); border-radius: var(--radius); padding: 7px 10px 7px 8px;
+    cursor: pointer; transition: background .12s, border-color .12s; min-height: 44px; }
+  .choice:hover { background: var(--ink-10); }
+  .choice .key { flex: none; width: 24px; height: 24px; display: grid; place-items: center; font-size: 12px; font-weight: 600;
+    border: 1px solid var(--ink-50); border-radius: 2px; background: var(--bg); }
+  .choice .lbl { flex: 1; }
+  .choice .tick { flex: none; width: 18px; visibility: hidden; }
+  .choice.on { border: 2px solid var(--ink); padding: 6px 9px 6px 7px; background: var(--ink-10); }
+  .choice.on .key { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .choice.on .tick { visibility: visible; }
+  .choice.blink { animation: blink .25s 2; }
+  @keyframes blink { 50% { background: var(--ink-30); } }
+
+  .scale { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .scale button { height: 56px; font-size: 20px; border: 1px solid var(--ink-30); border-radius: var(--radius);
+    background: var(--ink-06); cursor: pointer; }
+  .scale button:hover { background: var(--ink-10); }
+  .scale button.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .scale-l { display: flex; justify-content: space-between; font-size: 14px; color: var(--ink-70); margin-top: 10px; }
+  .scale-l span { flex: 1; } .scale-l span:nth-child(2) { text-align: center; } .scale-l span:last-child { text-align: right; }
+
+  .group-q { margin-top: 36px; }
+  .group-q .sub { display: flex; gap: 8px; font-size: 18px; line-height: 1.4; margin-bottom: 18px; }
+  .group-q .sub b { font-weight: 500; flex: none; }
+  .group-q .line { font-size: 22px; }
+
+  .actions { display: flex; align-items: center; gap: 12px; margin-top: 32px; }
+  .ok { display: inline-flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 700; padding: 8px 16px; min-height: 44px;
+    border: 0; border-radius: var(--radius); background: var(--btn); color: var(--btn-ink); cursor: pointer;
+    box-shadow: 0 3px 12px rgba(0,0,0,.1); }
+  .ok:hover { opacity: .9; }
+  .ok[disabled] { opacity: .6; cursor: progress; }
+  .enter { font-size: 12px; color: var(--ink-70); }
+  .enter b { font-weight: 700; }
+
+  .error { display: none; margin-top: 16px; }
+  .error.show { display: inline-flex; align-items: center; gap: 8px; background: var(--err-bg); color: var(--err);
+    font-size: 14px; padding: 6px 10px; border-radius: var(--radius); }
+
+  .nav { position: fixed; right: 24px; bottom: 24px; display: flex; gap: 1px; z-index: 6; }
+  .nav button { width: 40px; height: 36px; border: 0; background: var(--btn); color: var(--btn-ink); cursor: pointer; display: grid; place-items: center; }
+  .nav button:first-child { border-radius: var(--radius) 0 0 var(--radius); }
+  .nav button:last-child { border-radius: 0 var(--radius) var(--radius) 0; }
+  .nav button[disabled] { opacity: .4; cursor: default; }
+
+  .end .tick-big { width: 64px; height: 64px; margin: 0 auto 20px; }
+  .end p { color: var(--ink-70); font-size: 18px; margin: 0 0 24px; }
+  .loading { margin: auto; color: var(--ink-50); }
+
+  @media (max-width: 600px) {
+    .screen { padding: 64px 20px 110px; }
+    .qtitle { font-size: 20px; } .qdesc { font-size: 16px; }
+    .line { font-size: 22px; } textarea.line { font-size: 20px; }
+    .choice { font-size: 16px; } .choices { min-width: 100%; }
+    .brand { left: 20px; height: 22px; }
+    .enter { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="progress" aria-hidden="true"><i id="bar"></i></div>
+<img class="brand" id="brand" src="/logo.svg" alt="Example Co" hidden>
+<div class="stage" id="stage"><div class="loading">Loading…</div></div>
+<div class="nav" id="nav" hidden>
+  <button type="button" id="prev" aria-label="Previous question"><svg width="14" height="14" viewBox="0 0 16 16"><path d="M8 4l6 6-1.4 1.4L8 6.8l-4.6 4.6L2 10z" fill="currentColor"/></svg></button>
+  <button type="button" id="next" aria-label="Next question"><svg width="14" height="14" viewBox="0 0 16 16"><path d="M8 12L2 6l1.4-1.4L8 9.2l4.6-4.6L14 6z" fill="currentColor"/></svg></button>
+</div>
+
+<script>
+(() => {
+  const stage = document.getElementById('stage');
+  const bar = document.getElementById('bar');
+  const DRAFT_KEY = 'doer-daily-report-draft-v2';
+  const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const ARROW = '<svg width="12" height="12" viewBox="0 0 16 16"><path d="M8.5 2l-1 1L11.8 7.3H1v1.4h10.8L7.5 13l1 1 6-6z" fill="currentColor"/></svg>';
+  const TICK = '<svg width="18" height="18" viewBox="0 0 16 16"><path d="M6.2 11.6L2.6 8l-1 1 4.6 4.6 8.4-8.4-1-1z" fill="currentColor"/></svg>';
+  let cfg, state, screens = [], idx = 0, busy = false;
+
+  const blank = () => ({
+    submissionId: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+    email: '', founder: '', blueprintPhase: '', shiftDate: '', workTypes: [], taskChoices: {}, tasks: {},
+    struggles: '', plan: '', dayRating: null, dayHard: '', _moreDays: false
+  });
+  // Shift date: picked from today back to 7 days ago (Philippine time), never typed.
+  const DAYS_BACK = 7, DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function shiftDays() {
+    const ph = new Date(Date.now() + 8 * 3600e3);
+    const today = Date.UTC(ph.getUTCFullYear(), ph.getUTCMonth(), ph.getUTCDate());
+    return Array.from({ length: DAYS_BACK + 1 }, (_, i) => {
+      const d = new Date(today - i * 864e5);
+      return { id: d.toISOString().slice(0, 10), label: i === 0 ? 'Today' : i === 1 ? 'Yesterday' : `${DOW[d.getUTCDay()]}`,
+        sub: `${DOW[d.getUTCDay()]} ${d.getUTCDate()} ${MON[d.getUTCMonth()]} ${d.getUTCFullYear()}` };
+    });
+  }
+  // Browser storage may be unavailable (private mode, embeds); drafts are only a convenience.
+  const saveDraft = () => { try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ state, idx })); } catch {} };
+  const loadDraft = () => { try { return JSON.parse(localStorage.getItem(DRAFT_KEY)); } catch { return null; } };
+  const clearDraft = () => { try { localStorage.removeItem(DRAFT_KEY); } catch {} };
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const workEmailOk = (v) => { const m = /^[^\s@]+@([^\s@]+\.[^\s@]+)$/.exec(v.trim()); return !!m && cfg.allowedDomains.includes(m[1].toLowerCase()); };
+
+  // ---- Screen list: rebuilt from the answers, so only selected work types and tasks appear ----
+  function build() {
+    const list = [{ kind: 'welcome' },
+      { kind: 'text', key: 'email', type: 'email' },
+      { kind: 'text', key: 'founder' },
+      { kind: 'single', key: 'blueprintPhase', options: cfg.blueprintPhases },
+      { kind: 'date', key: 'shiftDate' },
+      { kind: 'workTypes' }];
+    for (const t of cfg.workTypes) {
+      if (!state.workTypes.includes(t.id)) continue;
+      if (!t.noTaskQuestion) list.push({ kind: 'tasks', type: t });
+      const picked = t.noTaskQuestion ? t.tasks : t.tasks.filter((k) => (state.taskChoices[t.id] || []).includes(k.id));
+      for (const k of picked) list.push({ kind: 'group', type: t, task: k });
+    }
+    list.push({ kind: 'long', key: 'struggles' }, { kind: 'long', key: 'plan' },
+      { kind: 'scale', key: 'dayRating' }, { kind: 'long', key: 'dayHard', optional: true, last: true });
+    screens = list;
+  }
+
+  const qnum = (n) => `<div class="qnum">${n}${ARROW}</div>`;
+  const title = (t, req = true) => `<h1 class="qtitle">${esc(t)}${req ? '<span class="req">*</span>' : ''}</h1>`;
+  const desc = (d) => (d ? `<p class="qdesc">${esc(d)}</p>` : '');
+  const okBtn = (label = 'OK') => `<div class="actions"><button type="button" class="ok" data-ok>${label}${label === 'OK' ? TICK : ''}</button><span class="enter">press <b>Enter ↵</b></span></div>`;
+  const errBox = '<div class="error" id="err"></div>';
+  function choiceList(opts, selected) {
+    return `<div class="choices">${opts.map((o, i) => `<button type="button" class="choice ${selected.includes(o.id) ? 'on' : ''}" data-choice="${esc(o.id)}" data-key="${LETTERS[i]}"><span class="key">${LETTERS[i]}</span><span class="lbl">${esc(o.label)}</span><span class="tick">${TICK}</span></button>`).join('')}</div>`;
+  }
+
+  function render(dir = 'up') {
+    build();
+    idx = Math.max(0, Math.min(idx, screens.length - 1));
+    const s = screens[idx];
+    const n = idx; // question number (welcome is 0)
+    let html = '';
+    if (s.kind === 'welcome') {
+      html = `<div class="welcome center"><img class="logo" src="/logo.svg" alt="Example Co"><h1>${esc(cfg.welcome)}</h1>
+        <div class="actions" style="justify-content:center"><button type="button" class="ok" data-ok>Start</button><span class="enter">press <b>Enter ↵</b></span></div>
+        <div class="meta"><svg width="14" height="14" viewBox="0 0 16 16"><path d="M8 1a7 7 0 100 14A7 7 0 008 1zm0 12.6A5.6 5.6 0 118 2.4a5.6 5.6 0 010 11.2zM8.7 4H7.3v4.3l3.6 2.2.7-1.2-2.9-1.7z" fill="currentColor"/></svg>Takes about 3 minutes</div></div>`;
+    } else if (s.kind === 'text') {
+      const q = cfg.q[s.key];
+      html = `<div class="qhead">${qnum(n)}<div class="qbody">${title(q.title)}${desc(q.description)}
+        <div class="answer"><input class="line" id="in" type="${s.type || 'text'}" ${s.type === 'email' ? 'autocomplete="email" inputmode="email"' : ''} maxlength="300" placeholder="${s.type === 'email' ? 'name@example.com' : 'Type your answer here...'}" value="${esc(state[s.key])}"></div>
+        ${errBox}${okBtn()}</div></div>`;
+    } else if (s.kind === 'date') {
+      const q = cfg.q.shiftDate, days = shiftDays();
+      const showAll = state._moreDays || days.slice(2).some((d) => d.id === state.shiftDate);
+      const opts = showAll ? days : days.slice(0, 2);
+      html = `<div class="qhead">${qnum(n)}<div class="qbody">${title(q.title)}${desc(q.description)}
+        <div class="choices">${opts.map((o, i) => `<button type="button" class="choice ${state.shiftDate === o.id ? 'on' : ''}" data-day="${o.id}" data-key="${LETTERS[i]}"><span class="key">${LETTERS[i]}</span><span class="lbl">${esc(o.label)}${i < 2 ? `<span class="sub">${esc(o.sub)}</span>` : `<span class="sub">${esc(o.sub.slice(4))}</span>`}</span><span class="tick">${TICK}</span></button>`).join('')}</div>
+        ${showAll ? '' : '<button type="button" class="more" data-moredays>Earlier day (up to 7 days ago)</button>'}
+        ${errBox}${okBtn()}</div></div>`;
+    } else if (s.kind === 'single') {
+      const q = cfg.q[s.key];
+      html = `<div class="qhead">${qnum(n)}<div class="qbody">${title(q.title)}${desc(q.description)}
+        <div class="choices">${s.options.map((o, i) => `<button type="button" class="choice ${state[s.key] === o.id ? 'on' : ''}" data-single="${esc(o.id)}" data-key="${LETTERS[i]}"><span class="key">${LETTERS[i]}</span><span class="lbl">${esc(o.label)}</span><span class="tick">${TICK}</span></button>`).join('')}</div>
+        ${errBox}${okBtn()}</div></div>`;
+    } else if (s.kind === 'workTypes') {
+      const q = cfg.q.workTypes;
+      html = `<div class="qhead">${qnum(n)}<div class="qbody">${title(q.title)}${desc(q.description)}
+        <p class="hint">Choose as many as you like</p>${choiceList(cfg.workTypes, state.workTypes)}${errBox}${okBtn()}</div></div>`;
+    } else if (s.kind === 'tasks') {
+      html = `<div class="qhead">${qnum(n)}<div class="qbody">${title(s.type.label.toUpperCase() + ': Which tasks?')}
+        <p class="hint">Choose as many as you like</p>${choiceList(s.type.tasks, state.taskChoices[s.type.id] || [])}${errBox}${okBtn()}</div></div>`;
+    } else if (s.kind === 'group') {
+      const a = state.tasks[s.task.id] || {}, r = s.task.required;
+      html = `<div class="qhead">${qnum(n)}<div class="qbody">${title(s.task.title, false)}
+        <div class="group-q"><div class="sub"><b>a.</b><span>${esc(s.task.question)}${r ? '*' : ''}</span></div>
+          <input class="line" id="in" data-part="answer" maxlength="5000" placeholder="Type your answer here..." value="${esc(a.answer)}"></div>
+        <div class="group-q"><div class="sub"><b>b.</b><span>${esc(cfg.minutesQuestion)}${r ? '*' : ''}</span></div>
+          <input class="line" data-part="minutes" type="number" inputmode="numeric" min="0" max="1440" step="1" placeholder="Type your answer here..." value="${esc(a.minutes)}"></div>
+        ${errBox}${okBtn()}</div></div>`;
+    } else if (s.kind === 'long') {
+      const q = cfg.q[s.key];
+      html = `<div class="qhead">${qnum(n)}<div class="qbody">${title(q.title, !s.optional)}${desc(q.description)}
+        <div class="answer"><textarea class="line" id="in" rows="1" maxlength="5000" placeholder="Type your answer here...">${esc(state[s.key])}</textarea></div>
+        <p class="enter" style="margin-top:8px"><b>Shift ⇧ + Enter ↵</b> to make a line break</p>
+        ${errBox}${s.last ? okBtn('Submit') : okBtn()}</div></div>`;
+    } else if (s.kind === 'scale') {
+      const q = cfg.q.dayRating, L = cfg.ratingLabels;
+      html = `<div class="qhead">${qnum(n)}<div class="qbody">${title(q.title)}${desc(q.description)}
+        <div class="answer"><div class="scale">${[1, 2, 3, 4, 5].map((v) => `<button type="button" data-rate="${v}" class="${state.dayRating === v ? 'on' : ''}">${v}</button>`).join('')}</div>
+        <div class="scale-l"><span>1 → ${esc(L.left)}</span><span>3 → ${esc(L.center)}</span><span>5 → ${esc(L.right)}</span></div></div>
+        ${errBox}${okBtn()}</div></div>`;
+    }
+    stage.innerHTML = `<div class="screen anim-${dir}">${html}</div>`;
+    stage.scrollTop = 0;
+    document.getElementById('brand').hidden = s.kind === 'welcome';
+    document.getElementById('nav').hidden = s.kind === 'welcome';
+    document.getElementById('prev').disabled = idx <= 1;
+    bar.style.width = `${Math.round((idx / (screens.length - 1)) * 100)}%`;
+    const first = stage.querySelector('#in, #dd');
+    if (first) { first.focus({ preventScroll: true }); autoGrow(first); }
+    saveDraft();
+  }
+
+  function showErr(msg) {
+    const e = document.getElementById('err');
+    if (!e) return;
+    e.innerHTML = `<svg width="16" height="16" viewBox="0 0 16 16"><path d="M8 1a7 7 0 100 14A7 7 0 008 1zm.7 10.5H7.3v-1.4h1.4zm0-2.8H7.3V4.5h1.4z" fill="currentColor"/></svg>${esc(msg)}`;
+    e.classList.add('show');
+  }
+
+  // ---- Validation for the current screen (mirrors the Typeform's required fields and email rule) ----
+  function check(s) {
+    if (s.kind === 'text') {
+      const v = state[s.key].trim();
+      if (!v) return 'Please fill this in';
+      if (s.key === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return "Hmm... that email doesn't look right";
+      if (s.key === 'email' && !workEmailOk(v)) return cfg.wrongEmail.text;
+    }
+    if (s.kind === 'date' && !shiftDays().some((d) => d.id === state.shiftDate)) { state.shiftDate = ''; return 'Please pick the date your shift started'; }
+    if (s.kind === 'single' && !s.options.some((o) => o.id === state[s.key])) return 'Please make a selection';
+    if (s.kind === 'workTypes' && !state.workTypes.length) return 'Please make a selection';
+    if (s.kind === 'tasks' && !(state.taskChoices[s.type.id] || []).length) return 'Please make a selection';
+    if (s.kind === 'group') {
+      const a = state.tasks[s.task.id] || {};
+      const m = a.minutes === '' || a.minutes == null ? null : Number(a.minutes);
+      if (s.task.required && !(a.answer || '').trim()) return 'Please fill this in';
+      if (s.task.required && m === null) return 'Please add the minutes';
+      if (m !== null && (!Number.isFinite(m) || m < 0 || m > 1440)) return 'Minutes must be between 0 and 1440';
+    }
+    if (s.kind === 'long' && !s.optional && !state[s.key].trim()) return 'Please fill this in';
+    if (s.kind === 'scale' && !state.dayRating) return 'Please make a selection';
+    return null;
+  }
+
+  function next() {
+    if (busy) return;
+    const s = screens[idx];
+    const e = check(s);
+    if (e) return showErr(e);
+    if (s.last) return submit();
+    idx++; render('up');
+  }
+  function prev() { if (idx > 1) { idx--; render('down'); } }
+
+  async function submit() {
+    // Re-check every visible screen before sending (e.g. a draft restored mid-way).
+    for (let i = 1; i < screens.length; i++) {
+      const e = check(screens[i]);
+      if (e) { idx = i; render('down'); return showErr(e); }
+    }
+    busy = true;
+    const btn = stage.querySelector('[data-ok]');
+    btn.disabled = true; btn.textContent = 'Submitting…';
+    const body = { ...state }; delete body._moreDays;
+    try {
+      const r = await fetch('/api/submit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const data = await r.json().catch(() => ({}));
+      if (r.ok && data.ok) { clearDraft(); return done(); }
+      showErr(data.errors ? 'Some answers need fixing: ' + Object.values(data.errors)[0] : (data.error || 'Something went wrong. Please try again.'));
+    } catch { showErr('No connection. Your answers are saved here; please try again.'); }
+    busy = false; btn.disabled = false; btn.textContent = 'Submit';
+  }
+
+  function done() {
+    busy = false;
+    bar.style.width = '100%';
+    document.getElementById('nav').hidden = true;
+    stage.innerHTML = `<div class="screen anim-up"><div class="end center">
+      <svg class="tick-big" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#2A222B"/><path d="M27 41.5l-9-9 2.8-2.8 6.2 6.2 16.2-16.2 2.8 2.8z" fill="#b3ff3b"/></svg>
+      <h1>${esc(cfg.thanks)}</h1><p>You can close this page.</p>
+      <button type="button" class="ok" id="again">Submit another report</button></div></div>`;
+    document.getElementById('again').onclick = () => { state = blank(); idx = 1; render('up'); };
+  }
+
+  function autoGrow(el) { if (el.tagName === 'TEXTAREA') { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; } }
+
+  function toggle(btn) {
+    const s = screens[idx];
+    const list = s.kind === 'workTypes' ? state.workTypes : (state.taskChoices[s.type.id] ||= []);
+    const id = btn.dataset.choice, i = list.indexOf(id);
+    if (i >= 0) list.splice(i, 1); else list.push(id);
+    btn.classList.toggle('on', i < 0);
+    btn.classList.remove('blink'); void btn.offsetWidth; btn.classList.add('blink');
+    const e = document.getElementById('err'); if (e) e.classList.remove('show');
+    saveDraft();
+  }
+
+  // ---- Events ----
+  stage.addEventListener('click', (ev) => {
+    const c = ev.target.closest('[data-choice]'); if (c) return toggle(c);
+    const one = ev.target.closest('[data-single]');
+    if (one) {
+      state[screens[idx].key] = one.dataset.single;
+      stage.querySelectorAll('[data-single]').forEach((b) => b.classList.toggle('on', b === one));
+      const e = document.getElementById('err'); if (e) e.classList.remove('show');
+      saveDraft(); setTimeout(next, 250); return;
+    }
+    const day = ev.target.closest('[data-day]');
+    if (day) {
+      state.shiftDate = day.dataset.day;
+      stage.querySelectorAll('[data-day]').forEach((b) => b.classList.toggle('on', b === day));
+      const e = document.getElementById('err'); if (e) e.classList.remove('show');
+      saveDraft(); setTimeout(next, 250); return;
+    }
+    if (ev.target.closest('[data-moredays]')) { state._moreDays = true; saveDraft(); return render('none'); }
+    const r = ev.target.closest('[data-rate]');
+    if (r) {
+      state.dayRating = +r.dataset.rate;
+      stage.querySelectorAll('[data-rate]').forEach((b) => b.classList.toggle('on', b === r));
+      saveDraft(); setTimeout(next, 250); return;
+    }
+    if (ev.target.closest('[data-ok]')) next();
+  });
+  stage.addEventListener('input', (ev) => {
+    const el = ev.target, s = screens[idx];
+    if (s.kind === 'text' || s.kind === 'long') state[s.key] = el.value;
+    if (s.kind === 'group') (state.tasks[s.task.id] ||= {})[el.dataset.part] = el.value;
+    autoGrow(el);
+    const e = document.getElementById('err'); if (e) e.classList.remove('show');
+    saveDraft();
+  });
+  document.addEventListener('keydown', (ev) => {
+    if (!cfg || !screens.length || !stage.querySelector('.screen')) return;
+    const s = screens[idx];
+    if (!s) return;
+    const inText = ev.target.matches('input, textarea');
+    if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) {
+      if (ev.target.matches('button') && !ev.target.matches('[data-ok]')) return; // let focused buttons click
+      ev.preventDefault();
+      if (s.kind === 'group' && ev.target.dataset.part === 'answer') return stage.querySelector('[data-part="minutes"]').focus();
+      return next();
+    }
+    if (inText || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    if (s.kind === 'workTypes' || s.kind === 'tasks') {
+      const b = stage.querySelector(`[data-key="${ev.key.toUpperCase()}"]`);
+      if (b && ev.key.length === 1) { ev.preventDefault(); toggle(b); }
+    }
+    if ((s.kind === 'date' || s.kind === 'single') && ev.key.length === 1) {
+      const b = stage.querySelector(`[data-day][data-key="${ev.key.toUpperCase()}"], [data-single][data-key="${ev.key.toUpperCase()}"]`);
+      if (b) { ev.preventDefault(); b.click(); }
+    }
+    if (s.kind === 'scale' && /^[1-5]$/.test(ev.key)) stage.querySelector(`[data-rate="${ev.key}"]`).click();
+  });
+  document.getElementById('prev').onclick = prev;
+  document.getElementById('next').onclick = next;
+
+  fetch('/api/config').then((r) => r.json()).then((c) => {
+    cfg = c;
+    const d = loadDraft();
+    state = Object.assign(blank(), d?.state?.submissionId ? d.state : {});
+    delete state._date;
+    if (state.shiftDate && !shiftDays().some((d) => d.id === state.shiftDate)) state.shiftDate = ''; // stale draft
+    idx = d?.state?.submissionId ? (d.idx || 0) : 0;
+    render('up');
+  }).catch(() => { stage.innerHTML = '<div class="loading">The form could not load. Please refresh the page.</div>'; });
+})();
+</script>
+</body>
+</html>

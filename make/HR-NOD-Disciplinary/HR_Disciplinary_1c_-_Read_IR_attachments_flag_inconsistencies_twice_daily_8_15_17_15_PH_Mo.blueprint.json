@@ -1,0 +1,453 @@
+{
+  "name": "[HR Disciplinary] 1c - Read IR attachments + flag inconsistencies (twice daily 8:15/17:15 PH, Mon-Fri)",
+  "flow": [
+    {
+      "id": 1,
+      "module": "google-sheets:makeAPICall",
+      "version": 2,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Read Drafts"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "module": "google-sheets:makeAPICall",
+      "version": 2,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Read attachments already checked"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "module": "code:ExecuteCode",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Pick next unchecked attachment (newest case first)"
+        }
+      }
+    },
+    {
+      "id": 4,
+      "module": "google-drive:getAFile",
+      "version": 4,
+      "parameters": {},
+      "mapper": {},
+      "filter": {
+        "name": "an attachment to check",
+        "conditions": [
+          [
+            {
+              "a": "{{3.result.has}}",
+              "b": "yes",
+              "o": "text:equal"
+            }
+          ]
+        ]
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Download attachment (Google files as PDF)"
+        }
+      },
+      "onerror": [
+        {
+          "id": 49,
+          "module": "google-sheets:makeAPICall",
+          "version": 2,
+          "parameters": {},
+          "mapper": {},
+          "metadata": {
+            "designer": {
+              "x": 0,
+              "y": 0,
+              "name": "Log to Attachment findings tab"
+            }
+          }
+        },
+        {
+          "id": 1049,
+          "module": "builtin:Ignore",
+          "version": 1,
+          "parameters": {},
+          "mapper": {},
+          "metadata": {
+            "designer": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "module": "builtin:BasicRouter",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "File type"
+        }
+      },
+      "routes": [
+        {
+          "flow": [
+            {
+              "id": 10,
+              "module": "anthropic-claude:createAMessage",
+              "version": 1,
+              "parameters": {},
+              "mapper": {},
+              "filter": {
+                "name": "image under 5 MB",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{4.mimeType}}",
+                      "b": "image/",
+                      "o": "text:contain"
+                    },
+                    {
+                      "a": "{{4.filesize}}",
+                      "b": "5000000",
+                      "o": "number:less"
+                    }
+                  ]
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Claude: read image vs IR"
+                }
+              },
+              "onerror": [
+                {
+                  "id": 109,
+                  "module": "google-sheets:makeAPICall",
+                  "version": 2,
+                  "parameters": {},
+                  "mapper": {},
+                  "metadata": {
+                    "designer": {
+                      "x": 0,
+                      "y": 0,
+                      "name": "Log to Attachment findings tab"
+                    }
+                  }
+                },
+                {
+                  "id": 1109,
+                  "module": "builtin:Ignore",
+                  "version": 1,
+                  "parameters": {},
+                  "mapper": {},
+                  "metadata": {
+                    "designer": {
+                      "x": 0,
+                      "y": 0
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": 11,
+              "module": "code:ExecuteCode",
+              "version": 1,
+              "parameters": {},
+              "mapper": {},
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Build finding row + Attachment check text"
+                }
+              }
+            },
+            {
+              "id": 12,
+              "module": "google-sheets:makeAPICall",
+              "version": 2,
+              "parameters": {},
+              "mapper": {},
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Log to Attachment findings tab"
+                }
+              }
+            },
+            {
+              "id": 13,
+              "module": "google-sheets:makeAPICall",
+              "version": 2,
+              "parameters": {},
+              "mapper": {},
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Write Attachment check (Drafts col AV)"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 20,
+              "module": "anthropic-claude:createAMessage",
+              "version": 1,
+              "parameters": {},
+              "mapper": {},
+              "filter": {
+                "name": "PDF or Google file",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{4.mimeType}}",
+                      "b": "pdf",
+                      "o": "text:contain"
+                    }
+                  ],
+                  [
+                    {
+                      "a": "{{4.mimeType}}",
+                      "b": "google-apps",
+                      "o": "text:contain"
+                    }
+                  ]
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Claude: read PDF / Google file vs IR"
+                }
+              },
+              "onerror": [
+                {
+                  "id": 209,
+                  "module": "google-sheets:makeAPICall",
+                  "version": 2,
+                  "parameters": {},
+                  "mapper": {},
+                  "metadata": {
+                    "designer": {
+                      "x": 0,
+                      "y": 0,
+                      "name": "Log to Attachment findings tab"
+                    }
+                  }
+                },
+                {
+                  "id": 1209,
+                  "module": "builtin:Ignore",
+                  "version": 1,
+                  "parameters": {},
+                  "mapper": {},
+                  "metadata": {
+                    "designer": {
+                      "x": 0,
+                      "y": 0
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": 21,
+              "module": "code:ExecuteCode",
+              "version": 1,
+              "parameters": {},
+              "mapper": {},
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Build finding row + Attachment check text"
+                }
+              }
+            },
+            {
+              "id": 22,
+              "module": "google-sheets:makeAPICall",
+              "version": 2,
+              "parameters": {},
+              "mapper": {},
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Log to Attachment findings tab"
+                }
+              }
+            },
+            {
+              "id": 23,
+              "module": "google-sheets:makeAPICall",
+              "version": 2,
+              "parameters": {},
+              "mapper": {},
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Write Attachment check (Drafts col AV)"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 31,
+              "module": "code:ExecuteCode",
+              "version": 1,
+              "parameters": {},
+              "mapper": {},
+              "filter": {
+                "name": "anything else",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{4.mimeType}}",
+                      "b": "image/",
+                      "o": "text:notcontain"
+                    },
+                    {
+                      "a": "{{4.mimeType}}",
+                      "b": "pdf",
+                      "o": "text:notcontain"
+                    },
+                    {
+                      "a": "{{4.mimeType}}",
+                      "b": "google-apps",
+                      "o": "text:notcontain"
+                    }
+                  ],
+                  [
+                    {
+                      "a": "{{4.mimeType}}",
+                      "b": "image/",
+                      "o": "text:contain"
+                    },
+                    {
+                      "a": "{{4.filesize}}",
+                      "b": "5000000",
+                      "o": "number:greaterorequal"
+                    }
+                  ]
+                ]
+              },
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Build finding row + Attachment check text"
+                }
+              }
+            },
+            {
+              "id": 32,
+              "module": "google-sheets:makeAPICall",
+              "version": 2,
+              "parameters": {},
+              "mapper": {},
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Log to Attachment findings tab"
+                }
+              }
+            },
+            {
+              "id": 33,
+              "module": "google-sheets:makeAPICall",
+              "version": 2,
+              "parameters": {},
+              "mapper": {},
+              "metadata": {
+                "designer": {
+                  "x": 0,
+                  "y": 0,
+                  "name": "Write Attachment check (Drafts col AV)"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "instant": false,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "sequential": false,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": false
+    },
+    "designer": {
+      "orphans": []
+    },
+    "zone": "<zone>.make.com"
+  },
+  "_portfolio": {
+    "export": "structure-only",
+    "schedule": {
+      "type": "indefinitely",
+      "interval": 32400,
+      "restrict": [
+        {
+          "days": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "time": [
+            "11:15",
+            "22:00"
+          ]
+        }
+      ]
+    },
+    "interface": null,
+    "note": "Sanitized export: connection IDs, webhook IDs, file IDs, emails, names and secrets replaced with placeholders. Re-create connections after import. Module settings omitted; flow, routing, filters and module labels kept."
+  }
+}

@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Doer summaries</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FAFAFA; --card: #FFFFFF; --ink: #2A222B;
+    --ink-70: rgba(42,34,43,.7); --ink-50: rgba(42,34,43,.5); --ink-30: rgba(42,34,43,.3);
+    --ink-10: rgba(42,34,43,.1); --ink-06: rgba(42,34,43,.06);
+    --red: #AF0404; --red-bg: #F7E6E6; --amber: #8A5A00; --amber-bg: #FBF0DA; --green: #1D6B3A; --green-bg: #E3F2E8;
+    --radius: 6px;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 Inter, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+  button, select, input { font: inherit; color: inherit; }
+  a { color: inherit; }
+
+  header { display: flex; align-items: center; gap: 16px; padding: 14px 28px; border-bottom: 1px solid var(--ink-10); background: var(--card); position: sticky; top: 0; z-index: 3; }
+  header img { height: 24px; }
+  header h1 { font-size: 16px; font-weight: 600; margin: 0; }
+  header .sp { flex: 1; }
+  header .who { color: var(--ink-70); font-size: 13px; }
+  .linkbtn { background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; color: var(--ink-70); font-size: 13px; }
+
+  main { max-width: 1180px; margin: 0 auto; padding: 24px 28px 80px; }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 16px; }
+  .bar select, .bar input { height: 36px; border: 1px solid var(--ink-30); border-radius: var(--radius); background: var(--card); padding: 0 10px; }
+  .bar input { width: 240px; }
+  .chip { height: 32px; padding: 0 12px; border: 1px solid var(--ink-30); border-radius: 16px; background: var(--card); cursor: pointer; font-size: 13px; }
+  .chip.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .btn { height: 36px; padding: 0 14px; border: 0; border-radius: var(--radius); background: var(--ink); color: var(--bg); font-weight: 600; cursor: pointer; }
+  .btn.ghost { background: var(--card); color: var(--ink); border: 1px solid var(--ink-30); font-weight: 500; }
+  .btn[disabled] { opacity: .5; cursor: progress; }
+  .count { color: var(--ink-50); font-size: 13px; margin-left: auto; }
+
+  table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--ink-10); border-radius: var(--radius); overflow: hidden; }
+  th { text-align: left; font-weight: 500; font-size: 12px; color: var(--ink-50); padding: 10px 12px; border-bottom: 1px solid var(--ink-10); white-space: nowrap; }
+  td { padding: 11px 12px; border-bottom: 1px solid var(--ink-06); vertical-align: top; }
+  tr.row { cursor: pointer; } tr.row:hover td { background: var(--ink-06); }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  th.num { text-align: right; }
+  td .name { font-weight: 600; } td .sub { color: var(--ink-50); font-size: 12px; }
+  td.head { color: var(--ink-70); max-width: 420px; }
+  .d { font-size: 11px; margin-left: 4px; color: var(--ink-50); }
+  .tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 10px; margin: 0 4px 2px 0; white-space: nowrap; }
+  .tag.red { background: var(--red-bg); color: var(--red); } .tag.amber { background: var(--amber-bg); color: var(--amber); }
+  .tag.green { background: var(--green-bg); color: var(--green); } .tag.grey { background: var(--ink-06); color: var(--ink-70); }
+
+  .empty, .msg { padding: 48px 24px; text-align: center; color: var(--ink-50); background: var(--card); border: 1px dashed var(--ink-30); border-radius: var(--radius); }
+
+  .detail { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; }
+  .back { margin-bottom: 14px; }
+  .card { background: var(--card); border: 1px solid var(--ink-10); border-radius: var(--radius); padding: 20px 22px; margin-bottom: 16px; }
+  .card h2 { font-size: 20px; margin: 0 0 4px; font-weight: 600; }
+  .card h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-50); font-weight: 600; margin: 22px 0 8px; }
+  .card h3:first-child { margin-top: 0; }
+  .card ul { margin: 0; padding-left: 18px; } .card li { margin: 4px 0; }
+  .lead { font-size: 16px; line-height: 1.5; margin: 12px 0 0; }
+  .meta { color: var(--ink-50); font-size: 13px; }
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .tile { border: 1px solid var(--ink-10); border-radius: var(--radius); padding: 10px 12px; }
+  .tile b { display: block; font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .tile span { font-size: 12px; color: var(--ink-50); }
+  .qa { border-left: 3px solid var(--amber); padding: 2px 0 2px 10px; margin: 8px 0; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .flag { padding: 10px 12px; border-radius: var(--radius); margin: 6px 0; }
+  .flag.on { background: var(--red-bg); } .flag.off { background: var(--ink-06); }
+  .bars div { display: flex; align-items: center; gap: 8px; font-size: 12px; margin: 4px 0; white-space: nowrap; }
+  .bars i { display: block; height: 8px; background: var(--ink); border-radius: 2px; min-width: 2px; }
+  .bars .lbl { width: 110px; flex: none; color: var(--ink-70); }
+  details.rep { border-top: 1px solid var(--ink-10); padding: 10px 0; }
+  details.rep summary { cursor: pointer; font-weight: 500; }
+  details.rep .t { margin: 8px 0 0 0; padding-left: 12px; border-left: 2px solid var(--ink-10); }
+  details.rep .t p { white-space: pre-wrap; }
+  .t p { margin: 0 0 8px; } .t .k { color: var(--ink-50); font-size: 12px; }
+
+  /* mood dashboard: one ink ramp for amounts, numbers always printed next to the mark */
+  .tabs { display: flex; gap: 20px; } .tabs a { text-decoration: none; color: var(--ink-50); padding: 4px 0; border-bottom: 2px solid transparent; font-weight: 500; }
+  .tabs a.on { color: var(--ink); border-color: var(--ink); }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+  .kpis .tile { background: var(--card); padding: 14px 16px; } .kpis .tile b { font-size: 26px; line-height: 1.3; }
+  .mgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .hb { display: grid; grid-template-columns: 92px 1fr 96px; align-items: center; gap: 10px; margin: 9px 0; font-size: 13px; }
+  .hb .track { height: 16px; } .hb .track i { display: block; height: 16px; background: #6B5F6D; border-radius: 0 4px 4px 0; min-width: 2px; }
+  .hb .v { font-variant-numeric: tabular-nums; } .hb .v span { color: var(--ink-50); }
+  .heat { border: 0; } .heat th, .heat td { padding: 8px 10px; } .heat td.c { text-align: center; font-variant-numeric: tabular-nums; border: 2px solid var(--card); border-radius: 4px; width: 13%; }
+  .heat th.c { text-align: center; }
+  .act { display: grid; grid-template-columns: 200px 1fr 130px; gap: 6px 18px; padding: 12px 0; border-top: 1px solid var(--ink-10); }
+  .act b { font-weight: 600; } .act p { margin: 0; } .act p + p { margin-top: 4px; }
+  .trend { width: 100%; height: auto; display: block; } .trend text { font: 12px Inter, sans-serif; fill: var(--ink-70); }
+
+  .signin { max-width: 420px; margin: 12vh auto; text-align: center; }
+  .signin img { height: 40px; margin-bottom: 24px; }
+  .signin h2 { font-weight: 500; font-size: 22px; margin: 0 0 8px; }
+  .signin p { color: var(--ink-70); margin: 0 0 24px; }
+  .gbtn { display: inline-block; font: inherit; font-weight: 500; padding: 10px 20px; border: 1px solid #dadce0; border-radius: 6px; background: #fff; color: #1f1f1f; cursor: pointer; }
+  .gbtn:hover { background: #f7f8f8; }
+  .err { color: var(--red); background: var(--red-bg); padding: 8px 12px; border-radius: var(--radius); margin-top: 16px; display: inline-block; }
+
+  @media (max-width: 860px) {
+    .act { grid-template-columns: 1fr; }
+    .detail, .two, .mgrid { grid-template-columns: 1fr; } .kpis { grid-template-columns: 1fr 1fr; } .card.scroll { overflow-x: auto; }
+    td.head, th.head, .hide-sm { display: none; }
+    main { padding: 16px; } header { padding: 12px 16px; } header .who, header h1 { display: none; }
+    .bar input, .bar select { width: 100%; } .count { margin-left: 0; }
+    td, th { padding: 9px 8px; } #tbl { overflow-x: auto; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <img src="/logo.svg" alt="Example Co">
+  <h1>Doer summaries</h1>
+  <nav class="tabs" id="tabs" hidden><a href="#" data-t="list">Summaries</a><a href="#" data-t="mood">Mood</a></nav>
+  <span class="sp"></span>
+  <span class="who" id="who" hidden></span>
+  <button class="linkbtn" id="signout" hidden>Sign out</button>
+</header>
+
+<section class="signin" id="signin" hidden>
+  <img src="/logo.svg" alt="">
+  <h2>Sign in to see your doers</h2>
+  <p>Use your work Google account. It opens on the doers the Master List assigns to you.</p>
+  <button class="gbtn" id="gbtn" type="button">Continue with Google</button>
+  <div class="err" id="signinErr" hidden></div>
+</section>
+
+<main id="app" hidden></main>
+
+<script>
+(() => {
+  const app = document.getElementById('app');
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const M = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const pretty = (s) => { const d = new Date(s + 'T00:00:00Z'); return `${d.getUTCDate()} ${M[d.getUTCMonth()]}`; };
+  const dow = (s) => ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date(s + 'T00:00:00Z').getUTCDay()];
+  const sign = (n, unit = '') => n === null || n === undefined ? '' : `<span class="d">${n > 0 ? '+' : ''}${n}${unit}</span>`;
+  let me = null, periods = [], list = [], filter = 'all', query = '';
+  // DSL filter: '' = all DSLs, '__none' = doers with no DSL in the Master List, else a DSL email.
+  // A DSL opens on their own team and can switch to any other.
+  let dslFilter = null, access = {}, myDsl = '', moodDsl = '';
+  const NO_DSL = '__none';
+  const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+
+  async function api(path, opts) {
+    const r = await fetch(path, { credentials: 'same-origin', ...opts });
+    if (r.status === 401) { const s = await fetch('/api/session').then((x) => x.json()).catch(() => ({})); showSignin(s.auth); throw new Error('signed out'); }
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || `HTTP ${r.status}`);
+    return j;
+  }
+
+  // ---------- sign-in (Google through Supabase Auth, same as Doer GO) ----------
+  function showSignin(auth) {
+    app.hidden = true; document.getElementById('signin').hidden = false; document.getElementById('tabs').hidden = true;
+    document.getElementById('who').hidden = true; document.getElementById('signout').hidden = true;
+    const btn = document.getElementById('gbtn');
+    btn.onclick = () => {
+      if (!auth?.url) return;
+      const back = `${location.origin}/summaries`;
+      location.href = `${auth.url}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(back)}`;
+    };
+  }
+  // Supabase sends the user back to /summaries#access_token=…; swap it for our own session cookie.
+  async function finishSignin() {
+    const h = new URLSearchParams(location.hash.replace(/^#/, ''));
+    if (!h.has('access_token') && !h.has('error')) return;
+    history.replaceState(null, '', location.pathname + location.search);   // clear the token from the address bar
+    const err = document.getElementById('signinErr');
+    if (h.has('error')) { err.textContent = h.get('error_description') || 'Sign-in failed'; err.hidden = false; return; }
+    const r = await fetch('/api/session', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ access_token: h.get('access_token') }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { err.textContent = j.error || 'Sign-in failed'; err.hidden = false; }
+  }
+  document.getElementById('signout').onclick = async () => { await fetch('/api/session', { method: 'DELETE' }); location.hash = ''; location.reload(); };
+
+  async function start() {
+    await finishSignin();
+    const s = await fetch('/api/session').then((r) => r.json());
+    if (!s.signedIn) return showSignin(s.auth);
+    me = s;
+    document.getElementById('signin').hidden = true; app.hidden = false;
+    const who = document.getElementById('who'); who.textContent = `${s.email}${s.admin ? ' · admin' : ''}`; who.hidden = false;
+    document.getElementById('signout').hidden = false;
+    document.getElementById('tabs').hidden = false;
+    const p = await api('/api/summaries');
+    periods = p.periods; myDsl = p.viewer?.dsl_email || '';
+    if (p.viewer?.dsl) moodDsl = myDsl;
+    route();
+  }
+
+  // ---------- routing: #weekly/2026-12-07[/doer] or #mood/weekly/2026-12-07 ----------
+  window.addEventListener('hashchange', route);
+  function route() {
+    const parts = location.hash.replace(/^#/, '').split('/');
+    const mood = parts[0] === 'mood'; if (mood) parts.shift();
+    const [kind, period, doer] = parts;
+    const last = kind && period ? `${kind}/${period}` : '';
+    document.querySelectorAll('#tabs a').forEach((a) => { const m = a.dataset.t === 'mood'; a.classList.toggle('on', m === mood); a.href = `#${m ? 'mood/' : ''}${last}`; });
+    if (mood) {
+      if (last) return renderMood(kind, period);
+      const w = periods.find((p) => p.kind === 'weekly'); location.replace(`#mood/weekly/${w ? w.period_start : thisWeek()}`); return;
+    }
+    if (!kind || !period) {
+      if (!periods.length) return renderEmpty();
+      const latest = periods.find((p) => p.kind === 'weekly') || periods[0];
+      location.replace(`#${latest.kind}/${latest.period_start}`); return;
+    }
+    if (doer) renderDetail(kind, period, decodeURIComponent(doer)); else renderList(kind, period);
+  }
+
+  function renderEmpty() {
+    app.innerHTML = `<div class="msg">No summaries yet. The first weekly summaries are generated on Monday morning (Manila) for the week before.${me.admin ? `<br><br>${adminRunHtml()}` : ''}</div>`;
+    bindAdmin();
+  }
+
+  function periodSelect(kind, period) {
+    const opts = periods.map((p) => `<option value="${p.kind}/${p.period_start}" ${p.kind === kind && p.period_start === period ? 'selected' : ''}>${p.kind === 'weekly' ? 'Weekly' : 'Monthly'} · ${esc(p.label)}${p.in_progress ? ` (${p.in_progress} generating)` : ''}</option>`).join('');
+    return `<select id="period" aria-label="Period">${opts}</select>`;
+  }
+
+  function adminRunHtml(kind = 'weekly', period = '') {
+    return `<span class="hide-sm"><select id="runKind"><option value="weekly" ${kind === 'weekly' ? 'selected' : ''}>Weekly</option><option value="monthly" ${kind === 'monthly' ? 'selected' : ''}>Monthly</option></select>
+      <input id="runPeriod" type="date" value="${esc(period)}" style="width:150px" title="Any date in the week or month">
+      <input id="runDoers" placeholder="doer emails (blank = all)" style="width:200px">
+      <button class="btn ghost" id="runBtn">Generate</button></span>`;
+  }
+  function bindAdmin() {
+    const b = document.getElementById('runBtn'); if (!b) return;
+    b.onclick = async () => {
+      b.disabled = true;
+      try {
+        const doers = document.getElementById('runDoers').value.split(/[\s,;]+/).filter(Boolean);
+        const body = { kind: document.getElementById('runKind').value, period: document.getElementById('runPeriod').value || undefined, doers: doers.length ? doers : undefined, force: doers.length > 0, syncRoster: true };
+        const r = await api('/api/summaries-plan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        b.textContent = `Queued ${r.queued}`;
+        periods = (await api('/api/summaries')).periods;
+        setTimeout(() => { location.hash = `#${r.period.kind}/${r.period.start}`; route(); }, 600);
+      } catch (e) { alertBox(e.message); } finally { b.disabled = false; }
+    };
+  }
+  function alertBox(m) { const d = document.createElement('div'); d.className = 'err'; d.textContent = m; app.prepend(d); setTimeout(() => d.remove(), 6000); }
+
+  // Say why summaries failed (admins), instead of only tagging every row.
+  function failNote() {
+    const bad = list.filter((x) => x.status === 'error'); if (!me.admin || !bad.length) return '';
+    const by = {}; bad.forEach((x) => { const e = x.error || 'Unknown error'; by[e] = (by[e] || 0) + 1; });
+    const [msg, n] = Object.entries(by).sort((a, b) => b[1] - a[1])[0];
+    return `<p class="err" style="margin:0 0 16px;display:block"><b>${bad.length} ${bad.length === 1 ? 'summary' : 'summaries'} failed.</b> ${n === bad.length ? 'Error' : `Most common error (${n})`}: ${esc(msg)}. The daily reports are safe. Failed summaries from the last completed week are retried every day at 6:05 AM Manila, or click Generate to retry now.</p>`;
+  }
+
+  const attention = (x) => {
+    const m = x.metrics || {};
+    return (m.low_rating_days?.length || 0) > 0 || (x.qa_count || 0) >= 2 || x.unproductive === 'true' || x.second_doer === 'true' || x.status === 'no_reports' || x.status === 'error';
+  };
+
+  async function renderList(kind, period) {
+    app.innerHTML = `<div class="msg">Loading…</div>`;
+    let data;
+    try { data = await api(`/api/summaries?kind=${kind}&period=${period}`); } catch (e) { if (e.message !== 'signed out') app.innerHTML = `<div class="msg">${esc(e.message)}</div>`; return; }
+    list = data.items;
+    const v = data.viewer || {}; access = v;
+    const own = v.dsl_email || '';
+    if (dslFilter === null) {
+      // DSLs always open on their own team; an admin's last choice is remembered.
+      dslFilter = v.dsl ? (list.some((x) => (x.dsl_email || '').toLowerCase() === own) ? own : '') : (store.get('dslFilter') || '');
+    }
+    app.innerHTML = `
+      <div class="bar">
+        ${periodSelect(kind, period)}
+        ${dslSelect(own)}
+        <input id="q" type="search" placeholder="Search doer or founder" value="${esc(query)}">
+        <button class="chip ${filter === 'all' ? 'on' : ''}" data-f="all">All</button>
+        <button class="chip ${filter === 'att' ? 'on' : ''}" data-f="att">Needs attention</button>
+        <span class="count" id="count"></span>
+      </div>
+      ${me.admin ? `<div class="bar">${adminRunHtml(kind, period)}</div>` : ''}
+      ${failNote()}
+      <div id="tbl"></div>
+      <p class="meta" style="margin-top:12px">${esc(data.period.label)}: ${pretty(data.period.start)} – ${pretty(data.period.end)}, compared with ${pretty(data.period.cmpStart)} – ${pretty(data.period.cmpEnd)}. Hours are from the minutes doers log per task.</p>`;
+    document.getElementById('period').onchange = (e) => { location.hash = `#${e.target.value}`; };
+    document.getElementById('q').oninput = (e) => { query = e.target.value; drawTable(kind, period); };
+    document.getElementById('dsl').onchange = (e) => { dslFilter = e.target.value; store.set('dslFilter', dslFilter); drawTable(kind, period); };
+    app.querySelectorAll('.chip').forEach((c) => c.onclick = () => { filter = c.dataset.f; app.querySelectorAll('.chip').forEach((x) => x.classList.toggle('on', x === c)); drawTable(kind, period); });
+    bindAdmin();
+    drawTable(kind, period);
+  }
+
+  // One option per DSL in this period (with doer counts), the viewer's own bucket first.
+  function dslSelect(own) {
+    const by = new Map(); let none = 0;
+    for (const x of list) { const e = (x.dsl_email || '').toLowerCase(); if (!e) { none++; continue; } const o = by.get(e) || { name: x.dsl_name || e, n: 0 }; o.n++; by.set(e, o); }
+    const opts = [...by.entries()].sort((a, b) => (b[0] === own) - (a[0] === own) || a[1].name.localeCompare(b[1].name));
+    if (dslFilter && dslFilter !== NO_DSL && !by.has(dslFilter)) dslFilter = '';
+    const o = (val, text) => `<option value="${esc(val)}" ${dslFilter === val ? 'selected' : ''}>${esc(text)}</option>`;
+    return `<select id="dsl" aria-label="DSL">${o('', `All DSLs (${list.length})`)}${opts.map(([e, x]) => o(e, `${e === own ? 'My doers' : x.name} (${x.n})`)).join('')}${none ? o(NO_DSL, `No DSL in Master List (${none})`) : ''}</select>`;
+  }
+  const inDsl = (x) => !dslFilter || (dslFilter === NO_DSL ? !x.dsl_email : (x.dsl_email || '').toLowerCase() === dslFilter);
+
+  function tagsFor(x) {
+    const m = x.metrics || {}; const t = [];
+    if (x.status === 'no_reports') t.push('<span class="tag red">No reports</span>');
+    if (x.status === 'pending' || x.status === 'running') t.push('<span class="tag grey">Generating…</span>');
+    if (x.status === 'error') t.push('<span class="tag red">Summary failed</span>');
+    if (m.low_rating_days?.length) t.push(`<span class="tag red">Low rating ×${m.low_rating_days.length}</span>`);
+    if (x.qa_count) t.push(`<span class="tag amber">${x.qa_count} QA</span>`);
+    if (x.unproductive === 'true') t.push('<span class="tag red">Unproductive</span>');
+    if (x.second_doer === 'true') t.push('<span class="tag green">2nd doer?</span>');
+    return t.join('');
+  }
+
+  function drawTable(kind, period) {
+    const q = query.trim().toLowerCase();
+    const rows = list.filter((x) => inDsl(x) && (filter === 'all' || attention(x)) &&
+      (!q || [x.name, x.email, ...(x.founders || []), ...((x.metrics || {}).founders || [])].join(' ').toLowerCase().includes(q)));
+    document.getElementById('count').textContent = `${rows.length} of ${list.length} doers`;
+    const tbl = document.getElementById('tbl');
+    if (!access.admin && !access.dsl) { tbl.innerHTML = `<div class="empty">Summaries are for DSLs. Your email isn't listed as a DSL in the Master List. If that's wrong, ask for the DSL Email column to be checked.</div>`; return; }
+    if (!list.length) { tbl.innerHTML = `<div class="empty">No summaries in this period.</div>`; return; }
+    if (!rows.length) { tbl.innerHTML = `<div class="empty">No doers match.</div>`; return; }
+    tbl.innerHTML = `<table><thead><tr><th>Doer</th><th class="hide-sm">DSL</th><th class="num">Days</th><th class="num">Hours</th><th class="num">Rating</th><th>Flags</th><th class="head">Summary</th></tr></thead><tbody>${
+      rows.map((x) => { const m = x.metrics || {}; const c = m.change || {};
+        const founder = (x.founders && x.founders[0]) || (m.founders && m.founders[0]) || '';
+        return `<tr class="row" data-k="${esc(x.doer_key)}">
+          <td><div class="name">${esc(x.name)}</div><div class="sub">${esc(founder)}</div></td>
+          <td class="hide-sm">${esc(x.dsl_name || '—')}</td>
+          <td class="num">${m.days_reported ?? 0}${sign(c.days_reported)}</td>
+          <td class="num">${m.total_hours ?? 0}${sign(c.total_hours)}</td>
+          <td class="num">${m.rating_avg ?? '—'}${sign(c.rating_avg)}</td>
+          <td>${tagsFor(x)}</td>
+          <td class="head">${esc(x.headline || '')}</td></tr>`; }).join('')}</tbody></table>`;
+    tbl.querySelectorAll('tr.row').forEach((tr) => tr.onclick = () => { location.hash = `#${kind}/${period}/${encodeURIComponent(tr.dataset.k)}`; });
+  }
+
+  // ---------- mood dashboard (counts only; comments are on each doer's page) ----------
+  const isoPH = (t) => new Date(t + 8 * 3600e3).toISOString().slice(0, 10);
+  const thisWeek = () => { const d = new Date(isoPH(Date.now()) + 'T00:00:00Z'); return new Date(d - ((d.getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10); };
+  let moodReq = 0;
+  const RATE = { 5: '5 · Great', 4: '4', 3: '3 · Okay', 2: '2', 1: '1 · Really hard' };
+  const nf = (n) => Number(n).toLocaleString('en-US');
+
+  async function renderMood(kind, period) {
+    const req = ++moodReq;
+    app.innerHTML = `<div class="msg">Loading…</div>`;
+    let d;
+    try { d = await api(`/api/mood?kind=${encodeURIComponent(kind)}&period=${encodeURIComponent(period)}&dsl=${encodeURIComponent(moodDsl)}`); }
+    catch (e) { if (e.message !== 'signed out' && req === moodReq) app.innerHTML = `<div class="msg">${esc(e.message)}</div>`; return; }
+    if (req !== moodReq || !location.hash.startsWith('#mood/')) return;
+
+    const D = d.distribution, N = d.reports, pct = (n) => N ? Math.round((n / N) * 100) : 0;
+    const w = thisWeek(), month = isoPH(Date.now()).slice(0, 8) + '01';
+    const ps = periods.map((p) => ({ v: `${p.kind}/${p.period_start}`, t: `${p.kind === 'weekly' ? 'Weekly' : 'Monthly'} · ${p.label}` }));
+    const add = (v, t) => { if (!ps.some((p) => p.v === v)) ps.unshift({ v, t }); };
+    add(`monthly/${month}`, `Monthly · ${M[+month.slice(5, 7) - 1]} ${month.slice(0, 4)} so far`);
+    add(`weekly/${w}`, 'Weekly · This week so far');
+    const cur = `${d.period.kind}/${d.period.start}`; add(cur, `${d.period.kind === 'weekly' ? 'Weekly' : 'Monthly'} · ${d.period.label}`);
+    const bar = `<div class="bar">
+      <select id="mperiod" aria-label="Period">${ps.map((p) => `<option value="${p.v}" ${p.v === cur ? 'selected' : ''}>${esc(p.t)}</option>`).join('')}</select>
+      <select id="mdsl" aria-label="DSL"><option value="">All DSLs</option>${d.dsls.slice().sort((a, b) => (b.dsl_email === myDsl) - (a.dsl_email === myDsl)).map((x) => { const v = x.dsl_email || NO_DSL; return `<option value="${esc(v)}" ${v === moodDsl ? 'selected' : ''}>${myDsl && v === myDsl ? 'My team' : esc(x.dsl_name)}</option>`; }).join('')}${moodDsl && !d.dsls.some((x) => (x.dsl_email || NO_DSL) === moodDsl) ? `<option value="${esc(moodDsl)}" selected>${esc(moodDsl)} (no ratings)</option>` : ''}</select>
+    </div>`;
+    const bind = () => {
+      document.getElementById('mperiod').onchange = (e) => { location.hash = `#mood/${e.target.value}`; };
+      document.getElementById('mdsl').onchange = (e) => { moodDsl = e.target.value; renderMood(kind, period); };
+      app.querySelectorAll('[data-dsl]').forEach((tr) => tr.onclick = () => { moodDsl = tr.dataset.dsl; scrollTo(0, 0); renderMood(kind, period); });
+    };
+    if (!N) { app.innerHTML = `${bar}<div class="empty">No day ratings for ${esc(d.period.label)}.</div>`; bind(); return; }
+
+    const high = D[4] + D[5], low = D[1] + D[2];
+    const top = (rs) => d.reasons.filter((x) => x.key !== 'other').map((x) => ({ l: x.label, n: rs.reduce((a, r) => a + x.counts[r], 0) })).filter((x) => x.n).sort((a, b) => b.n - a.n)[0];
+    const tl = top([1, 2, 3]), th = top([4, 5]);
+    const lead = `Doers rated their day ${d.avg.toFixed(1)} out of 5 on average. ${pct(high)}% of reports were a 4 or 5 and ${pct(low)}% were a 1 or 2.${tl ? ` The most common reason given for a 1, 2 or 3 was “${tl.l}” (${nf(tl.n)}).` : ''}${th ? ` For a 4 or 5 it was “${th.l}” (${nf(th.n)}).` : ''}`;
+    const maxD = Math.max(...Object.values(D));
+    const dist = [5, 4, 3, 2, 1].map((r) => `<div class="hb" title="Rated ${r}: ${nf(D[r])} reports, ${pct(D[r])}%"><span>${RATE[r]}</span><span class="track"><i style="width:${(D[r] / maxD) * 100}%"></i></span><span class="v">${nf(D[r])} <span>${pct(D[r])}%</span></span></div>`).join('');
+
+    const maxC = Math.max(1, ...d.reasons.flatMap((x) => Object.values(x.counts)));
+    const cell = (n, r, l) => n ? `<td class="c" title="${esc(l)}, rated ${r}: ${nf(n)}" style="background:rgba(107,95,109,${(0.08 + 0.37 * n / maxC).toFixed(2)})">${nf(n)}</td>` : '<td class="c meta">–</td>';
+    const foot = (l, o) => `<tr><td class="meta">${l}</td>${[5, 4, 3, 2, 1].map((r) => `<td class="c meta">${o[r] ? nf(o[r]) : '–'}</td>`).join('')}</tr>`;
+    const heat = `<table class="heat"><thead><tr><th>Reason</th>${[5, 4, 3, 2, 1].map((r) => `<th class="c">Rated ${r}</th>`).join('')}</tr></thead><tbody>
+      ${d.reasons.map((x) => `<tr><td>${esc(x.label)}</td>${[5, 4, 3, 2, 1].map((r) => cell(x.counts[r], r, x.label)).join('')}</tr>`).join('')}
+      ${foot(`Less common (under ${d.min_shown} each)`, d.small)}${foot('No reason given', d.no_reason)}</tbody></table>`;
+
+    app.innerHTML = `${bar}
+      <p class="lead" style="margin:0 0 16px">${esc(lead)}</p>
+      <div class="kpis">
+        <div class="tile"><b>${d.avg.toFixed(1)}${sign(d.change)}</b><span>average rating${d.change === null ? '' : `, change vs previous ${kind === 'weekly' ? 'week' : 'month'}`}</span></div>
+        <div class="tile"><b>${pct(high)}%</b><span>rated 4 or 5</span></div>
+        <div class="tile"><b>${nf(low)}</b><span>reports rated 1 or 2</span></div>
+        <div class="tile"><b>${nf(N)}</b><span>ratings from ${nf(d.doers)} doers</span></div>
+      </div>
+      <div class="mgrid">
+        <div class="card"><h3>Ratings</h3>${dist}</div>
+        <div class="card"><h3>Average rating by week</h3>${trendSvg(d.trend)}</div>
+      </div>
+      <div class="card scroll"><h3>Reasons doers gave, by rating</h3>${heat}
+        <p class="meta" style="margin:12px 0 0">${d.unsorted ? `${nf(d.unsorted)} comments are still being sorted and will appear within a few hours. ` : ''}AI sorts each comment into one reason. Reports up to late December 2026 were asked "What made it hard?", so most 4s and 5s from then give no reason. Comments can be read on each doer's summary page.</p></div>
+      ${actionsHtml(d, nf)}
+      ${moodDsl ? '' : `<div class="card scroll"><h3>By DSL</h3><table class="heat"><thead><tr><th>DSL</th><th class="num">Average</th><th class="num">Rated 4–5</th><th class="num">Rated 1–2</th><th class="num">Ratings</th></tr></thead><tbody>${
+        d.dsls.slice().sort((a, b) => a.avg - b.avg).map((x) => `<tr class="row" data-dsl="${esc(x.dsl_email || NO_DSL)}"><td>${esc(x.dsl_name)}</td><td class="num">${x.avg.toFixed(1)}</td><td class="num">${Math.round((x.distribution[4] + x.distribution[5]) / x.reports * 100)}%</td><td class="num">${nf(x.distribution[1] + x.distribution[2])}</td><td class="num">${nf(x.reports)}</td></tr>`).join('')}</tbody></table></div>`}
+      <p class="meta">${esc(d.period.label)}: ${pretty(d.period.start)} – ${pretty(d.period.end)}. One rating per doer per shift date (the latest report).</p>`;
+    bind();
+    const gen = document.getElementById('actBtn');
+    if (gen) gen.onclick = async () => {
+      gen.disabled = true; gen.textContent = 'Writing suggestions…';
+      try { await api('/api/mood', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind, period }) }); if (location.hash === `#mood/${kind}/${period}`) renderMood(kind, period); }
+      catch (e) { alertBox(e.message); gen.disabled = false; gen.textContent = 'Try again'; }
+    };
+  }
+
+  // Suggested actions for the whole period. Totals in the left column come from the counts, not the AI.
+  function actionsHtml(d, nf) {
+    const x = d.insights;
+    const btn = me.admin ? `<button class="btn ghost" id="actBtn">${x ? 'Write again' : 'Suggest actions'}</button>` : '';
+    if (!x) return me.admin ? `<div class="card"><h3>Suggested actions</h3><p class="meta">None for this period yet. They are written automatically once a week or month is over.</p><p style="margin:12px 0 0">${btn}</p></div>` : '';
+    const low = (k) => { const r = d.reasons.find((y) => y.key === k); return r ? r.counts[1] + r.counts[2] + r.counts[3] : 0; };
+    return `<div class="card"><h3>Suggested actions</h3><p style="margin:0 0 14px">${esc(x.analysis)}</p>
+      ${x.actions.map((a) => `<div class="act"><div><b>${esc(a.label)}</b>${!moodDsl && low(a.theme) ? `<div class="meta">${nf(low(a.theme))} reports rated 1–3</div>` : ''}</div><div><p>${esc(a.action)}</p><p class="meta">${esc(a.finding)}</p></div><div><b>${esc(a.owner)}</b><div class="meta">${esc(a.when)}</div></div></div>`).join('')}
+      ${x.keep_doing ? `<div class="act"><div><b>Keep doing</b></div><div><p>${esc(x.keep_doing)}</p></div><div></div></div>` : ''}
+      <p class="meta" style="margin:12px 0 0">AI suggestions for all teams${moodDsl ? ', not just the DSL selected above' : ''}, from the totals and ${nf(x.comments_read)} comments. Check them before acting. Written ${esc(new Date(x.updated_at).toLocaleString())}.</p>${btn ? `<p style="margin:12px 0 0">${btn}</p>` : ''}</div>`;
+  }
+
+  // Fixed 1–5 axis, so a small change doesn't look like a big one.
+  function trendSvg(t) {
+    if (!t.length) return '<p class="meta">No data yet.</p>';
+    const W = 480, H = 190, L = 26, R = 34, T = 22, B = 28;
+    const x = (i) => t.length === 1 ? (L + W - R) / 2 : L + 14 + i * (W - L - R - 14) / (t.length - 1), y = (v) => T + (5 - v) / 4 * (H - T - B);
+    return `<svg class="trend" viewBox="0 0 ${W} ${H}" role="img" aria-label="Average rating by week: ${t.map((p) => `${pretty(p.week)} ${p.avg}`).join(', ')}">
+      ${[1, 2, 3, 4, 5].map((v) => `<line x1="${L}" x2="${W - R + 14}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(42,34,43,.1)"/><text x="${L - 10}" y="${y(v) + 4}" text-anchor="end">${v}</text>`).join('')}
+      <polyline fill="none" stroke="#6B5F6D" stroke-width="2" points="${t.map((p, i) => `${x(i)},${y(p.avg)}`).join(' ')}"/>
+      ${t.map((p, i) => `<g><title>Week of ${pretty(p.week)}: ${p.avg} from ${nf(p.reports)} ratings</title><circle cx="${x(i)}" cy="${y(p.avg)}" r="14" fill="transparent"/><circle cx="${x(i)}" cy="${y(p.avg)}" r="4.5" fill="#6B5F6D" stroke="#fff" stroke-width="2"/><text x="${x(i)}" y="${y(p.avg) - 10}" text-anchor="middle">${p.avg.toFixed(1)}</text><text x="${x(i)}" y="${H - 8}" text-anchor="middle">${pretty(p.week)}</text></g>`).join('')}</svg>`;
+  }
+
+  // ---------- one doer ----------
+  async function renderDetail(kind, period, key) {
+    app.innerHTML = `<div class="msg">Loading…</div>`;
+    let d;
+    try { d = await api(`/api/summaries?kind=${kind}&period=${period}&doer=${encodeURIComponent(key)}`); } catch (e) { if (e.message !== 'signed out') app.innerHTML = `<div class="msg">${esc(e.message)}</div>`; return; }
+    const { item: x, reports, period: p } = d;
+    const m = x.metrics || {}; const c = m.change || {}; const s = x.summary;
+    const founders = (x.founders && x.founders.length ? x.founders : m.founders || []).join(', ');
+    const li = (a) => a && a.length ? `<ul>${a.map((v) => `<li>${esc(v)}</li>`).join('')}</ul>` : '<p class="meta">None.</p>';
+    const maxH = Math.max(1, ...Object.values(m.by_work_type || {}).map((v) => v.hours || 0));
+    const bars = Object.entries(m.by_work_type || {}).sort((a, b) => b[1].minutes - a[1].minutes)
+      .map(([k, v]) => `<div><span class="lbl">${esc(k)}</span><i style="width:${Math.round((v.hours / maxH) * 100)}px"></i>${v.hours}h · ${v.entries}</div>`).join('');
+
+    let body;
+    if (x.status === 'no_reports') body = `<div class="card"><h3>No reports</h3><p>No daily reports for ${esc(p.label)}. Check the Compliance Log for leave, holidays or form-outage days.</p></div>`;
+    else if (!s) body = `<div class="card"><h3>${x.status === 'error' ? 'Summary failed' : 'Generating'}</h3><p class="meta">${x.status === 'error' ? esc(x.error || '') : 'This summary is still being generated. Refresh in a few minutes.'}</p></div>`;
+    else {
+      const r = s.recommendations;
+      body = `<div class="card">
+        <h3>What got done</h3>${li(s.work_done)}
+        <h3>Volume vs time</h3><p>${esc(s.volume_vs_time)}</p>
+        <h3>Since the last coaching window</h3><p>${esc(s.plan_vs_done?.summary)}</p>
+        <div class="two"><div><p class="meta">Followed through</p>${li(s.plan_vs_done?.followed_through)}</div><div><p class="meta">Not followed through</p>${li(s.plan_vs_done?.not_followed_through)}</div></div>
+        <h3>QA pointers</h3>${s.qa_pointers?.length ? s.qa_pointers.map((q) => `<div class="qa"><span class="tag amber">${esc(q.issue.replace('_', ' '))}</span>${q.date ? `<span class="meta">${esc(pretty(q.date))}</span>` : ''}<div>${esc(q.detail)}</div></div>`).join('') : '<p class="meta">None.</p>'}
+        <h3>Blockers</h3>${li(s.blockers)}
+        ${s.wellbeing ? `<h3>Wellbeing</h3><p>${esc(s.wellbeing)}</p>` : ''}
+        <h3>Coaching points</h3>${li(s.coaching_points)}
+        ${s.month_trend ? `<h3>Month trend</h3><p>${esc(s.month_trend)}</p>` : ''}
+        ${s.data_gaps ? `<h3>Data gaps</h3><p class="meta">${esc(s.data_gaps)}</p>` : ''}
+      </div>
+      ${r ? `<div class="card"><h3>Recommendations</h3>
+        <p><b>Next Blueprint step: ${esc(r.next_blueprint_step?.phase)}</b><br>${esc(r.next_blueprint_step?.why)}</p>
+        <p class="meta">Playbooks</p>${li(r.playbooks)}
+        <p class="meta">DU courses</p>${li(r.du_courses)}
+        <div class="flag ${r.unproductive_flag?.flag ? 'on' : 'off'}"><b>Unproductive doer: ${r.unproductive_flag?.flag ? 'flagged' : 'no'}</b><br>${esc(r.unproductive_flag?.reason)}</div>
+        <div class="flag ${r.second_doer_flag?.flag ? 'on' : 'off'}"><b>Founder needs a second doer: ${r.second_doer_flag?.flag ? 'flagged' : 'no'}</b><br>${esc(r.second_doer_flag?.reason)}</div>
+      </div>` : ''}`;
+    }
+
+    const repHtml = (r) => {
+      const tasks = (r.tasks || []).map((t) => `<p><span class="k">${esc(t.work_type)} / ${esc(t.task)} · ${t.minutes ?? '—'} min</span>\n${esc(t.answer || '(no answer)')}</p>`).join('');
+      return `<details class="rep"><summary>${dow(r.shift_date)} ${pretty(r.shift_date)} · rating ${r.day_rating ?? '—'} · ${Math.round((r.total_minutes || 0) / 6) / 10}h</summary><div class="t">${tasks}
+        <p><span class="k">Struggles</span>\n${esc(r.struggles)}</p><p><span class="k">Plan for next shift</span>\n${esc(r.next_shift_plan)}</p>${r.day_hard_reason ? `<p><span class="k">Reason for rating</span>\n${esc(r.day_hard_reason)}</p>` : ''}</div></details>`;
+    };
+    const cur = reports.filter((r) => r.shift_date >= p.start), prev = reports.filter((r) => r.shift_date < p.start);
+
+    app.innerHTML = `
+      <div class="back"><a href="#${kind}/${period}">← All doers</a></div>
+      <div class="detail">
+        <div>
+          <div class="card">
+            <h2>${esc(x.name)}</h2>
+            <div class="meta">${esc(x.email)}${founders ? ` · ${esc(founders)}` : ''}${x.dsl_name ? ` · DSL ${esc(x.dsl_name)}` : ''}${m.blueprint_phase ? ` · ${esc(m.blueprint_phase)}` : ''}</div>
+            <div class="meta">${esc(p.label)} · ${pretty(p.start)} – ${pretty(p.end)}</div>
+            ${s ? `<p class="lead">${esc(s.headline)}</p>` : ''}
+          </div>
+          ${body}
+        </div>
+        <aside>
+          <div class="card">
+            <div class="tiles">
+              <div class="tile"><b>${m.days_reported ?? 0}${sign(c.days_reported)}</b><span>days reported</span></div>
+              <div class="tile"><b>${m.total_hours ?? 0}${sign(c.total_hours, 'h')}</b><span>hours logged</span></div>
+              <div class="tile"><b>${m.avg_hours_per_day ?? 0}${sign(c.avg_hours_per_day, 'h')}</b><span>hours per day</span></div>
+              <div class="tile"><b>${m.rating_avg ?? '—'}${sign(c.rating_avg)}</b><span>avg day rating${m.low_rating_days?.length ? ` · ${m.low_rating_days.length} low` : ''}</span></div>
+              <div class="tile"><b>${m.task_entries ?? 0}${sign(c.task_entries)}</b><span>task entries</span></div>
+              <div class="tile"><b>${m.answers ? `${m.answers_under_quality_gate}/${m.answers}` : '—'}</b><span>answers under 250 chars</span></div>
+            </div>
+            ${bars ? `<h3 style="margin-top:18px">Time by work type</h3><div class="bars">${bars}</div>` : ''}
+            ${me.admin ? `<p style="margin-top:16px"><button class="btn ghost" id="rerun">Re-generate</button></p>` : ''}
+            ${x.model ? `<p class="meta" style="margin-top:10px">Generated ${esc(new Date(x.updated_at).toLocaleString())} · ${esc(x.model)}</p>` : ''}
+          </div>
+          <div class="card">
+            <h3>Daily reports (${cur.length})</h3>${cur.map(repHtml).join('') || '<p class="meta">None.</p>'}
+            <h3>Comparison window (${prev.length})</h3>${prev.map(repHtml).join('') || '<p class="meta">None.</p>'}
+          </div>
+        </aside>
+      </div>`;
+    const rr = document.getElementById('rerun');
+    if (rr) rr.onclick = async () => {
+      rr.disabled = true;
+      try { await api('/api/summaries-plan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind, period, doers: [key], force: true }) }); rr.textContent = 'Queued – refresh in a few minutes'; }
+      catch (e) { alertBox(e.message); rr.disabled = false; }
+    };
+  }
+
+  start().catch((e) => { if (e.message !== 'signed out') { app.hidden = false; app.innerHTML = `<div class="msg">${esc(e.message)}</div>`; } });
+})();
+</script>
+</body>
+</html>
